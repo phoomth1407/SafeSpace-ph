@@ -5,10 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ClipboardList,
   ArrowRight,
-  Heart,
   ShieldCheck,
-  Sparkles,
-  Brain,
   Phone,
   ChevronDown,
   ChevronUp,
@@ -25,9 +22,8 @@ import MoodCheckInCard from "@/components/MoodCheckInCard";
 import BreathingExerciseModal from "@/components/BreathingExerciseModal";
 import GroundingModal from "@/components/GroundingModal";
 import WorryReleaseModal from "@/components/WorryReleaseModal";
-import FloatingOrbs from "@/components/FloatingOrbs";
-import MagneticButton from "@/components/MagneticButton";
 import ScenicBackdrop from "@/components/ScenicBackdrop";
+import "@/styles/home.css";
 import { useTranslation } from "@/lib/i18n";
 
 function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
@@ -41,6 +37,13 @@ function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
   if (variant === "shield") return <svg {...common}><path d="M24 5.5 38 11v10.5c0 9.2-5.8 16.1-14 20.5-8.2-4.4-14-11.3-14-20.5V11l14-5.5Z" fill="currentColor" opacity=".11"/><path d="M24 5.5 38 11v10.5c0 9.2-5.8 16.1-14 20.5-8.2-4.4-14-11.3-14-20.5V11l14-5.5Z" {...stroke}/><path d="m16.5 23.5 5.2 5.2 10.1-11" {...stroke}/><path d="M17 12.5c4.7 1.8 9.3 1.8 14 0" {...stroke} opacity=".3"/><circle cx="34.5" cy="12" r="2" fill="currentColor" opacity=".5"/></svg>;
   return <svg {...common}><circle cx="24" cy="24" r="12" {...stroke}/></svg>;
 }
+
+const STUDIO_TOOLS = [
+  { id: "breathing", icon: "wind", title: "breath.title", en: "Follow a guided breathing rhythm.", th: "ค่อย ๆ หายใจตามจังหวะ" },
+  { id: "grounding", icon: "leaf", title: "ground.title", en: "Pause and notice your five senses.", th: "กลับมาอยู่กับปัจจุบันผ่านประสาทสัมผัสทั้งห้า" },
+  { id: "thought", icon: "sparkle", title: "worry.title", en: "Put a worry into words.", th: "ลองเขียนสิ่งที่กำลังกังวล" },
+  { id: "sounds", icon: "sound", title: "home.ambientSounds", en: "Mix rain, waves and other sounds.", th: "ผสมเสียงฝน คลื่นทะเล และเสียงอื่น ๆ" },
+];
 
 function getGreeting(lang) {
   const hour = new Date().getHours();
@@ -84,7 +87,6 @@ export default function Home() {
   const { t, lang } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const studioRef = useRef(null);
   const spotlightRef = useRef(null);
   const [breathingOpen, setBreathingOpen] = useState(false);
   const [groundingOpen, setGroundingOpen] = useState(false);
@@ -161,251 +163,78 @@ export default function Home() {
     };
   }, [recommendation]);
 
-  const suggestedToolTitle = recommendation?.tool === "breathing" ? t("breath.title")
-    : recommendation?.tool === "grounding" ? t("ground.title")
-      : recommendation?.tool === "thought" ? t("worry.title")
-        : recommendation?.tool === "sounds" ? (lang === "en" ? "Ambient Sounds" : "เสียงบรรยากาศ") : "";
+  const suggestedTool = STUDIO_TOOLS.find((tool) => tool.id === recommendation?.tool);
+  const suggestedToolTitle = suggestedTool ? t(suggestedTool.title) : "";
   const moodTitle = recommendation ? t(`mood.${recommendation.mood}`) : "";
 
   return (
     <div className="home-page space-y-6 md:space-y-8 max-w-5xl mx-auto pb-6">
-      {/* App Top Welcome & Emergency Quick Assist Bar */}
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>{formattedDate}</span>
-            <span>•</span>
-            <span className="inline-flex items-center gap-1 text-rose-500 font-semibold">
-              <Heart className="w-3 h-3 fill-rose-500" /> SafeSpace
-            </span>
+      <header className="welcome-landscape">
+        <ScenicBackdrop className="welcome-scenery" />
+        <div className="welcome-copy">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <GreetingIcon size={18} aria-hidden="true" /> {formattedDate}
           </div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100 mt-0.5 flex items-center gap-2">
-            <span>{greeting.title}</span>
-            <span className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-[1.15rem] bg-gradient-to-br from-white via-sky-50 to-violet-100 text-sky-600 shadow-[0_8px_22px_rgba(59,130,246,.16)] ring-1 ring-white/90 dark:from-sky-300/20 dark:via-indigo-300/10 dark:to-violet-300/20 dark:text-sky-200 dark:ring-white/10" aria-hidden="true">
-              <span className="absolute -right-2 -top-2 h-8 w-8 rounded-full bg-sky-200/60 blur-md dark:bg-sky-300/20" />
-              <GreetingIcon className="relative z-10 h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
-            </span>
-          </h1>
-          <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            {greeting.message}
-          </p>
+          <h1>{greeting.title}</h1>
+          <p>{greeting.message}</p>
         </div>
-
-        {/* Emergency Hotline Quick Access Pill */}
-        <a
-          href="tel:1323"
-          title={lang === "en" ? "Emergency Hotline 1323" : "สายด่วนสุขภาพจิต 1323"}
-          className="self-start sm:self-auto inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-200/80 dark:border-red-500/20 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all shadow-xs shrink-0"
-        >
-          <div className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center animate-pulse">
-            <Phone className="w-3 h-3" />
-          </div>
-          <div>
-            <div className="text-[11px] leading-tight font-bold">
-              {lang === "en" ? "Hotline 1323" : "สายด่วนสุขภาพจิต 1323"}
-            </div>
-            <div className="text-[10px] text-red-500/80 dark:text-red-300/80 leading-tight">
-              {lang === "en" ? "Free 24/7 Support" : "โทรฟรี ปรึกษา 24 ชม."}
-            </div>
-          </div>
+        <a href="tel:1323" className="welcome-support">
+          <Phone size={16} aria-hidden="true" />
+          <span>{lang === "en" ? "Hotline 1323" : "สายด่วนสุขภาพจิต 1323"}</span>
+          <span className="support-hours">{lang === "en" ? "Free 24/7" : "โทรฟรี 24 ชม."}</span>
         </a>
-      </section>
+      </header>
 
-      {/* Daily Mood & 7-Day Habit Tracker Card */}
       <MoodCheckInCard />
 
-      {/* Main Core Application Dashboard (Bento Grid) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Column: Primary Assessment Hero Hub (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col justify-between relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-900/40 dark:bg-slate-900/40 p-6 md:p-8 shadow-xl shadow-slate-950/10 min-h-[360px]">
-          <ScenicBackdrop className="absolute inset-0 w-full h-full object-cover opacity-80" />
-          <FloatingOrbs />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent pointer-events-none" />
-
-          {/* Top Badge */}
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 text-slate-100 text-xs px-3 py-1 rounded-full border border-white/20 backdrop-blur-md shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-rose-300" />
-              <span>{lang === "en" ? "Self-Screening Assessment" : "แบบประเมินสุขภาวะเบื้องต้น"}</span>
-            </div>
-
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white mt-3 leading-tight tracking-tight">
-              {t("home.title1")}{" "}
-              <span className="bg-gradient-to-r from-rose-300 via-purple-300 to-sky-300 bg-clip-text text-transparent">
-                {t("home.title2")}
-              </span>
-            </h2>
-
-            <p className="text-xs md:text-sm text-slate-200/90 mt-2.5 max-w-lg leading-relaxed">
-              {lang === "en"
-                ? "Answer 21 thoughtful questions in a warm, confidential environment. Receive personalized AI insights and guidance tailored for you."
-                : "สำรวจอารมณ์ของคุณผ่านคำถาม 21 ข้อในพื้นที่ที่ปลอดภัย รับผลวิเคราะห์และคำแนะนำเฉพาะบุคคลจาก AI เพื่อเข้าใจตนเองมากยิ่งขึ้น"}
+      <div className="grid gap-5 md:grid-cols-2">
+        <section className="assessment-summary">
+          <ClipboardList className="assessment-mark" aria-hidden="true" strokeWidth={1} />
+          <div className="relative">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Clock size={16} aria-hidden="true" />
+              {lang === "en" ? "21 questions · About 5 minutes" : "21 คำถาม · ประมาณ 5 นาที"}
             </p>
-
-            {/* Micro Feature Badges */}
-            <div className="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-medium text-slate-200">
-              <span className="inline-flex items-center gap-1 bg-slate-900/60 backdrop-blur-sm px-2.5 py-1 rounded-xl border border-white/10">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                {lang === "en" ? "100% Anonymous" : "นิรนาม 100%"}
-              </span>
-              <span className="inline-flex items-center gap-1 bg-slate-900/60 backdrop-blur-sm px-2.5 py-1 rounded-xl border border-white/10">
-                <Clock className="w-3.5 h-3.5 text-sky-400" />
-                {lang === "en" ? "~5 Minutes" : "~5 นาที"}
-              </span>
-              <span className="inline-flex items-center gap-1 bg-slate-900/60 backdrop-blur-sm px-2.5 py-1 rounded-xl border border-white/10">
-                <Brain className="w-3.5 h-3.5 text-purple-400" />
-                {lang === "en" ? "AI Insights" : "วิเคราะห์ด้วย AI"}
-              </span>
-            </div>
+            <h2 className="mt-6 text-3xl font-bold leading-tight">
+              {lang === "en" ? "Wellbeing assessment" : "แบบประเมินสุขภาวะ"}
+            </h2>
+            <p className="mt-3 max-w-sm leading-relaxed">
+              {lang === "en"
+                ? "Reflect on how you’ve been feeling and explore a next step that fits you."
+                : "สำรวจความรู้สึกในช่วงที่ผ่านมา แล้วเลือกวิธีดูแลใจที่เหมาะกับคุณ"}
+            </p>
           </div>
-
-          {/* Action Button Row */}
-          <div className="relative z-10 flex flex-wrap items-center gap-3 mt-6 pt-4 border-t border-white/15">
-            <MagneticButton>
-              <Link
-                to="/assessment"
-                className="group inline-flex items-center gap-2 bg-white text-slate-950 font-bold text-sm px-5 py-3 rounded-2xl hover:bg-slate-100 transition-all shadow-lg hover:shadow-xl active:scale-95"
-              >
-                <ClipboardList className="w-4 h-4 text-rose-500" />
-                {t("home.cta.assessment")}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </MagneticButton>
-
-            <Link
-              to="/history"
-              className="hero-history-button inline-flex items-center gap-1.5 text-xs px-3.5 py-2.5 rounded-xl backdrop-blur-md border transition-all"
-            >
-              <HistoryIcon className="w-3.5 h-3.5 text-white/90" />
-              <span className="text-white font-semibold">{t("nav.history")}</span>
+          <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/assessment" className="assessment-start">
+              {t("home.cta.assessment")}
+            </Link>
+            <Link to="/history" className="assessment-history">
+              <HistoryIcon size={16} aria-hidden="true" /> {t("nav.history")}
             </Link>
           </div>
-        </div>
+        </section>
 
-        {/* Right Column: Interactive Self-Care Studio (5 cols - 2x2 Grid) */}
-        <div ref={studioRef} id="self-care-tools" className="lg:col-span-5 flex flex-col justify-between gap-3 scroll-mt-24">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
-                {lang === "en" ? "Self-Care Studio" : "สตูดิโอดูแลใจ"}
-              </h3>
-            </div>
-            <span className="text-xs text-slate-400">
-              {lang === "en" ? "Quick exercises" : "เครื่องมือด่วน"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 flex-1">
-            {/* Tool 1: Guided Breathing */}
-            <motion.button
+        <section id="self-care-tools" className="studio-panel scroll-mt-24">
+          <h2 className="mb-2 text-xl font-bold">
+            {lang === "en" ? "Self-care studio" : "สตูดิโอดูแลใจ"}
+          </h2>
+          {STUDIO_TOOLS.map((tool) => (
+            <button
+              key={tool.id}
               type="button"
-              data-tool-id="breathing"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => openTool("breathing")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-sky-400/60 dark:hover:border-sky-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "breathing" ? "ring-4 ring-sky-300/90 shadow-xl shadow-sky-900/20" : ""}`}
+              data-tool-id={tool.id}
+              className="studio-tool"
+              data-suggested={recommendation?.tool === tool.id}
+              onClick={() => openTool(tool.id)}
             >
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-500/10 text-sky-600 dark:text-sky-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="wind" className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
-                  {lang === "en" ? "2 min" : "2 นาที"}
-                </span>
-              </div>
-              <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                  {t("breath.title")}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                  {lang === "en" ? "Box & 4-7-8 breathing to calm your nervous system." : "ฝึกหายใจเข้า-ออก ปรับจังหวะชีพจรเพื่อคลายกังวล"}
-                </p>
-              </div>
-            </motion.button>
-
-            {/* Tool 2: Grounding Exercise */}
-            <motion.button
-              type="button"
-              data-tool-id="grounding"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => openTool("grounding")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "grounding" ? "ring-4 ring-emerald-300/90 shadow-xl shadow-emerald-900/20" : ""}`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="leaf" className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  5-4-3-2-1
-                </span>
-              </div>
-              <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                  {t("ground.title")}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                  {lang === "en" ? "Reconnect with reality through your 5 senses." : "ดึงสติกลับสู่ปัจจุบันผ่านประสาทสัมผัสทั้ง 5"}
-                </p>
-              </div>
-            </motion.button>
-
-            {/* Tool 3: Worry Release */}
-            <motion.button
-              type="button"
-              data-tool-id="thought"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => openTool("thought")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-violet-400/60 dark:hover:border-violet-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "thought" ? "ring-4 ring-violet-300/90 shadow-xl shadow-violet-900/20" : ""}`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-violet-100 dark:bg-violet-500/10 text-violet-600 dark:text-violet-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="sparkle" className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
-                  {lang === "en" ? "Let Go" : "ปลดปล่อย"}
-                </span>
-              </div>
-              <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                  {t("worry.title")}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                  {lang === "en" ? "Check in, write it out, and choose a gentle way to pause." : "สำรวจใจ เขียนสิ่งที่ค้างอยู่ แล้วเลือกวิธีพักอย่างอ่อนโยน"}
-                </p>
-              </div>
-            </motion.button>
-
-            {/* Tool 4: Ambient Sound Mixer */}
-            <motion.button
-              type="button"
-              data-tool-id="sounds"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => openTool("sounds")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "sounds" ? "ring-4 ring-amber-300/90 shadow-xl shadow-amber-900/20" : ""}`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="sound" className="w-6 h-6" />
-                </div>
-                <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  Audio
-                </span>
-              </div>
-              <div className="mt-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                  {lang === "en" ? "Ambient Sounds" : "เสียงบำบัด & ผ่อนคลาย"}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                  {lang === "en" ? "Rain, ocean waves, singing bowl, and gentle lofi." : "เสียงฝน คลื่นทะเล ขันทิเบต และดนตรี Lo-Fi ผ่อนคลาย"}
-                </p>
-              </div>
-            </motion.button>
-          </div>
-        </div>
+              <span className="studio-symbol"><SoftWellnessIcon variant={tool.icon} /></span>
+              <span>
+                <span className="block font-semibold">{t(tool.title)}</span>
+                <span className="studio-description">{lang === "en" ? tool.en : tool.th}</span>
+              </span>
+            </button>
+          ))}
+        </section>
       </div>
 
       {/* Secondary App Hub (Community & Resources) */}
