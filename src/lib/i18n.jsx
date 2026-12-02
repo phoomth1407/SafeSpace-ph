@@ -124,7 +124,6 @@ const translations = {
     "resources.toolsSound": "ฟังเสียงผ่อนคลาย",
 
     "home.badge": "พื้นที่ปลอดภัยสำหรับใจคุณ",
-    "home.ambientSounds": "เสียงบรรยากาศ",
     "home.title1": "เข้าใจใจตัวเอง",
     "home.title2": "เริ่มต้นที่นี่ได้เลย",
     "home.subtitle": "พื้นที่สำหรับช่วยให้เยาวชนไทยสำรวจสุขภาพใจของตัวเอง ผ่านแบบประเมินเบื้องต้น เครื่องมือดูแลใจ ชุมชน และแหล่งช่วยเหลือ",
@@ -148,7 +147,7 @@ const translations = {
     "home.about.hint": "อยากรู้ว่า SafeSpace ถูกสร้างขึ้นและทำงานอย่างไร?",
     "home.about.button": "เกี่ยวกับ SafeSpace ↗",
     "mood.title": "วันนี้คุณรู้สึกอย่างไร?",
-    "mood.subtitle": "เลือกความรู้สึกที่ใกล้เคียงกับคุณที่สุดในตอนนี้",
+    "mood.subtitle": "เช็กอินสั้น ๆ กับตัวเอง ไม่ต้องให้คะแนนและไม่ต้องมี streak",
     "mood.saved": "บันทึกแล้ว",
     "mood.factorTitle": "อะไรมีผลต่อความรู้สึกวันนี้?",
     "mood.save": "บันทึกความรู้สึก",
@@ -628,7 +627,6 @@ const translations = {
     "resources.toolsSound": "Relaxing sounds",
 
     "home.badge": "A safe space for your heart",
-    "home.ambientSounds": "Ambient sounds",
     "home.title1": "Understand your heart",
     "home.title2": "Start here",
     "home.subtitle": "A supportive space for Thai youth to explore their wellbeing through a screening assessment, self-care tools, community support, and trusted resources.",
@@ -652,7 +650,7 @@ const translations = {
     "home.about.hint": "Want to see how SafeSpace was built and how it works?",
     "home.about.button": "About SafeSpace ↗",
     "mood.title": "How are you feeling today?",
-    "mood.subtitle": "Choose the feeling closest to yours right now.",
+    "mood.subtitle": "A quick check-in with yourself — no score and no streak",
     "mood.saved": "Saved",
     "mood.factorTitle": "What is affecting your mood today?",
     "mood.save": "Save check-in",
