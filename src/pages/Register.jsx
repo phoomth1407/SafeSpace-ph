@@ -67,8 +67,7 @@ export default function Register() {
   };
 
   useEffect(() => {
-    // A Google sign-in started on the login page lands here and opens the
-    // exact same policy-first signup flow, including DOB and sharing choice.
+    // Support existing links that open registration with Google selected.
     if (requestedGoogleFlow) {
       setMethod("google");
       setError("");
@@ -76,10 +75,21 @@ export default function Register() {
       setPolicyOpen(true);
     }
   }, [requestedGoogleFlow]);
-  const continueAfterPolicy = () => {
+  const continueAfterPolicy = async () => {
     setPolicyOpen(false);
     setPolicyAccepted(true);
-    setStep("profile");
+    if (method !== "google") {
+      setStep("profile");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await appClient.auth.loginWithProvider("google", safeReturnTo());
+    } catch (err) {
+      setError(err.message || (en ? "Google sign-in failed." : "เข้าสู่ระบบด้วย Google ไม่สำเร็จ"));
+      setLoading(false);
+    }
   };
   const closePolicy = () => {
     setPolicyOpen(false);
@@ -88,23 +98,13 @@ export default function Register() {
     setPolicyAccepted(false);
   };
 
-  const continueProfile = async () => {
+  const continueProfile = () => {
     setError("");
     if (!policyAccepted) { setError(en ? "Please accept the SafeSpace Policy first." : "กรุณายอมรับนโยบาย SafeSpace ก่อน"); return; }
     if (!birthDateValid) { setError(en ? "Please select a valid date of birth." : "กรุณาเลือกวันเกิดที่ถูกต้อง"); return; }
     if (!validAge) { setError(en ? "You must be at least 13 years old to create a SafeSpace account." : "คุณต้องมีอายุอย่างน้อย 13 ปีจึงจะสร้างบัญชี SafeSpace ได้"); return; }
     if (shareRiskScore === null) { setError(en ? "Choose Yes or No for sharing assessment risk scores." : "กรุณาเลือก ใช่ หรือ ไม่ สำหรับการแบ่งปันคะแนนความเสี่ยง"); return; }
-    if (method === "google") {
-      setLoading(true);
-      try {
-        await appClient.auth.loginWithProvider("google", safeReturnTo(), age, shareRiskScore, { username: username.trim(), birthDate: `${year}-${String(month).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}` });
-      } catch (err) {
-        sessionStorage.removeItem("safespace_pending_share_risk_score");
-        setError(err.message || (en ? "Google sign-in failed." : "เข้าสู่ระบบด้วย Google ไม่สำเร็จ"));
-      } finally { setLoading(false); }
-    } else {
-      setStep("credentials");
-    }
+    setStep("credentials");
   };
 
   const handleSubmit = async (e) => {
@@ -181,9 +181,9 @@ export default function Register() {
     <AuthLayout icon={step === "method" ? UserPlus : step === "profile" ? CalendarDays : Lock} title={titles[step]} subtitle={subtitles[step]} policyOpen={policyOpen} onPolicyAccept={continueAfterPolicy} persistPolicyAcknowledgement onPolicyClose={closePolicy} footer={<>{t("auth.haveAccount")}{" "}<Link to={"/login" + (safeReturnTo() !== "/" ? "?returnTo=" + encodeURIComponent(safeReturnTo()) : "")} className="font-medium text-primary hover:underline">Log in</Link></>}>
       {error && <div role="alert" className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {step === "method" && <div className="space-y-4">
-        <Button variant="outline" className="h-12 w-full text-sm font-medium text-foreground" onClick={() => begin("google")}><GoogleIcon className="mr-2 h-5 w-5"/>{t("auth.google")}</Button>
+        <Button variant="outline" className="h-12 w-full text-sm font-medium text-foreground" disabled={loading} onClick={() => begin("google")}>{loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <GoogleIcon className="mr-2 h-5 w-5" />}{t("auth.google")}</Button>
         <div className="relative py-2"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"/></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-3 text-muted-foreground">{t("auth.or")}</span></div></div>
-        <Button className="h-12 w-full font-medium" onClick={() => begin("email")}><Mail className="mr-2 h-4 w-4"/>{en ? "Create an account with email" : "สร้างบัญชีด้วยอีเมล"}</Button>
+        <Button className="h-12 w-full font-medium" disabled={loading} onClick={() => begin("email")}><Mail className="mr-2 h-4 w-4"/>{en ? "Create an account with email" : "สร้างบัญชีด้วยอีเมล"}</Button>
       </div>}
       {step === "profile" && <div className="space-y-5">
         <div className="space-y-2">
@@ -209,7 +209,7 @@ export default function Register() {
             <Button type="button" variant={shareRiskScore === false ? "default" : "outline"} className="h-11" aria-pressed={shareRiskScore === false} onClick={() => setShareRiskScore(false)}>{en ? "No, keep private" : "ไม่ แยกเป็นส่วนตัว"}</Button>
           </div>
         </div>
-        <Button className="h-12 w-full" disabled={!/^[A-Za-z0-9_]{3,20}$/.test(username.trim()) || !birthDateValid || !validAge || shareRiskScore === null || loading} onClick={continueProfile}>{loading ? <Loader2 className="h-4 w-4 animate-spin"/> : (method === "google" ? (en ? "Continue with Google" : "ดำเนินการต่อด้วย Google") : (en ? "Continue" : "ดำเนินการต่อ"))}</Button>
+        <Button className="h-12 w-full" disabled={!/^[A-Za-z0-9_]{3,20}$/.test(username.trim()) || !birthDateValid || !validAge || shareRiskScore === null || loading} onClick={continueProfile}>{en ? "Continue" : "ดำเนินการต่อ"}</Button>
         <Button variant="ghost" className="w-full" onClick={() => setStep("method")}>{en ? "Back" : "ย้อนกลับ"}</Button>
       </div>}
       {step === "credentials" && <form onSubmit={handleSubmit} className="space-y-4">

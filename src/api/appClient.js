@@ -621,6 +621,8 @@ const auth = {
       else sessionStorage.removeItem("safespace_pending_oauth_age");
       if (typeof shareRiskScore === "boolean") {
         sessionStorage.setItem("safespace_pending_share_risk_score", String(shareRiskScore));
+      } else {
+        sessionStorage.removeItem("safespace_pending_share_risk_score");
       }
       if (profile?.username && profile?.birthDate) {
         sessionStorage.setItem("safespace_pending_profile", JSON.stringify(profile));

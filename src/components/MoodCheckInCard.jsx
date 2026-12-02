@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
-import { Flame, Check, Sparkles } from "lucide-react";
+import { Smile, Meh, Frown, HeartCrack, CloudRain, SunMedium, Flame, Check, Sparkles } from "lucide-react";
 import { MoodIllustration } from "@/components/WellnessIllustration";
 import { useTranslation } from "@/lib/i18n";
 
-const MOODS = ["great", "good", "okay", "worried", "sad", "stressed", "heavy"];
+const MOODS = [
+  { id: "great", icon: SunMedium, color: "text-emerald-500 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
+  { id: "good", icon: Smile, color: "text-sky-500 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
+  { id: "okay", icon: Meh, color: "text-slate-600 dark:text-slate-300 bg-slate-500/10 border-slate-500/20" },
+  { id: "worried", icon: CloudRain, color: "text-amber-500 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
+  { id: "sad", icon: Frown, color: "text-blue-500 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
+  { id: "stressed", icon: CloudRain, color: "text-orange-500 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
+  { id: "heavy", icon: HeartCrack, color: "text-rose-500 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
+];
 
 const FACTORS = ["study", "family", "friends", "sleep", "health", "relationships", "other"];
 
@@ -89,6 +97,7 @@ export default function MoodCheckInCard() {
   const [saved, setSaved] = useState(() => Boolean(todayEntry?.mood));
   const [isEditing, setIsEditing] = useState(() => !todayEntry?.mood);
 
+  const selected = useMemo(() => MOODS.find((m) => m.id === mood), [mood]);
   const weekDays = useMemo(() => getWeekDays(), [todayStr]);
 
   // Calculate current streak
@@ -145,12 +154,12 @@ export default function MoodCheckInCard() {
   const dayNames = DAY_LABELS[lang] || DAY_LABELS.th;
 
   return (
-    <section className="daily-check-in" aria-labelledby="daily-mood-title">
+    <section className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-md rounded-3xl p-5 md:p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-all">
       {/* Top Header & Streak */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/60">
         <div>
           <div className="flex items-center gap-2">
-            <h2 id="daily-mood-title" className="text-xl md:text-2xl font-bold">
+            <h2 className="text-base md:text-lg font-semibold text-slate-800 dark:text-slate-100">
               {t("mood.title")}
             </h2>
             {saved && (
@@ -160,17 +169,17 @@ export default function MoodCheckInCard() {
               </span>
             )}
           </div>
-          <p className="mt-1 text-base daily-mood-caption">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {t("mood.subtitle")}
           </p>
         </div>
 
         {/* 7-Day Mini Streak Strip */}
         <div className="flex items-center gap-1.5 self-start sm:self-auto bg-slate-50 dark:bg-slate-950/50 px-3 py-1.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60">
-          <div className="flex items-center gap-1 mr-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
-            <Flame className="w-4 h-4 fill-amber-500 text-amber-500" />
+          <div className="flex items-center gap-1 mr-2 text-xs font-semibold text-amber-500 dark:text-amber-400">
+            <Flame className="w-4 h-4 fill-amber-500 text-amber-500 animate-pulse" />
             <span>{streak}</span>
-            <span className="text-xs text-slate-400 font-normal">
+            <span className="text-[10px] text-slate-400 font-normal">
               {lang === "en" ? "days" : "วัน"}
             </span>
           </div>
@@ -180,12 +189,12 @@ export default function MoodCheckInCard() {
               const hasCheckIn = Boolean(history[d.dateStr]?.mood);
               return (
                 <div key={d.dateStr} className="flex flex-col items-center">
-                  <span className="text-xs font-medium text-slate-400 mb-0.5">
+                  <span className="text-[9px] font-medium text-slate-400 mb-0.5">
                     {dayNames[idx]}
                   </span>
                   <div
                     title={`${d.dateStr}${hasCheckIn ? ": " + history[d.dateStr].mood : ""}`}
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-xs transition-all ${
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] transition-all ${
                       hasCheckIn
                         ? "bg-emerald-500 text-white font-bold shadow-xs"
                         : d.isToday
@@ -202,34 +211,47 @@ export default function MoodCheckInCard() {
         </div>
       </div>
 
-      <div className="mood-options" role="group" aria-labelledby="daily-mood-title">
-        {MOODS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="mood-option"
-            aria-pressed={mood === id}
-            onClick={() => {
-              setMood(id);
-              setSaved(false);
-              setIsEditing(true);
-            }}
-          >
-            <MoodIllustration mood={id} className="mood-picture" />
-            <span>{t(`mood.${id}`)}</span>
-            {mood === id && <Check className="mood-tick" size={15} aria-hidden="true" />}
-          </button>
-        ))}
+      {/* Mood Selector (Interactive Grid) */}
+      <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-4">
+        {MOODS.map((item) => {
+          const Icon = item.icon;
+          const active = mood === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setMood(item.id);
+                setSaved(false);
+                setIsEditing(true);
+              }}
+              className={`rounded-2xl border p-2 text-center transition-all ${
+                active
+                  ? item.color + " ring-2 ring-rose-400/30 scale-[1.03] shadow-sm"
+                  : "border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700 hover:scale-[1.01]"
+              }`}
+              aria-label={t(`mood.${item.id}`)}
+            >
+              <div className="w-9 h-9 mx-auto rounded-xl overflow-hidden">
+                <MoodIllustration mood={item.id} className="w-full h-full" />
+              </div>
+              <div className="mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-200 truncate">
+                {t(`mood.${item.id}`)}
+              </div>
+              <Icon className="w-3 h-3 mx-auto mt-0.5 opacity-60 text-slate-500 dark:text-slate-400" />
+            </button>
+          );
+        })}
       </div>
 
       {/* Factor and Save Panel */}
       {mood && (
         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 animate-in fade-in duration-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               {t("mood.factorTitle")}
-            </p>
-            {MOODS.includes(mood) && (
+            </label>
+            {selected && (
               <span className="text-xs text-slate-700 dark:text-slate-300 italic font-medium">
                 "{t(`mood.insight.${mood}`)}"
               </span>
@@ -241,13 +263,12 @@ export default function MoodCheckInCard() {
               <button
                 key={id}
                 type="button"
-                aria-pressed={factor === id}
                 onClick={() => {
                   setFactor(factor === id ? "" : id);
                   setSaved(false);
                   setIsEditing(true);
                 }}
-                className={`min-h-10 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                   factor === id
                     ? "bg-rose-500/10 border-rose-400/40 text-rose-600 dark:text-rose-300"
                     : "bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
@@ -262,13 +283,13 @@ export default function MoodCheckInCard() {
                 type="button"
                 onClick={save}
                 disabled={saving || (saved && !isEditing)}
-                className={`mood-save-button min-h-11 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 transition-all shadow-xs ${
+                className={`mood-save-button px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs ${
                   saved && !isEditing
                     ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-default"
                     : "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 active:scale-95"
                 }`}
               >
-                {saving ? (lang === "en" ? "Saving…" : "กำลังบันทึก…") : saved && !isEditing ? (
+                {saving ? (<>Saving…</>) : saved && !isEditing ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
                     {t("mood.saved")}
