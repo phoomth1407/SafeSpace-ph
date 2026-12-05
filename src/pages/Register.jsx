@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { appClient } from "@/api/appClient";
-import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +8,6 @@ import { UserPlus, Mail, Lock, Loader2, CalendarDays, ShieldCheck } from "lucide
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
-import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { useTranslation } from "@/lib/i18n";
 
@@ -22,8 +20,23 @@ const getAge = (year, month, day, today = new Date()) => {
   return age;
 };
 
+function SelectField({ label, value, onChange, children }) {
+  return (
+    <label className="min-w-0 flex-1 space-y-2">
+      <span className="block text-sm font-medium">{label}</span>
+      <select size={5} value={value} onChange={(e) => onChange(e.target.value)} className="h-32 w-full rounded-xl border border-input bg-background px-2 py-2 text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring">
+        {children}
+      </select>
+    </label>
+  );
+}
+
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const emailToVerify = location.state?.emailToVerify;
+  const returnTo = safeReturnTo();
+  const loginPath = "/login" + (returnTo !== "/" ? "?returnTo=" + encodeURIComponent(returnTo) : "");
   const { t, lang } = useTranslation();
   const en = lang === "en";
   const [today, setToday] = useState(() => new Date());
@@ -39,12 +52,14 @@ export default function Register() {
   const [year, setYear] = useState(String(todayYear - 18));
   const [shareRiskScore, setShareRiskScore] = useState(null);
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => emailToVerify || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(false);
+  const [showOtp, setShowOtp] = useState(() => Boolean(emailToVerify));
+  const [resending, setResending] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyAccepted, setPolicyAccepted] = useState(false);
@@ -108,7 +123,8 @@ export default function Register() {
   };
 
   const handleSubmit = async (e) => {
-    e?.preventDefault();
+    e.preventDefault();
+    if (loading) return;
     setError("");
     if (!policyAccepted || !validAge || shareRiskScore === null || !/^[A-Za-z0-9_]{3,20}$/.test(username.trim())) { setError(en ? "Complete the policy, username, age, and sharing steps first." : "กรุณาทำขั้นตอนนโยบาย ชื่อผู้ใช้ อายุ และการแบ่งปันให้ครบ"); return; }
     if (password !== confirmPassword) { setError(t("auth.passwordMismatch")); return; }
@@ -116,53 +132,74 @@ export default function Register() {
     try {
       const result = await appClient.auth.register({ email, password, age, shareRiskScore, username: username.trim(), birthDate: `${year}-${String(month).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}` });
       if (result?.session) {
-        const dest = safeReturnTo();
-        if (dest.startsWith("http://") || dest.startsWith("https://")) window.location.href = dest;
-        else navigate(dest);
+        navigate(returnTo, { replace: true });
         return;
       }
+      setPassword("");
+      setConfirmPassword("");
+      setConfirmationSent(true);
       setShowOtp(true);
     } catch (err) {
-      sessionStorage.removeItem("safespace_pending_share_risk_score");
       setError(err.message || t("auth.registrationFailed"));
     } finally { setLoading(false); }
   };
 
-  const handleVerify = async () => {
-    setError(""); setLoading(true);
-    try {
-      await appClient.auth.verifyOtp({ email, otpCode });
-      // Hydrate the authenticated user and apply the pending sharing choice before navigation.
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) throw new Error("Email verification succeeded, but no login session was created. Please log in.");
-      await appClient.auth.me();
-      const dest = safeReturnTo();
-      if (dest.startsWith("http://") || dest.startsWith("https://")) window.location.href = dest;
-      else navigate(dest);
-    } catch (err) { setError(err.message || "Invalid verification code"); }
-    finally { setLoading(false); }
-  };
-  const handleResend = async () => {
+  const codeIsValid = /^\d{6}$/.test(otpCode);
+
+  const handleVerify = async (event) => {
+    event.preventDefault();
+    if (loading || resending || !codeIsValid) return;
     setError("");
-    try { await appClient.auth.resendOtp(email); toast({ title: en ? "Code sent" : "ส่งรหัสแล้ว", description: en ? "Check your email for the new code." : "ตรวจสอบอีเมลเพื่อรับรหัสใหม่" }); }
-    catch (err) { setError(err.message || "Failed to resend code"); }
+    setLoading(true);
+    try {
+      const result = await appClient.auth.verifyOtp({ email, otpCode });
+      if (result.session) navigate(returnTo, { replace: true });
+      else navigate(loginPath, { replace: true, state: { emailVerified: true } });
+    } catch (err) {
+      setError(err.code === "otp_expired" ? t("auth.codeExpired") : err.message || t("auth.codeInvalid"));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const SelectField = ({ label, value, onChange, children, ariaLabel }) => (
-    <div className="min-w-0 flex-1 space-y-2">
-      <Label>{label}</Label>
-      <select size={5} aria-label={ariaLabel} value={value} onChange={(e) => onChange(e.target.value)} className="h-32 w-full rounded-xl border border-input bg-background px-2 py-2 text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring">
-        {children}
-      </select>
-    </div>
-  );
+  const handleResend = async () => {
+    if (loading || resending) return;
+    setError("");
+    setResending(true);
+    try {
+      await appClient.auth.resendOtp(email);
+      setOtpCode("");
+      setConfirmationSent(true);
+    } catch (err) {
+      setError(err.message || t("auth.resendFailed"));
+    } finally {
+      setResending(false);
+    }
+  };
 
   if (showOtp) return (
-    <AuthLayout icon={Mail} title={t("auth.verifyEmail")} subtitle={`${t("auth.codeSent")} ${email}`}>
+    <AuthLayout icon={Mail} title={t("auth.verifyEmail")} subtitle={email}>
+      <p role="status" className="mb-4 text-sm text-muted-foreground">
+        {confirmationSent ? t("auth.confirmationSent") : t("auth.verificationHint")}
+      </p>
       {error && <div role="alert" className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-      <div className="mb-6 flex justify-center"><InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code"><InputOTPGroup>{[0,1,2,3,4,5].map((i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup></InputOTP></div>
-      <Button className="h-12 w-full font-medium" onClick={handleVerify} disabled={loading || otpCode.length < 6}>{loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>{t("auth.verifying")}</> : "Verify"}</Button>
-      <p className="mt-4 text-center text-sm text-muted-foreground">{t("auth.didntReceive")} <button onClick={handleResend} className="font-medium text-primary hover:underline">Resend</button></p>
+      <form onSubmit={handleVerify}>
+        <div className="mb-6 flex justify-center">
+          <InputOTP maxLength={6} pattern="[0-9]*" aria-label={t("auth.verificationCode")} value={otpCode} onChange={setOtpCode} autoComplete="one-time-code" disabled={loading || resending}>
+            <InputOTPGroup>{Array.from({ length: 6 }, (_, i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup>
+          </InputOTP>
+        </div>
+        <Button type="submit" className="h-12 w-full font-medium" disabled={loading || resending || !codeIsValid}>
+          {loading ? t("auth.verifying") : t("auth.verify")}
+        </Button>
+      </form>
+      <p className="mt-4 text-center text-sm text-muted-foreground">
+        {t("auth.didntReceive")}{" "}
+        <button type="button" onClick={handleResend} disabled={loading || resending} className="font-medium text-primary hover:underline disabled:opacity-60">
+          {resending ? t("auth.sending") : t("auth.resend")}
+        </button>
+      </p>
+      <Link to={loginPath} className="mt-3 block text-center text-sm font-medium text-primary hover:underline">{t("auth.loginLink")}</Link>
     </AuthLayout>
   );
 
@@ -178,7 +215,7 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout icon={step === "method" ? UserPlus : step === "profile" ? CalendarDays : Lock} title={titles[step]} subtitle={subtitles[step]} policyOpen={policyOpen} onPolicyAccept={continueAfterPolicy} persistPolicyAcknowledgement onPolicyClose={closePolicy} footer={<>{t("auth.haveAccount")}{" "}<Link to={"/login" + (safeReturnTo() !== "/" ? "?returnTo=" + encodeURIComponent(safeReturnTo()) : "")} className="font-medium text-primary hover:underline">Log in</Link></>}>
+    <AuthLayout icon={step === "method" ? UserPlus : step === "profile" ? CalendarDays : Lock} title={titles[step]} subtitle={subtitles[step]} policyOpen={policyOpen} onPolicyAccept={continueAfterPolicy} persistPolicyAcknowledgement onPolicyClose={closePolicy} footer={<>{t("auth.haveAccount")}{" "}<Link to={loginPath} className="font-medium text-primary hover:underline">{t("auth.loginLink")}</Link></>}>
       {error && <div role="alert" className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
       {step === "method" && <div className="space-y-4">
         <Button variant="outline" className="h-12 w-full text-sm font-medium text-foreground" disabled={loading} onClick={() => begin("google")}>{loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <GoogleIcon className="mr-2 h-5 w-5" />}{t("auth.google")}</Button>
@@ -194,9 +231,9 @@ export default function Register() {
         <div className="space-y-2">
           <Label>{en ? "Date of birth" : "วันเดือนปีเกิด"}</Label>
           <div className="flex gap-2">
-            <SelectField label={en ? "Day" : "วัน"} ariaLabel="Day" value={day} onChange={setDay}>{days.map((d) => <option key={d} value={d}>{String(d).padStart(2,"0")}</option>)}</SelectField>
-            <SelectField label={en ? "Month" : "เดือน"} ariaLabel="Month" value={month} onChange={(next) => { setMonth(next); setDay("1"); }}>{months.map((m) => <option key={m} value={m}>{en ? new Date(2000,m-1,1).toLocaleString("en",{month:"short"}) : new Date(2000,m-1,1).toLocaleString("th",{month:"short"})}</option>)}</SelectField>
-            <SelectField label={en ? "Year" : "ปี"} ariaLabel="Year" value={year} onChange={(next) => { setYear(next); setMonth(next === String(todayYear) ? String(today.getMonth() + 1) : "1"); setDay("1"); }}>{years.map((y) => <option key={y} value={y}>{y}</option>)}</SelectField>
+            <SelectField label={en ? "Day" : "วัน"} value={day} onChange={setDay}>{days.map((d) => <option key={d} value={d}>{String(d).padStart(2,"0")}</option>)}</SelectField>
+            <SelectField label={en ? "Month" : "เดือน"} value={month} onChange={(next) => { setMonth(next); setDay("1"); }}>{months.map((m) => <option key={m} value={m}>{en ? new Date(2000,m-1,1).toLocaleString("en",{month:"short"}) : new Date(2000,m-1,1).toLocaleString("th",{month:"short"})}</option>)}</SelectField>
+            <SelectField label={en ? "Year" : "ปี"} value={year} onChange={(next) => { setYear(next); setMonth(next === String(todayYear) ? String(today.getMonth() + 1) : "1"); setDay("1"); }}>{years.map((y) => <option key={y} value={y}>{y}</option>)}</SelectField>
           </div>
           <p className="text-xs text-muted-foreground">{en ? `Latest selectable date: ${today.toLocaleDateString("en-GB")} · Calculated age: ${birthDateValid ? age : "—"}` : `เลือกวันเกิดได้ถึง: ${today.toLocaleDateString("th-TH")} · อายุที่คำนวณได้: ${birthDateValid ? age : "—"}`}</p>
           <p className="text-xs text-muted-foreground">{en ? "Your birthdate is stored privately with your account so you only need to enter it once. Administrators cannot see it." : "ระบบบันทึกวันเกิดไว้เป็นข้อมูลส่วนตัวในบัญชีเพื่อให้กรอกเพียงครั้งเดียว ผู้ดูแลจะไม่เห็นข้อมูลนี้"}</p>
@@ -214,7 +251,7 @@ export default function Register() {
       </div>}
       {step === "credentials" && <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2"><Label htmlFor="email">{t("auth.email")}</Label><div className="relative"><Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/><Input id="email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e)=>setEmail(e.target.value)} className="h-12 pl-10" required/></div></div>
-        <div className="space-y-2"><Label htmlFor="password">{t("auth.password")}</Label><div className="relative"><Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/><Input id="password" type="password" autoComplete="new-password" placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)} className="h-12 pl-10" required/></div></div>
+        <div className="space-y-2"><Label htmlFor="password">{t("auth.password")}</Label><div className="relative"><Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/><Input id="password" type="password" autoComplete="new-password" placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)} className="h-12 pl-10" aria-describedby="signup-password-requirements" required/></div><p id="signup-password-requirements" className="text-xs text-muted-foreground">{t("auth.passwordRequirements")}</p></div>
         <div className="space-y-2"><Label htmlFor="confirm">{t("auth.confirmPassword")}</Label><div className="relative"><Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/><Input id="confirm" type="password" autoComplete="new-password" placeholder="••••••••" value={confirmPassword} onChange={(e)=>setConfirmPassword(e.target.value)} className="h-12 pl-10" required/></div></div>
         <Button type="submit" className="h-12 w-full font-medium" disabled={loading}>{loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>{t("auth.creating")}</> : (en ? "Create account" : "สร้างบัญชี")}</Button>
         <Button type="button" variant="ghost" className="w-full" onClick={()=>setStep("profile")}>{en ? "Back" : "ย้อนกลับ"}</Button>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { appClient } from "@/api/appClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,9 +13,11 @@ import { useTranslation } from "@/lib/i18n";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
@@ -23,8 +25,12 @@ export default function Login() {
   // Post-login destination (e.g. the MCP OAuth consent page sends users here
   // with returnTo so the grant flow can resume). Same-origin paths only.
   const returnTo = safeReturnTo();
+  const registerPath = "/register" + (returnTo !== "/" ? "?returnTo=" + encodeURIComponent(returnTo) : "");
 
   const requirePolicy = (action) => {
+    if (loading) return;
+    setError("");
+    setUnconfirmedEmail("");
     setPendingAction(() => action);
     setPolicyOpen(true);
   };
@@ -41,13 +47,14 @@ export default function Login() {
     setLoading(true);
     try {
       await appClient.auth.loginViaEmailPassword(email, password);
-      if (returnTo.startsWith("http://") || returnTo.startsWith("https://")) {
-        window.location.href = returnTo;
-      } else {
-        navigate(returnTo);
-      }
+      navigate(returnTo, { replace: true });
     } catch (err) {
-      setError(err.message || t("auth.invalidCredentials"));
+      if (err.code === "email_not_confirmed") {
+        setUnconfirmedEmail(email.trim());
+        setError(t("auth.emailUnconfirmed"));
+      } else {
+        setError(err.code === "invalid_credentials" ? t("auth.invalidCredentials") : err.message || t("auth.loginFailed"));
+      }
     } finally {
       setLoading(false);
     }
@@ -74,7 +81,7 @@ export default function Login() {
         <>
           {t("auth.noAccount")}{" "}
           <Link
-            to={"/register" + (returnTo !== "/" ? "?returnTo=" + encodeURIComponent(returnTo) : "")}
+            to={registerPath}
             className="text-primary font-medium hover:underline"
           >
             {t("auth.createAccount")}
@@ -103,9 +110,17 @@ export default function Login() {
         </div>
       </div>
 
+      {location.state?.emailVerified && !error && (
+        <p role="status" className="mb-4 rounded-lg bg-muted p-3 text-sm">{t("auth.emailVerified")}</p>
+      )}
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-          {error}
+        <div role="alert" className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <p>{error}</p>
+          {unconfirmedEmail && (
+            <Link to={registerPath} state={{ emailToVerify: unconfirmedEmail }} className="mt-2 inline-block font-semibold underline">
+              {t("auth.verifyEmail")}
+            </Link>
+          )}
         </div>
       )}
 
@@ -117,7 +132,7 @@ export default function Login() {
             <Input
               id="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               autoFocus
               placeholder="you@example.com"
               value={email}
