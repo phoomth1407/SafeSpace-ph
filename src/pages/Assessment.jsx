@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Loader2, Check, Heart, LogIn, UserPlus, Sparkles, Shield, User as UserIcon, ShieldAlert, Home as HomeIcon, GraduationCap, Users as UsersIcon, Apple } from "lucide-react";
@@ -10,6 +10,10 @@ import { supabase } from "@/lib/supabaseClient";
 import { useTranslation } from "@/lib/i18n";
 import Mascot from "@/components/Mascot";
 import PolicyConsentModal from "@/components/PolicyConsentModal";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const MASCOT_TH = [
   "ขอบคุณที่ตอบนะ อย่ายอมแพ้ละ ❤️",
@@ -48,18 +52,58 @@ const ageFromBirthDate = (value) => {
 
 const localDateString = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export default function Assessment() {
+export default function Assessment({ draftRef }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [choosing, setChoosing] = useState(() => Boolean(draftRef.current));
+
+  if (!choosing) return <AssessmentSession draftRef={draftRef} />;
+  return (
+    <AlertDialog open onOpenChange={(open) => { if (!open) setChoosing(false); }}>
+      <AlertDialogContent
+        className="w-[calc(100%-2rem)] rounded-2xl"
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          navigate("/", { replace: true });
+        }}
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("assess.resume.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("assess.resume.description")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogAction className="border border-input bg-background text-foreground hover:bg-accent" onClick={() => { draftRef.current = null; }}>
+            {t("assess.resume.restart")}
+          </AlertDialogAction>
+          <AlertDialogCancel className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground">
+            {t("assess.resume.continue")}
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function AssessmentSession({ draftRef }) {
   const navigate = useNavigate();
   const { isAuthenticated, user, checkUserAuth } = useAuth();
   const { t, lang } = useTranslation();
-  const [guestMode, setGuestMode] = useState(false);
-  const [currentCategory, setCurrentCategory] = useState(0);
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [draft] = useState(() => draftRef.current);
+  const acceptedInTab = draft?.consentVersion === ASSESSMENT_POLICY_VERSION;
+  const active = useRef(false);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+
+  const [guestMode, setGuestMode] = useState(() => draft?.guestMode || false);
+  const [currentCategory, setCurrentCategory] = useState(() => draft?.currentCategory ?? 0);
+  const [currentQuestion, setCurrentQuestion] = useState(() => draft?.currentQuestion ?? 0);
+  const [answers, setAnswers] = useState(() => draft?.answers ?? {});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [step, setStep] = useState("intro");
-  const [ageInput, setAgeInput] = useState("");
+  const [step, setStep] = useState(() => draft?.step ?? "intro");
+  const [ageInput, setAgeInput] = useState(() => draft?.ageInput ?? "");
   const [birthDateInput, setBirthDateInput] = useState(user?.birth_date || "");
   const [savingBirthDate, setSavingBirthDate] = useState(false);
   useEffect(() => setBirthDateInput(user?.birth_date || ""), [user?.id, user?.birth_date]);
@@ -68,15 +112,23 @@ export default function Assessment() {
       setAgeInput(String(user.age));
     }
   }, [isAuthenticated, user?.age]);
-  const [nationality, setNationality] = useState(lang === "en" ? "" : "thai");
+  const [nationality, setNationality] = useState(() => draft?.nationality ?? (lang === "en" ? "" : "thai"));
   const [mascotMessage, setMascotMessage] = useState(null);
-  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
-  const [sensitiveConsent, setSensitiveConsent] = useState(false);
-  const [shareRiskScore, setShareRiskScore] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(acceptedInTab);
+  const [sensitiveConsent, setSensitiveConsent] = useState(acceptedInTab);
+  const [shareRiskScore, setShareRiskScore] = useState(() => draft?.shareRiskScore ?? false);
   const assessmentPolicyKey = user?.id ? `safespace_assessment_policy_accepted:${user.id}` : null;
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyAcceptanceLoading, setPolicyAcceptanceLoading] = useState(true);
   const [policyScrolledToEnd, setPolicyScrolledToEnd] = useState(false);
+
+  useLayoutEffect(() => {
+    if (step === "intro" || !sensitiveConsent) return;
+    draftRef.current = {
+      step, currentCategory, currentQuestion, answers, guestMode, ageInput, nationality, shareRiskScore,
+      consentVersion: ASSESSMENT_POLICY_VERSION,
+    };
+  }, [draftRef, step, currentCategory, currentQuestion, answers, guestMode, ageInput, nationality, shareRiskScore, sensitiveConsent]);
 
   const showGate = !isAuthenticated && !guestMode;
 
@@ -109,6 +161,7 @@ export default function Assessment() {
     };
 
     async function loadAcceptance() {
+      if (acceptedInTab) { applyStatus(true); return; }
       setPolicyAcceptanceLoading(true);
       if (!isAuthenticated || !user?.id) {
         applyStatus(false);
@@ -142,7 +195,7 @@ export default function Assessment() {
 
     loadAcceptance().catch(() => applyStatus(false));
     return () => { active = false; };
-  }, [assessmentPolicyKey, isAuthenticated, user?.id]);
+  }, [acceptedInTab, assessmentPolicyKey, isAuthenticated, user?.id]);
 
   useEffect(() => {
     if (!policyOpen) return undefined;
@@ -155,15 +208,8 @@ export default function Assessment() {
 
   const answerKey = `${currentCategory}-${currentQuestion}`;
 
-  const handleSelect = (option) => {
-    setAnswers({
-      ...answers,
-      [answerKey]: {
-        category: category.title[lang] || category.title.th,
-        question: question[currentQuestion].q,
-        answer: option,
-      },
-    });
+  const handleSelect = (optionIndex) => {
+    setAnswers((current) => ({ ...current, [answerKey]: optionIndex }));
   };
 
   const handleNext = () => {
@@ -197,7 +243,7 @@ export default function Assessment() {
       for (let i = 0; i < assessmentCategories.length; i++) {
         const qs = assessmentCategories[i].questions[lang] || assessmentCategories[i].questions.th;
         for (let q = 0; q < qs.length; q++) {
-          if (!answers[`${i}-${q}`]) {
+          if (answers[`${i}-${q}`] === undefined) {
             setCurrentCategory(i);
             setCurrentQuestion(q);
             setError(t("assess.incompleteMsg"));
@@ -213,10 +259,18 @@ export default function Assessment() {
       setPolicyOpen(true);
       return;
     }
+    if (loading) return;
     setLoading(true);
     setError(null);
+    const submittedDraft = draftRef.current;
     try {
-      const answersArray = Object.values(answers);
+      const answersArray = assessmentCategories.flatMap((item, categoryIndex) =>
+        (item.questions[lang] || item.questions.th).map((entry, questionIndex) => ({
+          category: item.title[lang] || item.title.th,
+          question: entry.q,
+          answer: entry.options[answers[`${categoryIndex}-${questionIndex}`]],
+        }))
+      );
 
       const res = await appClient.functions.invoke("analyzeAssessment", {
         answers: answersArray,
@@ -245,10 +299,11 @@ export default function Assessment() {
             result.share_save_failed = true;
           }
         }
-        navigate("/result", { state: { result, isGuest: true } });
-      } else {
-        navigate(`/result/${result.id}`);
       }
+      if (draftRef.current === submittedDraft || active.current) draftRef.current = null;
+      if (!active.current) return;
+      if (result.is_guest) navigate("/result", { state: { result, isGuest: true } });
+      else navigate(`/result/${result.id}`);
     } catch (err) {
       const msg =
         err?.response?.data?.error ||
@@ -259,7 +314,7 @@ export default function Assessment() {
     }
   };
 
-  const selected = answers[answerKey]?.answer;
+  const selected = answers[answerKey];
   const options = question[currentQuestion].options;
 
   // Login gate for unauthenticated users
@@ -559,7 +614,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
       <div className="flex items-center gap-2 flex-wrap">
         {assessmentCategories.map((cat, i) => {
           const catQs = cat.questions[lang] || cat.questions.th;
-          const catAnswered = catQs.reduce((acc, _q, qi) => acc + (answers[`${i}-${qi}`] ? 1 : 0), 0);
+          const catAnswered = catQs.reduce((acc, _q, qi) => acc + (answers[`${i}-${qi}`] !== undefined ? 1 : 0), 0);
           const catDone = catAnswered === catQs.length;
           return (
             <span
@@ -601,16 +656,18 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
                 key={option}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                onClick={() => handleSelect(option)}
+                onClick={() => handleSelect(idx)}
+                disabled={loading}
+                aria-pressed={selected === idx}
                 className={`w-full text-left text-sm px-4 py-3 rounded-xl border transition-all ${
-                  selected === option
+                  selected === idx
                     ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium"
                     : "border-slate-800 text-slate-300 hover:border-slate-700"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span>{option}</span>
-                  {selected === option && (
+                  {selected === idx && (
                     <Check className="w-4 h-4 text-rose-300" />
                   )}
                 </div>
@@ -630,7 +687,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
       <div className="flex items-center justify-between">
         <button
           onClick={handlePrev}
-          disabled={currentCategory === 0 && currentQuestion === 0}
+          disabled={loading || (currentCategory === 0 && currentQuestion === 0)}
           className="flex items-center gap-1 text-sm text-slate-400 px-4 py-2 rounded-full hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -642,7 +699,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleSubmit}
-            disabled={!selected || loading}
+            disabled={selected === undefined || loading}
             className="flex items-center gap-1.5 bg-slate-100 text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? (
@@ -662,7 +719,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleNext}
-            disabled={!selected}
+            disabled={selected === undefined}
             className="flex items-center gap-1.5 bg-slate-100 text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {t("assess.next")}

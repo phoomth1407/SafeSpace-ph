@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { X, Wind, Play, Pause, RotateCcw, Waves } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+
+const MIN_SCALE = 0.92;
+const MAX_SCALE = 1.16;
 
 const PATTERNS = {
   box: { inhale: 4, hold1: 4, exhale: 4, hold2: 4 },
@@ -15,15 +19,18 @@ export default function BreathingExerciseModal({ open, onClose }) {
   const [running, setRunning] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [{ phaseIndex, remaining }, setTimer] = useState({ phaseIndex: 0, remaining: PATTERNS.box.inhale });
+  const timeline = useRef({ phaseIndex: 0, elapsed: 0 });
+  const orbScale = useMotionValue(MIN_SCALE);
+  const reduceMotion = useReducedMotion();
   const audioRef = useRef(null);
 
   const phases = useMemo(() => {
     const p = PATTERNS[pattern];
     return [
       { key: "inhale", seconds: p.inhale },
-      ...(p.hold1 ? [{ key: "hold", seconds: p.hold1 }] : []),
+      ...(p.hold1 ? [{ key: "hold", seconds: p.hold1, holdScale: MAX_SCALE }] : []),
       { key: "exhale", seconds: p.exhale },
-      ...(p.hold2 ? [{ key: "hold", seconds: p.hold2 }] : []),
+      ...(p.hold2 ? [{ key: "hold", seconds: p.hold2, holdScale: MIN_SCALE }] : []),
     ];
   }, [pattern]);
 
@@ -48,17 +55,17 @@ export default function BreathingExerciseModal({ open, onClose }) {
     } catch {}
   }, []);
 
-  const reset = (nextPattern = pattern) => {
+  const reset = React.useCallback((nextPattern) => {
     setRunning(false);
     setHasStarted(false);
+    timeline.current = { phaseIndex: 0, elapsed: 0 };
+    orbScale.set(MIN_SCALE);
     setTimer({ phaseIndex: 0, remaining: PATTERNS[nextPattern].inhale });
-  };
+  }, [orbScale]);
 
   useEffect(() => {
     if (!open) {
-      setRunning(false);
-      setHasStarted(false);
-      setTimer({ phaseIndex: 0, remaining: PATTERNS[pattern].inhale });
+      reset(pattern);
       return undefined;
     }
     const pauseWhenHidden = () => {
@@ -71,32 +78,53 @@ export default function BreathingExerciseModal({ open, onClose }) {
       audioRef.current = null;
       if (audio) void audio.close().catch(() => {});
     };
-  }, [open, pattern]);
+  }, [open, pattern, reset]);
 
   useEffect(() => {
     if (!open || !running) return undefined;
-    const timeout = window.setTimeout(() => {
+    let frame;
+    let lastTime = performance.now();
+    let displayedPhase = timeline.current.phaseIndex;
+    let displayedSeconds = Math.ceil(phases[displayedPhase].seconds - timeline.current.elapsed / 1000);
+
+    function tick(now) {
       if (document.hidden) {
         setRunning(false);
         return;
       }
-      if (remaining > 1) {
-        setTimer({ phaseIndex, remaining: remaining - 1 });
-        return;
+
+      const cursor = timeline.current;
+      cursor.elapsed += Math.max(0, now - lastTime);
+      lastTime = now;
+      while (cursor.elapsed >= phases[cursor.phaseIndex].seconds * 1000) {
+        cursor.elapsed -= phases[cursor.phaseIndex].seconds * 1000;
+        cursor.phaseIndex = (cursor.phaseIndex + 1) % phases.length;
       }
-      const next = (phaseIndex + 1) % phases.length;
-      setTimer({ phaseIndex: next, remaining: phases[next].seconds });
-      chime();
-    }, 1000);
-    return () => window.clearTimeout(timeout);
-  }, [open, running, remaining, phaseIndex, phases, chime]);
+      const phase = phases[cursor.phaseIndex];
+      const fraction = cursor.elapsed / (phase.seconds * 1000);
+      const range = MAX_SCALE - MIN_SCALE;
+      const scale = phase.holdScale ?? (phase.key === "inhale"
+        ? MIN_SCALE + range * fraction
+        : MAX_SCALE - range * fraction);
+      orbScale.set(reduceMotion ? MIN_SCALE : scale);
+
+      const seconds = Math.ceil(phase.seconds - cursor.elapsed / 1000);
+      if (displayedPhase !== cursor.phaseIndex || displayedSeconds !== seconds) {
+        if (displayedPhase !== cursor.phaseIndex) chime();
+        displayedPhase = cursor.phaseIndex;
+        displayedSeconds = seconds;
+        setTimer({ phaseIndex: displayedPhase, remaining: displayedSeconds });
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [open, running, phases, chime, orbScale, reduceMotion]);
 
   if (!open) return null;
 
   const phase = phases[phaseIndex];
-  const progress = remaining / phase.seconds;
-  const scale = phase.key === "inhale" ? 1.18 - progress * 0.18 : phase.key === "exhale" ? 1 + progress * 0.18 : 1.18;
-
   return createPortal(
     <div className="wellness-modal-root fixed inset-0 z-[100] flex h-[100dvh] w-screen items-stretch justify-stretch overflow-hidden p-0">
       <button aria-label={t("breath.close")} onClick={onClose} className="wellness-modal-backdrop absolute inset-0" />
@@ -115,10 +143,18 @@ export default function BreathingExerciseModal({ open, onClose }) {
             <div className="relative flex flex-col items-center text-center">
               <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/60 px-4 py-2 text-xs font-medium text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/[.05] dark:text-slate-300"><Waves className="h-4 w-4 text-sky-600 dark:text-sky-300" />{t("breath.cycleTip")}</span>
               <div className="relative grid h-[min(56vw,22rem)] w-[min(56vw,22rem)] place-items-center sm:h-80 sm:w-80">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-300/35 via-cyan-200/20 to-violet-300/35 blur-2xl transition-transform duration-1000" style={{ transform: `scale(${scale * 1.22})` }} />
-                <div className="absolute inset-5 rounded-full border border-white/70 dark:border-white/15" />
-                <div className="absolute inset-0 rounded-full border border-sky-200/75 dark:border-sky-300/15" style={{ transform: `scale(${scale})`, transition: "transform 900ms ease-in-out" }} />
-                <div className="relative flex h-[68%] w-[68%] flex-col items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white/90 via-sky-50/90 to-violet-100/90 shadow-[0_25px_70px_rgba(99,102,241,.18)] transition-transform duration-1000 dark:border-white/15 dark:from-slate-900/90 dark:via-sky-950/80 dark:to-violet-950/80" style={{ transform: `scale(${scale})` }}>
+                <div className="absolute inset-5 rounded-full border border-white/70 dark:border-white/15" aria-hidden="true" />
+                <motion.div
+                  data-testid="breathing-orb"
+                  aria-hidden="true"
+                  className="absolute inset-0 grid place-items-center"
+                  style={{ scale: orbScale }}
+                >
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-300/35 via-cyan-200/20 to-violet-300/35 blur-2xl" />
+                  <div className="absolute inset-0 rounded-full border border-sky-200/75 dark:border-sky-300/15" />
+                  <div className="relative h-[68%] w-[68%] rounded-full border border-white/80 bg-gradient-to-br from-white/90 via-sky-50/90 to-violet-100/90 shadow-[0_25px_70px_rgba(99,102,241,.18)] dark:border-white/15 dark:from-slate-900/90 dark:via-sky-950/80 dark:to-violet-950/80" />
+                </motion.div>
+                <div className="relative flex flex-col items-center justify-center">
                   <p aria-live="polite" className="text-sm font-semibold text-slate-700 dark:text-slate-100">{t(`breath.phase.${phase.key}`)}</p><span className="mt-1 text-6xl font-light tabular-nums text-sky-700 dark:text-sky-200 sm:text-7xl">{remaining}</span><span className="text-xs text-slate-500 dark:text-slate-400">{t("breath.seconds")}</span>
                 </div>
               </div>
@@ -136,7 +172,7 @@ export default function BreathingExerciseModal({ open, onClose }) {
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button type="button" onClick={() => { setHasStarted(true); setRunning(!running); }} className="col-span-2 inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl !bg-violet-700 px-5 text-base font-semibold !text-white shadow-lg shadow-violet-900/15 transition hover:-translate-y-0.5 hover:!bg-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:!bg-violet-300 dark:!text-violet-950 dark:hover:!bg-violet-200">{running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}{running ? t("breath.pause") : t(hasStarted ? "breath.resume" : "breath.start")}</button>
-              <button type="button" onClick={() => reset()} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300/80 bg-white/50 px-4 text-sm font-semibold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.08]"><RotateCcw className="h-4 w-4" />{t("breath.reset")}</button>
+              <button type="button" onClick={() => reset(pattern)} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300/80 bg-white/50 px-4 text-sm font-semibold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.08]"><RotateCcw className="h-4 w-4" />{t("breath.reset")}</button>
             </div>
           </section>
         </main>
