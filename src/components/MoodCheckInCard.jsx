@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
 import { Smile, Meh, Frown, HeartCrack, CloudRain, SunMedium, Flame, Check, Sparkles } from "lucide-react";
@@ -22,55 +23,81 @@ const DAY_LABELS = {
   en: ["M", "T", "W", "T", "F", "S", "S"],
 };
 
-function getWeekDays() {
-  const now = new Date();
-  const currentDay = now.getDay(); // 0 is Sunday, 1 is Monday...
-  const distanceToMonday = (currentDay + 6) % 7; // Monday = 0
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - distanceToMonday);
+const HISTORY_KEY = "safespace_mood_history";
+const localDay = (date) => format(date, "yyyy-MM-dd");
 
-  const days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    const dateStr = d.toISOString().slice(0, 10);
-    days.push({
-      dateStr,
-      dayNumber: d.getDate(),
-      isToday: dateStr === now.toISOString().slice(0, 10),
-      isPast: d < new Date(now.getFullYear(), now.getMonth(), now.getDate()),
-    });
+function readGuestHistory(todayStr) {
+  const stored = localStorage.getItem(HISTORY_KEY);
+  if (stored) {
+    try {
+      const history = JSON.parse(stored);
+      return history && typeof history === "object" && !Array.isArray(history) ? history : {};
+    } catch { return {}; }
   }
-  return days;
+  const mood = localStorage.getItem("safespace_mood");
+  return mood ? { [todayStr]: { mood, factor: localStorage.getItem("safespace_mood_factor") || "" } } : {};
+}
+
+function getWeekDays(todayStr) {
+  const monday = startOfWeek(parseISO(todayStr), { weekStartsOn: 1 });
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = addDays(monday, index);
+    const dateStr = localDay(day);
+    return { dateStr, dayNumber: day.getDate(), isToday: dateStr === todayStr };
+  });
 }
 
 export default function MoodCheckInCard() {
-  const { t, lang } = useTranslation();
   const { user, isAuthenticated } = useAuth();
-  const [saving, setSaving] = useState(false);
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const userId = isAuthenticated ? user?.id : null;
+  const [todayStr, setTodayStr] = useState(() => localDay(new Date()));
 
+  useEffect(() => {
+    let timer;
+    function refreshDay() {
+      clearTimeout(timer);
+      const now = new Date();
+      setTodayStr(localDay(now));
+      const tomorrow = startOfDay(addDays(now, 1));
+      timer = setTimeout(refreshDay, tomorrow.getTime() - now.getTime());
+    }
+    refreshDay();
+    window.addEventListener("focus", refreshDay);
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", refreshDay);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, []);
+
+  return <DailyMoodForm key={`${userId || "guest"}:${todayStr}`} todayStr={todayStr} userId={userId} />;
+}
+
+function DailyMoodForm({ todayStr, userId }) {
+  const { t, lang } = useTranslation();
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [draft, setDraft] = useState(null);
   const [history, setHistory] = useState(() => {
-    try {
-      const stored = localStorage.getItem("safespace_mood_history");
-      if (stored) return JSON.parse(stored);
-      // Migrate legacy single mood if present
-      const legacyMood = localStorage.getItem("safespace_mood");
-      const legacyFactor = localStorage.getItem("safespace_mood_factor");
-      if (legacyMood) {
-        return { [todayStr]: { mood: legacyMood, factor: legacyFactor || "" } };
-      }
-    } catch {}
-    return {};
+    if (userId) return {};
+    try { return readGuestHistory(todayStr); } catch { return {}; }
   });
+  useEffect(() => {
+    // Assign an undated legacy guest entry once, so it cannot reappear tomorrow.
+    if (userId || !history[todayStr]) return;
+    try {
+      if (!localStorage.getItem(HISTORY_KEY)) localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch { /* Storage can be unavailable in a private browser. */ }
+  }, [history, todayStr, userId]);
 
   useEffect(() => {
     let active = true;
     async function loadAccountHistory() {
-      if (!isAuthenticated || !user?.id) return;
+      if (!userId) return;
       const { data, error } = await supabase.from("mood_checkins")
         .select("checkin_date,mood,factor,created_at")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("checkin_date", { ascending: false })
         .limit(365);
       if (!active) return;
@@ -79,73 +106,54 @@ export default function MoodCheckInCard() {
           item.checkin_date,
           { mood: item.mood, factor: item.factor || "", timestamp: item.created_at ? new Date(item.created_at).getTime() : Date.now() },
         ]));
-        setHistory(accountHistory);
-        const today = accountHistory[todayStr];
-        setMood(today?.mood || "");
-        setFactor(today?.factor || "");
-        setSaved(Boolean(today?.mood));
-        setIsEditing(!today?.mood);
+        setHistory((current) => ({ ...accountHistory, ...current }));
       }
     }
     loadAccountHistory();
     return () => { active = false; };
-  }, [isAuthenticated, user?.id, todayStr]);
+  }, [userId]);
 
   const todayEntry = history[todayStr];
-  const [mood, setMood] = useState(() => todayEntry?.mood || localStorage.getItem("safespace_mood") || "");
-  const [factor, setFactor] = useState(() => todayEntry?.factor || localStorage.getItem("safespace_mood_factor") || "");
-  const [saved, setSaved] = useState(() => Boolean(todayEntry?.mood));
-  const [isEditing, setIsEditing] = useState(() => !todayEntry?.mood);
-
+  const { mood = "", factor = "" } = draft || todayEntry || {};
+  const saved = !draft && Boolean(todayEntry?.mood);
   const selected = useMemo(() => MOODS.find((m) => m.id === mood), [mood]);
-  const weekDays = useMemo(() => getWeekDays(), [todayStr]);
-
-  // Calculate current streak
+  const weekDays = useMemo(() => getWeekDays(todayStr), [todayStr]);
   const streak = useMemo(() => {
+    let cursor = parseISO(todayStr);
+    if (!history[todayStr]?.mood) cursor = addDays(cursor, -1);
     let count = 0;
-    const checkDate = new Date();
-    // Check backwards day by day
-    for (let i = 0; i < 30; i++) {
-      const dStr = checkDate.toISOString().slice(0, 10);
-      if (history[dStr]?.mood) {
-        count++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else if (i === 0 && !history[dStr]?.mood) {
-        // Today not logged yet, check yesterday to continue yesterday's streak
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
+    while (history[localDay(cursor)]?.mood) {
+      count++;
+      cursor = addDays(cursor, -1);
     }
     return count;
-  }, [history]);
+  }, [history, todayStr]);
 
   const save = async () => {
     if (!mood || saving) return;
     setSaving(true);
-    const updated = { ...history, [todayStr]: { mood, factor, timestamp: Date.now() } };
+    setSaveFailed(false);
+    const entry = { mood, factor, timestamp: Date.now() };
     try {
-      if (isAuthenticated && user?.id) {
+      if (userId) {
         const { error } = await supabase.from("mood_checkins").upsert({
-          user_id: user.id,
+          user_id: userId,
           checkin_date: todayStr,
           mood,
           factor: factor || null,
           updated_at: new Date().toISOString(),
         }, { onConflict: "user_id,checkin_date" });
         if (error) throw error;
+        setHistory((current) => ({ ...current, [todayStr]: entry }));
       } else {
-        localStorage.setItem("safespace_mood_history", JSON.stringify(updated));
-        localStorage.setItem("safespace_mood", mood);
-        if (factor) localStorage.setItem("safespace_mood_factor", factor);
-        else localStorage.removeItem("safespace_mood_factor");
+        const updated = { ...readGuestHistory(todayStr), [todayStr]: entry };
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+        setHistory(updated);
       }
-      setHistory(updated);
-      setSaved(true);
-      setIsEditing(false);
+      setDraft(null);
       window.dispatchEvent(new CustomEvent("safespace:mood-saved", { detail: { mood } }));
     } catch {
-      setSaved(false);
+      setSaveFailed(true);
     } finally {
       setSaving(false);
     }
@@ -221,15 +229,16 @@ export default function MoodCheckInCard() {
               key={item.id}
               type="button"
               onClick={() => {
-                setMood(item.id);
-                setSaved(false);
-                setIsEditing(true);
+                setDraft({ mood: item.id, factor });
+                setSaveFailed(false);
               }}
               className={`rounded-2xl border p-2 text-center transition-all ${
                 active
                   ? item.color + " ring-2 ring-rose-400/30 scale-[1.03] shadow-sm"
                   : "border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700 hover:scale-[1.01]"
               }`}
+              disabled={saving}
+              aria-pressed={active}
               aria-label={t(`mood.${item.id}`)}
             >
               <div className="w-9 h-9 mx-auto rounded-xl overflow-hidden">
@@ -258,15 +267,19 @@ export default function MoodCheckInCard() {
             )}
           </div>
 
+          {saveFailed && <p role="alert" className="mb-2 text-sm text-red-600 dark:text-red-300">
+            {lang === "en" ? "Your check-in couldn’t be saved. Please try again." : "บันทึกความรู้สึกไม่สำเร็จ กรุณาลองอีกครั้ง"}
+          </p>}
           <div className="flex flex-wrap items-center gap-1.5">
             {FACTORS.map((id) => (
               <button
                 key={id}
+                disabled={saving}
+                aria-pressed={factor === id}
                 type="button"
                 onClick={() => {
-                  setFactor(factor === id ? "" : id);
-                  setSaved(false);
-                  setIsEditing(true);
+                  setDraft({ mood, factor: factor === id ? "" : id });
+                  setSaveFailed(false);
                 }}
                 className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                   factor === id
@@ -282,14 +295,14 @@ export default function MoodCheckInCard() {
               <button
                 type="button"
                 onClick={save}
-                disabled={saving || (saved && !isEditing)}
+                disabled={saving || saved}
                 className={`mood-save-button px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs ${
-                  saved && !isEditing
+                  saved
                     ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-default"
                     : "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 active:scale-95"
                 }`}
               >
-                {saving ? (<>Saving…</>) : saved && !isEditing ? (
+                {saving ? (lang === "en" ? "Saving…" : "กำลังบันทึก…") : saved ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
                     {t("mood.saved")}
