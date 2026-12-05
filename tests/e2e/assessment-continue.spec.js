@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { assessmentCategories } from "../../src/lib/assessmentQuestions.js";
 
-test("guests can resume after browser Back or choose a new assessment", async ({ page }) => {
+test("guests can resume after browser Back or reload and choose a new assessment", async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("safespace:booted", "1");
     localStorage.setItem("safespace_lang", "en");
@@ -48,7 +48,12 @@ test("guests can resume after browser Back or choose a new assessment", async ({
   await startGuest();
   await expect(firstChoice).toHaveAttribute("aria-pressed", "false");
 
+  await firstChoice.click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(card.getByRole("heading", { name: second.q, exact: true })).toBeVisible();
   await page.reload();
-  await expect(guest).toBeVisible();
-  await expect(resume).toHaveCount(0);
+  await resume.getByRole("button", { name: "Continue where I left off" }).click();
+  await expect(card.getByRole("heading", { name: second.q, exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(firstChoice).toHaveAttribute("aria-pressed", "true");
 });

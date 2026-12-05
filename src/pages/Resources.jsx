@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, ExternalLink, Heart, HeartHandshake, Loader2, Phone } from "lucide-react";
 import { appClient } from "@/api/appClient";
 import ResourceCard from "@/components/ResourceCard";
@@ -43,7 +44,8 @@ export default function Resources() {
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [step, setStep] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const reading = params.get("section") === "reading";
 
   useEffect(() => {
     const load = async () => {
@@ -70,7 +72,7 @@ export default function Resources() {
 
   return (
     <div className="community-page resources-page space-y-6 max-w-5xl mx-auto">
-      {step === 1 ? (
+      {!reading ? (
         <>
           <section className="community-hero-card">
             <div className="community-hero-glow community-hero-glow-a" />
@@ -87,7 +89,7 @@ export default function Resources() {
                   : "หน้านี้ออกแบบสำหรับเข้าถึงความช่วยเหลือได้อย่างรวดเร็ว เรารวมเบอร์ฉุกเฉินและสายด่วนไว้ก่อน ส่วนเนื้อหาอ่านเกี่ยวกับการดูแลตัวเองและการดูแลใจอยู่ในหน้าถัดไป"}
               </p>
               <div className="community-hero-actions">
-                <button type="button" onClick={() => setStep(2)} className="community-primary-button">
+                <button type="button" onClick={() => setParams({ section: "reading" })} className="community-primary-button">
                   {lang === "en" ? "Next: Self-care & self-therapy" : "ถัดไป: การดูแลตัวเองและการดูแลใจ"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -238,7 +240,7 @@ export default function Resources() {
           </div>
 
           <div className="flex justify-start">
-            <button type="button" onClick={() => setStep(1)} className="community-secondary-button">
+            <button type="button" onClick={() => setParams({})} className="community-secondary-button">
               <ArrowLeft className="w-4 h-4" />
               {lang === "en" ? "Back to emergency & hotlines" : "กลับไปหน้าเหตุฉุกเฉินและสายด่วน"}
             </button>
