@@ -41,6 +41,8 @@ SafeSpace can provide breathing exercises, grounding, worry-release tools, mood 
 
 The Community allows users to read and, when authenticated and permitted, share wellbeing-related experiences and discussions. Guests can read Community content but must sign in before posting or commenting. Ordinary users can currently make up to two successful non-announcement posts within a rolling 30-minute window; an administrator announcement path also exists. Community content is user-generated and is not automatically accurate, professional, private, or endorsed. Users must not bully, harass, discriminate, impersonate, expose private information, spam, deliberately mislead others, or otherwise violate the Community Policy.
 
+Community translation runs only when a reader requests it. If the browser has a ready on-device translator, it translates the post on the device. Otherwise, SafeSpace sends the post text in segments to MyMemory. MyMemory's terms say it keeps submitted segments long term.
+
 ## 10. Privacy, Security, and Technical Infrastructure
 
 Only provide information reasonably necessary for the feature you are using. Do not submit passwords, one-time codes, payment information, government identification numbers, exact home addresses, private credentials, or another person's confidential information. SafeSpace uses Supabase Auth, Supabase Postgres, Supabase Row Level Security, Supabase Realtime, Supabase Edge Functions, and GitHub Pages for the frontend, alongside server-side/database controls, validation, request limits, authenticated AI functions, and browser security controls. These measures reduce realistic risks but do not guarantee perfect security. The current browser security documentation notes that CSP is implemented as a meta tag rather than an HTTP response header. SafeSpace documents known limitations internally and works to fix them; the current version should not be assumed to be free of security weaknesses.
@@ -57,8 +59,6 @@ Thailand emergency support: 1669 — medical emergency; 1323 — Department of M
 ## 13. Signup Choices: Policy, Date of Birth, and Score Sharing
 
 During account creation, users first choose Google sign-in or email registration, then review the SafeSpace Policy in a popup and must accept the required policy and sensitive-data consent checks before continuing. Registration asks for a unique username and date of birth. The username is used for Community posts and comments unless the user selects the anonymous option. The full birthdate is stored in the private account profile so it does not need to be entered again at each sign-in; administrators can see usernames in the user dashboard, but cannot view full birthdates. Full birthdates are stored in a separate private table readable only by the account owner. Users can review and edit these details in Settings. Username changes are limited to once every 30 days, and birthdate changes to once every 365 days. The app warns users before changing either value; a birthdate change can make age-based assessments and historical age-related features inconsistent. Users must be at least 13 years old to create an account. Signup also requires an explicit Yes or No choice about sharing assessment risk scores with SafeSpace administrators. Sharing is off unless the user chooses Yes. If enabled, the preference covers risk scores and risk levels only, not assessment answers or written responses, and can be changed later in Sharing Preferences. The preference is held temporarily in the browser session while authentication completes and is saved to the user's sharing-preferences record only after a signed-in session is available. If saving fails, the preference may not be applied; users should check Sharing Preferences rather than assume their choice was saved. A user can decline the policy or required consent and stop signup.
-
-Community's optional translate action sends only the word or short phrase selected by the user (up to 500 bytes) to MyMemory's translation service. MyMemory's terms say submitted segments are stored long term, so users should avoid translating words or phrases they do not want sent to that third-party service. Translation happens only after the user selects text and clicks the translate button.
 
 ## 14. Mood Check-ins and Account Storage
 
@@ -105,6 +105,8 @@ SafeSpace อาจมีแบบฝึกหายใจ การ grounding �
 ## 9. ชุมชน
 
 ชุมชนเปิดให้ผู้ใช้อ่านและเมื่อได้รับอนุญาตสามารถแบ่งปันประสบการณ์และพูดคุยเรื่องสุขภาวะ ผู้เยี่ยมชมอ่านได้แต่ต้องเข้าสู่ระบบก่อนโพสต์หรือแสดงความคิดเห็น ปัจจุบันผู้ใช้ทั่วไปโพสต์สำเร็จที่ไม่ใช่ประกาศได้ไม่เกินสองโพสต์ในช่วงเวลา rolling 30 นาที และมีช่องทางประกาศสำหรับผู้ดูแล เนื้อหาชุมชนสร้างโดยผู้ใช้ ไม่ได้หมายความว่าถูกต้อง เป็นคำแนะนำจากผู้เชี่ยวชาญ เป็นส่วนตัว หรือได้รับการรับรอง ผู้ใช้ต้องไม่กลั่นแกล้ง คุกคาม เลือกปฏิบัติ แอบอ้าง เปิดเผยข้อมูลส่วนตัว สแปม ทำให้เข้าใจผิดโดยเจตนา หรือฝ่าฝืน Community Policy
+
+ระบบจะแปลโพสต์ในชุมชนเมื่อผู้อ่านกดขอแปลเท่านั้น หากตัวแปลภาษาในเบราว์เซอร์พร้อม ระบบจะแปลบนอุปกรณ์ มิฉะนั้น SafeSpace จะส่งข้อความในโพสต์เป็นส่วน ๆ ไปยัง MyMemory ตามเงื่อนไขของ MyMemory ข้อความที่ส่งไปจะถูกเก็บไว้ในระยะยาว
 
 ## 10. ความเป็นส่วนตัว ความปลอดภัย และโครงสร้างทางเทคนิค
 
