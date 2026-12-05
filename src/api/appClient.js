@@ -119,13 +119,55 @@ const currentAuthUser = async () => {
   return sessionData.session?.user || null;
 };
 
-const updateMyAssessmentSharing = async (shareRiskScore) => {
-  const { data, error } = await supabase.rpc("set_my_assessment_sharing", {
+const updateMyAssessmentSharing = async (shareRiskScore, accessToken) => {
+  const request = supabase.rpc("set_my_assessment_sharing", {
     p_share_risk_score: shareRiskScore,
   });
+  if (accessToken) request.setHeader("Authorization", `Bearer ${accessToken}`);
+  const { data, error } = await request;
   if (error) throw error;
   return data;
 };
+
+const PENDING_EMAIL_SIGNUP = "safespace_pending_email_signup";
+
+async function applyPendingEmailSignup(userId) {
+  let saved;
+  let pending;
+  try {
+    saved = sessionStorage.getItem(PENDING_EMAIL_SIGNUP);
+    pending = JSON.parse(saved || "null");
+  } catch {
+    return;
+  }
+  if (!pending || pending.userId !== userId) return;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user?.id !== userId) return;
+
+  if (typeof pending.shareRiskScore === "boolean") {
+    try {
+      await updateMyAssessmentSharing(pending.shareRiskScore, session.access_token);
+      delete pending.shareRiskScore;
+    } catch { /* A later profile load can retry the preference. */ }
+  }
+
+  if (pending.profile) {
+    const { error } = await supabase.rpc("save_my_profile", {
+      p_username: pending.profile.username,
+      p_birth_date: pending.profile.birthDate,
+    }).setHeader("Authorization", `Bearer ${session.access_token}`);
+    if (!error) delete pending.profile;
+  }
+
+  try {
+    if (sessionStorage.getItem(PENDING_EMAIL_SIGNUP) !== saved) return;
+    if (pending.profile || typeof pending.shareRiskScore === "boolean") {
+      sessionStorage.setItem(PENDING_EMAIL_SIGNUP, JSON.stringify(pending));
+    } else {
+      sessionStorage.removeItem(PENDING_EMAIL_SIGNUP);
+    }
+  } catch { /* Profile completion still works when storage is unavailable. */ }
+}
 
 const currentAppUser = async () => {
   let authUser = await currentAuthUser();
@@ -139,33 +181,7 @@ const currentAppUser = async () => {
     window.sessionStorage.removeItem("safespace_pending_oauth_age");
   } catch {}
 
-  // Apply the explicit signup sharing choice once a session exists (email OTP or OAuth).
-  try {
-    const pendingShare = window.sessionStorage.getItem("safespace_pending_share_risk_score");
-    if (pendingShare === "true" || pendingShare === "false") {
-      const shareRisk = pendingShare === "true";
-      try {
-        await updateMyAssessmentSharing(shareRisk);
-        window.sessionStorage.removeItem("safespace_pending_share_risk_score");
-      } catch {}
-    }
-  } catch {}
-
-  // Registration details are held only for the active signup/OAuth session until
-  // they can be saved through the authenticated, ownership-checked profile RPC.
-  try {
-    const pendingProfile = window.sessionStorage.getItem("safespace_pending_profile");
-    if (pendingProfile) {
-      const details = JSON.parse(pendingProfile);
-      if (details?.username && details?.birthDate) {
-        const { error: profileError } = await supabase.rpc("save_my_profile", {
-          p_username: details.username,
-          p_birth_date: details.birthDate,
-        });
-        if (!profileError) window.sessionStorage.removeItem("safespace_pending_profile");
-      }
-    }
-  } catch {}
+  await applyPendingEmailSignup(authUser.id).catch(() => {});
   
   const { data: profile, error } = await supabase
     .from("users")
@@ -563,9 +579,9 @@ const auth = {
     return user;
   },
   async loginViaEmailPassword(email, password) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
-    return currentAppUser();
+    return data;
   },
   async register({ email, password, age, shareRiskScore, username, birthDate }) {
     await validatePasswordBeforeSignup(password);
@@ -578,26 +594,32 @@ const auth = {
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username || "") || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate || "")) {
       throw new Error("A valid username and birthdate are required.");
     }
-    // Keep this explicit choice in session storage until an authenticated session exists.
-    // The full birthdate is never sent to Supabase.
-    sessionStorage.setItem("safespace_pending_share_risk_score", String(shareRiskScore));
-    sessionStorage.setItem("safespace_pending_profile", JSON.stringify({ username, birthDate }));
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
-      options: { data: { age } },
+      options: {
+        data: { age },
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+      },
     });
-    if (error) {
-      sessionStorage.removeItem("safespace_pending_share_risk_score");
-      sessionStorage.removeItem("safespace_pending_profile");
-      throw error;
+    if (error) throw error;
+
+    if (data.user?.id) {
+      // Bind the private profile and sharing choice to the account returned by signup.
+      try {
+        sessionStorage.setItem(PENDING_EMAIL_SIGNUP, JSON.stringify({
+          userId: data.user.id,
+          profile: { username, birthDate },
+          shareRiskScore,
+        }));
+      } catch { /* The welcome dialog can collect the profile after sign-in. */ }
     }
-    return data.user ? currentAppUser() : data;
+    return data;
   },
   async verifyOtp({ email, otpCode }) {
-    const { data, error } = await supabase.auth.verifyOtp({ email, token: otpCode, type: "signup" });
+    const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: otpCode, type: "email" });
     if (error) throw error;
-    return { ...data, access_token: data.session?.access_token };
+    return data;
   },
   async resendOtp(email) {
     const { data, error } = await supabase.auth.resend({ type: "signup", email });
@@ -613,22 +635,11 @@ const auth = {
   redirectToLogin(returnTo = "/") {
     window.location.hash = `/login?returnTo=${encodeURIComponent(returnTo)}`;
   },
-  async loginWithProvider(provider = "google", returnTo = "/", age, shareRiskScore, profile = null) {
+  async loginWithProvider(provider = "google", returnTo = "/", age) {
     try {
       if (age !== undefined && (!Number.isInteger(age) || age < 13 || age > 120)) throw new Error("A valid age of 13 or older is required.");
-      if (shareRiskScore !== undefined && typeof shareRiskScore !== "boolean") throw new Error("Choose whether to share assessment risk scores.");
       if (Number.isInteger(age)) sessionStorage.setItem("safespace_pending_oauth_age", String(age));
       else sessionStorage.removeItem("safespace_pending_oauth_age");
-      if (typeof shareRiskScore === "boolean") {
-        sessionStorage.setItem("safespace_pending_share_risk_score", String(shareRiskScore));
-      } else {
-        sessionStorage.removeItem("safespace_pending_share_risk_score");
-      }
-      if (profile?.username && profile?.birthDate) {
-        sessionStorage.setItem("safespace_pending_profile", JSON.stringify(profile));
-      } else {
-        sessionStorage.removeItem("safespace_pending_profile");
-      }
       sessionStorage.setItem("safespace_auth_return_to", returnTo || "/");
       const redirectTo = `${window.location.origin}${window.location.pathname}`;
       const { error } = await supabase.auth.signInWithOAuth({
@@ -639,8 +650,6 @@ const auth = {
     } catch (error) {
       sessionStorage.removeItem("safespace_auth_return_to");
       sessionStorage.removeItem("safespace_pending_oauth_age");
-      sessionStorage.removeItem("safespace_pending_share_risk_score");
-      sessionStorage.removeItem("safespace_pending_profile");
       const message = error?.message || "Google sign-in failed";
       if (/provider.*not enabled|unsupported provider/i.test(message)) {
         throw new Error("Google sign-in is not enabled in the SafeSpace Supabase project yet.");
