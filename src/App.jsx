@@ -5,6 +5,7 @@ import { queryClientInstance } from '@/lib/query-client';
 import { HashRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
+import { createAssessmentDraft } from '@/lib/assessmentDraft';
 import ScrollToTop from './components/ScrollToTop';
 import { LanguageProvider, useTranslation } from '@/lib/i18n';
 import { ThemeProvider } from '@/lib/theme';
@@ -189,8 +190,7 @@ const AppGate = () => {
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, user } = useAuth();
-  // Keep the active assessment in this tab and discard it when the account changes.
-  const assessmentDraft = useMemo(() => ({ current: null }), [user?.id]);
+  const assessmentDraft = useMemo(() => createAssessmentDraft(user?.id ?? null), [user?.id]);
   if (isLoadingAuth) return <RouteLoading />;
 
   return (

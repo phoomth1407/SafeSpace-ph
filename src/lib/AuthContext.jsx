@@ -1,6 +1,8 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from "react";
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from "react";
 import { appClient } from "@/api/appClient";
 import { supabase } from "@/lib/supabaseClient";
+
+import { discardAssessmentDraftForOtherUser } from "@/lib/assessmentDraft";
 
 const AuthContext = createContext();
 
@@ -10,79 +12,103 @@ export const AuthProvider = ({ children }) => {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState(null);
 
+  const sessionUserId = useRef(undefined);
+  const hydratedUserId = useRef(null);
+  const revision = useRef(0);
+
+  const applyUser = useCallback((nextUser) => {
+    hydratedUserId.current = nextUser?.id ?? null;
+    setUser(nextUser);
+    setIsAuthenticated(Boolean(nextUser));
+  }, []);
+
   const checkUserAuth = useCallback(async () => {
+    const request = ++revision.current;
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (request !== revision.current) return;
       if (sessionError) {
-        // A refresh token can be revoked or rotated by another tab/device.
-        // Clear only this browser's stale session so Auth can recover cleanly.
         const message = `${sessionError.message || ""} ${sessionError.code || ""}`.toLowerCase();
         if (message.includes("refresh token") || message.includes("invalid_grant")) {
           await supabase.auth.signOut({ scope: "local" });
-          setUser(null);
-          setIsAuthenticated(false);
+          if (request !== revision.current) return;
+          applyUser(null);
           setAuthError(null);
           return;
         }
         throw sessionError;
       }
 
-      if (!sessionData.session) {
-        setUser(null);
-        setIsAuthenticated(false);
+      if (!sessionData.session?.user?.id) {
+        applyUser(null);
         setAuthError(null);
         return;
       }
 
-      const u = await appClient.auth.me();
-      setUser(u);
-      setIsAuthenticated(!!u);
+      const nextUser = await appClient.auth.me();
+      if (request !== revision.current) return;
+      applyUser(nextUser);
       setAuthError(null);
     } catch (error) {
-      setUser(null);
-      setIsAuthenticated(false);
+      if (request !== revision.current) return;
+      // Keep the current profile during a transient resync failure for the same account.
+      if (hydratedUserId.current !== sessionUserId.current) applyUser(null);
       setAuthError(error?.message || null);
     } finally {
-      setIsLoadingAuth(false);
+      if (request === revision.current) setIsLoadingAuth(false);
     }
-  }, []);
+  }, [applyUser]);
 
   useEffect(() => {
+    let hydrateTimer;
+    let returnTimer;
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      // Update the basic auth state immediately from Supabase, then hydrate
-      // the application profile without creating an auth/session race.
-      if (!session?.user) {
-        setUser(null);
-        setIsAuthenticated(false);
+      const userId = session?.user?.id ?? null;
+      const accountChanged = sessionUserId.current !== userId;
+      sessionUserId.current = userId;
+      if (accountChanged) {
+        revision.current++;
+        window.clearTimeout(hydrateTimer);
+        window.clearTimeout(returnTimer);
+        discardAssessmentDraftForOtherUser(userId);
+        applyUser(null);
+      }
+      if (!userId) {
         setIsLoadingAuth(false);
         setAuthError(null);
         return;
       }
 
-      // Keep protected routes behind the auth-loading gate until the
-      // SafeSpace user profile has finished hydrating after sign-in.
-      setIsLoadingAuth(true);
-      // Defer Supabase calls until after the synchronous auth callback returns.
-      window.setTimeout(() => { void checkUserAuth(); }, 0);
+      if (accountChanged) setIsLoadingAuth(true);
+      if (accountChanged || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY" || hydratedUserId.current !== userId) {
+        // Defer Supabase calls until after its synchronous auth callback returns.
+        window.clearTimeout(hydrateTimer);
+        hydrateTimer = window.setTimeout(() => { void checkUserAuth(); }, 0);
+      }
 
       if (event === "SIGNED_IN") {
         const pending = sessionStorage.getItem("safespace_auth_return_to");
         if (pending) {
           sessionStorage.removeItem("safespace_auth_return_to");
-          window.setTimeout(() => {
-            window.location.hash = pending || "/";
+          returnTimer = window.setTimeout(() => {
+            window.location.hash = pending;
           }, 100);
         }
       }
     });
 
-    return () => listener.subscription.unsubscribe();
-  }, [checkUserAuth]);
+    return () => {
+      revision.current++;
+      sessionUserId.current = undefined;
+      window.clearTimeout(hydrateTimer);
+      window.clearTimeout(returnTimer);
+      listener.subscription.unsubscribe();
+    };
+  }, [applyUser, checkUserAuth]);
 
   const logout = async () => {
     await appClient.auth.logout();
-    setUser(null);
-    setIsAuthenticated(false);
+    applyUser(null);
   };
 
   const navigateToLogin = () => appClient.auth.redirectToLogin(window.location.hash.replace(/^#/, "") || "/");

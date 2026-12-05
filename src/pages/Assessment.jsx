@@ -52,10 +52,22 @@ const ageFromBirthDate = (value) => {
 
 const localDateString = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
+function isValidDraft(draft) {
+  if (draft?.consentVersion !== ASSESSMENT_POLICY_VERSION || !["chapter", "questions"].includes(draft.step)) return false;
+  const current = assessmentCategories[draft.currentCategory]?.questions.th[draft.currentQuestion];
+  if (!current || !draft.answers || typeof draft.answers !== "object" || Array.isArray(draft.answers)) return false;
+  return Object.entries(draft.answers).every(([key, index]) => {
+    const [category, question] = key.split("-").map(Number);
+    return key === `${category}-${question}`
+      && Number.isInteger(index)
+      && Boolean(assessmentCategories[category]?.questions.th[question]?.options[index]);
+  });
+}
+
 export default function Assessment({ draftRef }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [choosing, setChoosing] = useState(() => Boolean(draftRef.current));
+  const [choosing, setChoosing] = useState(() => isValidDraft(draftRef.current));
 
   if (!choosing) return <AssessmentSession draftRef={draftRef} />;
   return (
@@ -88,7 +100,7 @@ function AssessmentSession({ draftRef }) {
   const navigate = useNavigate();
   const { isAuthenticated, user, checkUserAuth } = useAuth();
   const { t, lang } = useTranslation();
-  const [draft] = useState(() => draftRef.current);
+  const [draft] = useState(() => isValidDraft(draftRef.current) ? draftRef.current : null);
   const acceptedInTab = draft?.consentVersion === ASSESSMENT_POLICY_VERSION;
   const active = useRef(false);
   useLayoutEffect(() => {
@@ -407,6 +419,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
           <div className="text-center space-y-1">
             <h2 className="text-xl font-bold text-slate-100">{t("assess.intro.title")}</h2>
             <p className="text-sm text-slate-400 leading-relaxed">{t("assess.intro.subtitle")}</p>
+            <p className="text-xs text-slate-400">{t("assess.resume.storage")}</p>
           </div>
 
           {needsBirthDate && (
