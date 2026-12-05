@@ -40,11 +40,13 @@ function readGoal() {
   try {
     const goal = JSON.parse(localStorage.getItem(GOAL_KEY) || "null");
     if (!goal || typeof goal.title !== "string") return null;
+    const weekKey = currentWeekKey();
     return {
       title: goal.title.slice(0, 80),
       target: Math.min(7, Math.max(1, Number(goal.target) || 2)),
-      count: goal.weekKey === currentWeekKey() ? Math.max(0, Number(goal.count) || 0) : 0,
-      weekKey: currentWeekKey(),
+      count: goal.weekKey === weekKey ? Math.max(0, Number(goal.count) || 0) : 0,
+      weekKey,
+      paused: goal.paused === true,
     };
   } catch {
     return null;
@@ -99,13 +101,20 @@ export default function Toolkit() {
     event.preventDefault();
     const title = goalTitle.trim().slice(0, 80);
     if (!title) return;
-    setGoal({ title, target: Math.min(7, Math.max(1, Number(goalTarget) || 1)), count: goal?.weekKey === weekKey ? goal.count : 0, weekKey });
+    setGoal({ title, target: Math.min(7, Math.max(1, Number(goalTarget) || 1)), count: goal?.weekKey === weekKey ? goal.count : 0, weekKey, paused: goal?.paused === true });
     setEditingGoal(false);
   };
 
-  const logSmallStep = () => setGoal((current) => current
-    ? { ...current, count: (current.weekKey === weekKey ? current.count : 0) + 1, weekKey }
-    : current);
+  const logSmallStep = () => {
+    const activeWeek = currentWeekKey();
+    setGoal((current) => current && !current.paused
+      ? { ...current, count: (current.weekKey === activeWeek ? current.count : 0) + 1, weekKey: activeWeek }
+      : current);
+  };
+
+  const toggleGoalPause = () => setGoal((current) => (
+    current ? { ...current, paused: !current.paused } : current
+  ));
 
   const renderToolCard = (tool, isPinned) => {
     const Icon = tool.icon;
@@ -150,8 +159,15 @@ export default function Toolkit() {
       </form> : goal ? <div className="mt-5 rounded-2xl bg-white/75 p-4 dark:bg-slate-950/40">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><p className="font-semibold text-slate-900 dark:text-white">{goal.title}</p><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{en ? `${currentGoalCount} of ${goal.target} small steps this week` : `ทำไป ${currentGoalCount} จาก ${goal.target} ครั้งในสัปดาห์นี้`}</p></div><button type="button" onClick={startGoalEdit} className="min-h-9 self-start rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-white/5">{en ? "Adjust goal" : "ปรับเป้าหมาย"}</button></div>
         <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950"><div className="h-full rounded-full bg-emerald-500 transition-[width] duration-500 dark:bg-emerald-300" style={{ width: `${Math.min(100, (currentGoalCount / goal.target) * 100)}%` }} role="progressbar" aria-label={en ? "Weekly goal progress" : "ความคืบหน้าเป้าหมายประจำสัปดาห์"} aria-valuemin={0} aria-valuemax={goal.target} aria-valuenow={Math.min(currentGoalCount, goal.target)} /></div>
-        {currentGoalCount >= goal.target && <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-200">{en ? "You reached this week's intention. It is okay to adjust or pause it." : "ทำตามความตั้งใจของสัปดาห์นี้ได้แล้ว จะปรับหรือพักเป้าหมายก็ได้"}</p>}
-        <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={logSmallStep} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"><Plus className="h-4 w-4" />{en ? "Log a small step" : "บันทึกก้าวเล็ก ๆ"}</button><button type="button" onClick={() => setGoal(null)} className="min-h-10 rounded-xl px-3 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5">{en ? "Pause goal" : "พักเป้าหมาย"}</button></div>
+        {!goal.paused && currentGoalCount >= goal.target && <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-200">{en ? "You reached this week's intention. It is okay to adjust or pause it." : "ทำตามความตั้งใจของสัปดาห์นี้ได้แล้ว จะปรับหรือพักเป้าหมายก็ได้"}</p>}
+        {goal.paused && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300" role="status">{en ? "Goal paused" : "พักเป้าหมายอยู่"}</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {!goal.paused && <button type="button" onClick={logSmallStep} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"><Plus className="h-4 w-4" />{en ? "Log a small step" : "บันทึกก้าวเล็ก ๆ"}</button>}
+          <button type="button" onClick={toggleGoalPause} className="min-h-10 rounded-xl px-3 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5">{goal.paused ? (en ? "Resume goal" : "ทำเป้าหมายต่อ") : (en ? "Pause goal" : "พักเป้าหมาย")}</button>
+          {goal.paused && <button type="button" onClick={() => {
+            if (window.confirm(en ? "Remove this goal and its progress from this browser?" : "ลบเป้าหมายนี้และความคืบหน้าออกจากเบราว์เซอร์นี้หรือไม่?")) setGoal(null);
+          }} className="min-h-10 rounded-xl px-3 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5">{en ? "Remove goal" : "ลบเป้าหมาย"}</button>}
+        </div>
       </div> : <button type="button" onClick={startGoalEdit} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"><Plus className="h-4 w-4" />{en ? "Set a gentle goal" : "ตั้งเป้าหมายเล็ก ๆ"}</button>}
       <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{en ? "Your pins and goal stay in this browser on this device." : "รายการปักหมุดและเป้าหมายจะเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้"}</p>
     </section>
