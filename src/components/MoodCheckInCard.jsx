@@ -2,18 +2,17 @@ import React, { useEffect, useMemo, useState } from "react";
 import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
-import { Smile, Meh, Frown, HeartCrack, CloudRain, SunMedium, Flame, Check, Sparkles } from "lucide-react";
-import { MoodIllustration } from "@/components/WellnessIllustration";
+import { Smile, Meh, Frown, HeartCrack, Cloud, CloudLightning, SunMedium, Flame, Check, Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 
 const MOODS = [
-  { id: "great", icon: SunMedium, color: "text-emerald-500 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
-  { id: "good", icon: Smile, color: "text-sky-500 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
+  { id: "great", icon: SunMedium, color: "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
+  { id: "good", icon: Smile, color: "text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
   { id: "okay", icon: Meh, color: "text-slate-600 dark:text-slate-300 bg-slate-500/10 border-slate-500/20" },
-  { id: "worried", icon: CloudRain, color: "text-amber-500 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
-  { id: "sad", icon: Frown, color: "text-blue-500 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
-  { id: "stressed", icon: CloudRain, color: "text-orange-500 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
-  { id: "heavy", icon: HeartCrack, color: "text-rose-500 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
+  { id: "worried", icon: Cloud, color: "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
+  { id: "sad", icon: Frown, color: "text-blue-700 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
+  { id: "stressed", icon: CloudLightning, color: "text-orange-700 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
+  { id: "heavy", icon: HeartCrack, color: "text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
 ];
 
 const FACTORS = ["study", "family", "friends", "sleep", "health", "relationships", "other"];
@@ -241,13 +240,12 @@ function DailyMoodForm({ todayStr, userId }) {
               aria-pressed={active}
               aria-label={t(`mood.${item.id}`)}
             >
-              <div className="w-9 h-9 mx-auto rounded-xl overflow-hidden">
-                <MoodIllustration mood={item.id} className="w-full h-full" />
-              </div>
+              <span aria-hidden="true" className={`mx-auto grid h-9 w-9 place-items-center rounded-xl border ${item.color}`}>
+                <Icon className="h-5 w-5" strokeWidth={1.8} />
+              </span>
               <div className="mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-200 truncate">
                 {t(`mood.${item.id}`)}
               </div>
-              <Icon className="w-3 h-3 mx-auto mt-0.5 opacity-60 text-slate-500 dark:text-slate-400" />
             </button>
           );
         })}

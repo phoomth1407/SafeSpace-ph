@@ -19,6 +19,10 @@ import {
   Sun,
   Sunset,
   Moon,
+  Waves,
+  Compass,
+  Feather,
+  Headphones,
 } from "lucide-react";
 import StatsDashboard from "@/components/StatsDashboard";
 import MoodCheckInCard from "@/components/MoodCheckInCard";
@@ -33,10 +37,6 @@ import { useTranslation } from "@/lib/i18n";
 function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
   const common = { className, viewBox: "0 0 48 48", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true" };
   const stroke = { stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
-  if (variant === "wind") return <svg {...common}><path d="M6 17h19c4.6 0 7-2.1 7-5.2 0-2.8-2.2-4.8-5-4.8-2.4 0-4.3 1.3-5.1 3.2" {...stroke}/><path d="M6 24h29c4.5 0 7 2 7 5.2 0 2.9-2.2 5-5 5-2.4 0-4.4-1.4-5.1-3.4" {...stroke}/><path d="M6 31h13" {...stroke}/><path d="M34 12.5c1.4 1 2.1 2.4 2.1 4.2" {...stroke} opacity=".45"/><circle cx="39" cy="10" r="2.2" fill="currentColor" opacity=".18"/></svg>;
-  if (variant === "leaf") return <svg {...common}><path d="M24 40V17" {...stroke}/><path d="M24 25C17 24 12 19.5 12 12c7.4.1 12 4.1 12 11" fill="currentColor" opacity=".13"/><path d="M24 25C17 24 12 19.5 12 12c7.4.1 12 4.1 12 11Z" {...stroke}/><path d="M24 31c1.5-7 6.5-11 13-10.5-.7 7.3-5.1 11.3-13 12" fill="currentColor" opacity=".13"/><path d="M24 31c1.5-7 6.5-11 13-10.5-.7 7.3-5.1 11.3-13 12Z" {...stroke}/><path d="M17 40h14" {...stroke} opacity=".5"/></svg>;
-  if (variant === "sparkle") return <svg {...common}><path d="M24 5l3.6 13.4L41 22l-13.4 3.6L24 39l-3.6-13.4L7 22l13.4-3.6L24 5Z" fill="currentColor" opacity=".12"/><path d="M24 5l3.6 13.4L41 22l-13.4 3.6L24 39l-3.6-13.4L7 22l13.4-3.6L24 5Z" {...stroke}/><path d="M39 31v8M35 35h8" {...stroke}/><circle cx="11" cy="10" r="2.2" fill="currentColor" opacity=".5"/></svg>;
-  if (variant === "sound") return <svg {...common}><path d="M7 27h7l8 7V14l-8 7H7v6Z" fill="currentColor" opacity=".12"/><path d="M7 27h7l8 7V14l-8 7H7v6Z" {...stroke}/><path d="M28 20c4 2.6 4 5.4 0 8" {...stroke}/><path d="M34 16c7.5 5 7.5 11 0 16" {...stroke}/><path d="M38 12c10 7.5 10 16.5 0 24" {...stroke} opacity=".35"/><circle cx="10" cy="38" r="2" fill="currentColor" opacity=".25"/></svg>;
   if (variant === "people") return <svg {...common}><circle cx="18" cy="16" r="5.5" fill="currentColor" opacity=".13"/><circle cx="31.5" cy="17.5" r="4.3" fill="currentColor" opacity=".13"/><circle cx="18" cy="16" r="5.5" {...stroke}/><circle cx="31.5" cy="17.5" r="4.3" {...stroke}/><path d="M8 38c.7-7.4 4.2-11.8 10-11.8S27.3 30.6 28 38" {...stroke}/><path d="M28 28.5c5.5-1.6 10 2 11.5 9.5" {...stroke}/><path d="M13 34.5c3.2-1.8 6.9-1.8 10.2 0" {...stroke} opacity=".35"/></svg>;
   if (variant === "shield") return <svg {...common}><path d="M24 5.5 38 11v10.5c0 9.2-5.8 16.1-14 20.5-8.2-4.4-14-11.3-14-20.5V11l14-5.5Z" fill="currentColor" opacity=".11"/><path d="M24 5.5 38 11v10.5c0 9.2-5.8 16.1-14 20.5-8.2-4.4-14-11.3-14-20.5V11l14-5.5Z" {...stroke}/><path d="m16.5 23.5 5.2 5.2 10.1-11" {...stroke}/><path d="M17 12.5c4.7 1.8 9.3 1.8 14 0" {...stroke} opacity=".3"/><circle cx="34.5" cy="12" r="2" fill="currentColor" opacity=".5"/></svg>;
   return <svg {...common}><circle cx="24" cy="24" r="12" {...stroke}/></svg>;
@@ -307,8 +307,8 @@ export default function Home() {
               className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-sky-400/60 dark:hover:border-sky-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "breathing" ? "ring-4 ring-sky-300/90 shadow-xl shadow-sky-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-500/10 text-sky-600 dark:text-sky-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="wind" className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Waves className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                 </div>
                 <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
                   {lang === "en" ? "2 min" : "2 นาที"}
@@ -334,8 +334,8 @@ export default function Home() {
               className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "grounding" ? "ring-4 ring-emerald-300/90 shadow-xl shadow-emerald-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="leaf" className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Compass className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                 </div>
                 <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                   5-4-3-2-1
@@ -361,8 +361,8 @@ export default function Home() {
               className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-violet-400/60 dark:hover:border-violet-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "thought" ? "ring-4 ring-violet-300/90 shadow-xl shadow-violet-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-violet-100 dark:bg-violet-500/10 text-violet-600 dark:text-violet-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="sparkle" className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-2xl bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Feather className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                 </div>
                 <span className="text-[10px] font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
                   {lang === "en" ? "Let Go" : "ปลดปล่อย"}
@@ -388,8 +388,8 @@ export default function Home() {
               className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "sounds" ? "ring-4 ring-amber-300/90 shadow-xl shadow-amber-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center p-2 group-hover:scale-110 transition-transform">
-                  <SoftWellnessIcon variant="sound" className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Headphones className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                 </div>
                 <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                   Audio
