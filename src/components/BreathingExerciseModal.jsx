@@ -13,10 +13,9 @@ export default function BreathingExerciseModal({ open, onClose }) {
   const { t } = useTranslation();
   const [pattern, setPattern] = useState("box");
   const [running, setRunning] = useState(false);
-  const [phaseIndex, setPhaseIndex] = useState(0);
-  const [remaining, setRemaining] = useState(PATTERNS.box.inhale);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [{ phaseIndex, remaining }, setTimer] = useState({ phaseIndex: 0, remaining: PATTERNS.box.inhale });
   const audioRef = useRef(null);
-  const intervalRef = useRef(null);
 
   const phases = useMemo(() => {
     const p = PATTERNS[pattern];
@@ -28,7 +27,7 @@ export default function BreathingExerciseModal({ open, onClose }) {
     ];
   }, [pattern]);
 
-  const chime = () => {
+  const chime = React.useCallback(() => {
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
@@ -47,40 +46,50 @@ export default function BreathingExerciseModal({ open, onClose }) {
       osc.start();
       osc.stop(ctx.currentTime + 0.5);
     } catch {}
+  }, []);
+
+  const reset = (nextPattern = pattern) => {
+    setRunning(false);
+    setHasStarted(false);
+    setTimer({ phaseIndex: 0, remaining: PATTERNS[nextPattern].inhale });
   };
 
   useEffect(() => {
     if (!open) {
       setRunning(false);
-      setPhaseIndex(0);
-      setRemaining(PATTERNS[pattern].inhale);
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      return;
+      setHasStarted(false);
+      setTimer({ phaseIndex: 0, remaining: PATTERNS[pattern].inhale });
+      return undefined;
     }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
+    const pauseWhenHidden = () => {
+      if (document.hidden) setRunning(false);
     };
-  }, [open]);
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+      const audio = audioRef.current;
+      audioRef.current = null;
+      if (audio) void audio.close().catch(() => {});
+    };
+  }, [open, pattern]);
 
   useEffect(() => {
-    setPhaseIndex(0);
-    setRemaining(phases[0].seconds);
-    if (running) chime();
-  }, [pattern]);
-
-  useEffect(() => {
-    if (!running || !open) return undefined;
-    intervalRef.current = setInterval(() => {
-      setRemaining((current) => {
-        if (current > 1) return current - 1;
-        const next = (phaseIndex + 1) % phases.length;
-        setPhaseIndex(next);
-        chime();
-        return phases[next].seconds;
-      });
+    if (!open || !running) return undefined;
+    const timeout = window.setTimeout(() => {
+      if (document.hidden) {
+        setRunning(false);
+        return;
+      }
+      if (remaining > 1) {
+        setTimer({ phaseIndex, remaining: remaining - 1 });
+        return;
+      }
+      const next = (phaseIndex + 1) % phases.length;
+      setTimer({ phaseIndex: next, remaining: phases[next].seconds });
+      chime();
     }, 1000);
-    return () => clearInterval(intervalRef.current);
-  }, [running, open, phaseIndex, phases]);
+    return () => window.clearTimeout(timeout);
+  }, [open, running, remaining, phaseIndex, phases, chime]);
 
   if (!open) return null;
 
@@ -110,7 +119,7 @@ export default function BreathingExerciseModal({ open, onClose }) {
                 <div className="absolute inset-5 rounded-full border border-white/70 dark:border-white/15" />
                 <div className="absolute inset-0 rounded-full border border-sky-200/75 dark:border-sky-300/15" style={{ transform: `scale(${scale})`, transition: "transform 900ms ease-in-out" }} />
                 <div className="relative flex h-[68%] w-[68%] flex-col items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-white/90 via-sky-50/90 to-violet-100/90 shadow-[0_25px_70px_rgba(99,102,241,.18)] transition-transform duration-1000 dark:border-white/15 dark:from-slate-900/90 dark:via-sky-950/80 dark:to-violet-950/80" style={{ transform: `scale(${scale})` }}>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-100">{t(`breath.phase.${phase.key}`)}</p><span className="mt-1 text-6xl font-light tabular-nums text-sky-700 dark:text-sky-200 sm:text-7xl">{remaining}</span><span className="text-xs text-slate-500 dark:text-slate-400">{t("breath.seconds")}</span>
+                  <p aria-live="polite" className="text-sm font-semibold text-slate-700 dark:text-slate-100">{t(`breath.phase.${phase.key}`)}</p><span className="mt-1 text-6xl font-light tabular-nums text-sky-700 dark:text-sky-200 sm:text-7xl">{remaining}</span><span className="text-xs text-slate-500 dark:text-slate-400">{t("breath.seconds")}</span>
                 </div>
               </div>
             </div>
@@ -120,14 +129,14 @@ export default function BreathingExerciseModal({ open, onClose }) {
             <div><p className="text-xs font-bold uppercase tracking-[.18em] text-slate-500 dark:text-slate-400">{t("breath.subtitle")}</p><h3 className="mt-2 text-2xl font-semibold sm:text-3xl">{t("breath.title")}</h3></div>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               {[ ["box", t("breath.box"), "4 · 4 · 4 · 4"], ["sleep", t("breath.sleep"), "4 · 7 · 8"], ["coherent", t("breath.coherent"), "5 · 5"] ].map(([id, label, cadence]) => (
-                <button key={id} type="button" aria-pressed={pattern === id} onClick={() => { setPattern(id); setRunning(false); }} className={`rounded-2xl border p-4 text-left transition-all ${pattern === id ? "border-sky-400 bg-white/85 text-sky-900 shadow-lg shadow-sky-900/10 ring-2 ring-sky-200/70 dark:border-sky-300/50 dark:bg-sky-300/10 dark:text-sky-100 dark:ring-sky-300/10" : "border-white/80 bg-white/45 text-slate-700 hover:bg-white/75 dark:border-white/10 dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]"}`}>
+                <button key={id} type="button" aria-pressed={pattern === id} onClick={() => { setPattern(id); reset(id); }} className={`rounded-2xl border p-4 text-left transition-all ${pattern === id ? "border-sky-400 bg-white/85 text-sky-900 shadow-lg shadow-sky-900/10 ring-2 ring-sky-200/70 dark:border-sky-300/50 dark:bg-sky-300/10 dark:text-sky-100 dark:ring-sky-300/10" : "border-white/80 bg-white/45 text-slate-700 hover:bg-white/75 dark:border-white/10 dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]"}`}>
                   <span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{cadence} {t("breath.seconds")}</span>
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <button type="button" onClick={() => setRunning((value) => !value)} className="col-span-2 inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl !bg-violet-700 px-5 text-base font-semibold !text-white shadow-lg shadow-violet-900/15 transition hover:-translate-y-0.5 hover:!bg-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:!bg-violet-300 dark:!text-violet-950 dark:hover:!bg-violet-200">{running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}{running ? t("breath.pause") : t("breath.start")}</button>
-              <button type="button" onClick={() => { setRunning(false); setPhaseIndex(0); setRemaining(phases[0].seconds); }} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300/80 bg-white/50 px-4 text-sm font-semibold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.08]"><RotateCcw className="h-4 w-4" />{t("breath.reset")}</button>
+              <button type="button" onClick={() => { setHasStarted(true); setRunning(!running); }} className="col-span-2 inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl !bg-violet-700 px-5 text-base font-semibold !text-white shadow-lg shadow-violet-900/15 transition hover:-translate-y-0.5 hover:!bg-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:!bg-violet-300 dark:!text-violet-950 dark:hover:!bg-violet-200">{running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}{running ? t("breath.pause") : t(hasStarted ? "breath.resume" : "breath.start")}</button>
+              <button type="button" onClick={() => reset()} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300/80 bg-white/50 px-4 text-sm font-semibold text-slate-700 transition hover:bg-white dark:border-white/15 dark:bg-white/[.04] dark:text-slate-200 dark:hover:bg-white/[.08]"><RotateCcw className="h-4 w-4" />{t("breath.reset")}</button>
             </div>
           </section>
         </main>
