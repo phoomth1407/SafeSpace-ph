@@ -33,6 +33,7 @@ import FloatingOrbs from "@/components/FloatingOrbs";
 import MagneticButton from "@/components/MagneticButton";
 import ScenicBackdrop from "@/components/ScenicBackdrop";
 import { useTranslation } from "@/lib/i18n";
+import "@/styles/home-icons.css";
 
 function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
   const common = { className, viewBox: "0 0 48 48", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true" };
@@ -301,14 +302,15 @@ export default function Home() {
             <motion.button
               type="button"
               data-tool-id="breathing"
+              data-icon-tone="sky"
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openTool("breathing")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-sky-400/60 dark:hover:border-sky-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "breathing" ? "ring-4 ring-sky-300/90 shadow-xl shadow-sky-900/20" : ""}`}
+              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-sky-400/60 dark:hover:border-sky-500/40 text-left transition-all shadow-xs hover:shadow-md studio-tool-card ${recommendation?.tool === "breathing" ? "ring-4 ring-sky-300/90 shadow-xl shadow-sky-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Waves className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="home-icon-badge studio-icon-badge" aria-hidden="true">
+                  <Waves className="h-6 w-6" strokeWidth={1.9} />
                 </div>
                 <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
                   {lang === "en" ? "2 min" : "2 นาที"}
@@ -328,14 +330,15 @@ export default function Home() {
             <motion.button
               type="button"
               data-tool-id="grounding"
+              data-icon-tone="emerald"
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openTool("grounding")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "grounding" ? "ring-4 ring-emerald-300/90 shadow-xl shadow-emerald-900/20" : ""}`}
+              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 text-left transition-all shadow-xs hover:shadow-md studio-tool-card ${recommendation?.tool === "grounding" ? "ring-4 ring-emerald-300/90 shadow-xl shadow-emerald-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Compass className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="home-icon-badge studio-icon-badge" aria-hidden="true">
+                  <Compass className="h-6 w-6" strokeWidth={1.9} />
                 </div>
                 <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                   5-4-3-2-1
@@ -355,14 +358,15 @@ export default function Home() {
             <motion.button
               type="button"
               data-tool-id="thought"
+              data-icon-tone="violet"
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openTool("thought")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-violet-400/60 dark:hover:border-violet-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "thought" ? "ring-4 ring-violet-300/90 shadow-xl shadow-violet-900/20" : ""}`}
+              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-violet-400/60 dark:hover:border-violet-500/40 text-left transition-all shadow-xs hover:shadow-md studio-tool-card ${recommendation?.tool === "thought" ? "ring-4 ring-violet-300/90 shadow-xl shadow-violet-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Feather className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="home-icon-badge studio-icon-badge" aria-hidden="true">
+                  <Feather className="h-6 w-6" strokeWidth={1.9} />
                 </div>
                 <span className="text-[10px] font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
                   {lang === "en" ? "Let Go" : "ปลดปล่อย"}
@@ -382,14 +386,15 @@ export default function Home() {
             <motion.button
               type="button"
               data-tool-id="sounds"
+              data-icon-tone="amber"
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => openTool("sounds")}
-              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 text-left transition-all shadow-xs hover:shadow-md group ${recommendation?.tool === "sounds" ? "ring-4 ring-amber-300/90 shadow-xl shadow-amber-900/20" : ""}`}
+              className={`flex flex-col justify-between p-4 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 text-left transition-all shadow-xs hover:shadow-md studio-tool-card ${recommendation?.tool === "sounds" ? "ring-4 ring-amber-300/90 shadow-xl shadow-amber-900/20" : ""}`}
             >
               <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Headphones className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="home-icon-badge studio-icon-badge" aria-hidden="true">
+                  <Headphones className="h-6 w-6" strokeWidth={1.9} />
                 </div>
                 <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                   Audio

@@ -1,0 +1,131 @@
+.home-page [data-icon-tone="sky"] {
+  --icon-accent: #44abd1;
+  --icon-ink: #115e7c;
+}
+
+.home-page [data-icon-tone="emerald"] {
+  --icon-accent: #4dbb92;
+  --icon-ink: #14644d;
+}
+
+.home-page [data-icon-tone="violet"] {
+  --icon-accent: #a183dc;
+  --icon-ink: #624199;
+}
+
+.home-page [data-icon-tone="amber"] {
+  --icon-accent: #edb054;
+  --icon-ink: #854a0c;
+}
+
+.home-page [data-icon-tone="slate"] {
+  --icon-accent: #8d9db6;
+  --icon-ink: #43536c;
+}
+
+.home-page [data-icon-tone="blue"] {
+  --icon-accent: #769deb;
+  --icon-ink: #34549a;
+}
+
+.home-page [data-icon-tone="orange"] {
+  --icon-accent: #ec936f;
+  --icon-ink: #983e22;
+}
+
+.home-page [data-icon-tone="rose"] {
+  --icon-accent: #e988a5;
+  --icon-ink: #9c3e61;
+}
+
+.home-icon-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--icon-ink);
+  background:
+    radial-gradient(ellipse at 16% 4%, rgb(255 255 255 / 95%), transparent 66%),
+    linear-gradient(145deg, color-mix(in srgb, var(--icon-accent) 21%, white), color-mix(in srgb, var(--icon-accent) 48%, white));
+  border: 1px solid color-mix(in srgb, var(--icon-accent) 48%, white);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 90%),
+    0 4px 8px -4px color-mix(in srgb, var(--icon-ink) 46%, transparent);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.home-icon-badge svg {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 55%));
+}
+
+.studio-icon-badge {
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 1rem;
+}
+
+.mood-icon-badge {
+  width: 2.375rem;
+  height: 2.375rem;
+  margin-inline: auto;
+  border-radius: .8rem;
+}
+
+.studio-tool-card {
+  background-image: radial-gradient(ellipse at top left, color-mix(in srgb, var(--icon-accent) 13%, transparent), transparent 68%);
+}
+
+.mood-choice {
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.home-page .mood-choice[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--icon-accent) 78%, white);
+  background: color-mix(in srgb, var(--icon-accent) 16%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--icon-accent) 66%, white);
+}
+
+.home-page :is(.studio-tool-card, .mood-choice):focus-visible {
+  outline: 2px solid var(--icon-ink);
+  outline-offset: 3px;
+}
+
+.dark .home-icon-badge {
+  color: color-mix(in srgb, var(--icon-accent) 62%, white);
+  border-color: color-mix(in srgb, var(--icon-accent) 45%, #23314a);
+  background:
+    radial-gradient(ellipse at 18% 3%, color-mix(in srgb, var(--icon-accent) 47%, #243048), transparent 75%),
+    linear-gradient(155deg, #243048, color-mix(in srgb, var(--icon-accent) 24%, #172235));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 13%), 0 4px 10px -4px rgb(0 0 0 / 65%);
+}
+
+.dark .home-icon-badge svg {
+  filter: none;
+}
+
+.dark .studio-tool-card {
+  background-image: radial-gradient(ellipse at top left, color-mix(in srgb, var(--icon-accent) 12%, transparent), transparent 72%);
+}
+
+.dark .home-page .mood-choice[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--icon-accent) 70%, #192439);
+  background: color-mix(in srgb, var(--icon-accent) 20%, #172235);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--icon-accent) 54%, #172235);
+}
+
+.dark .home-page :is(.studio-tool-card, .mood-choice):focus-visible {
+  outline-color: var(--icon-accent);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .studio-tool-card:hover .home-icon-badge,
+  .mood-choice:hover .home-icon-badge {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-icon-badge,
+  .mood-choice {
+    transition: none;
+  }
+}

@@ -6,13 +6,13 @@ import { Smile, Meh, Frown, HeartCrack, Cloud, CloudLightning, SunMedium, Flame,
 import { useTranslation } from "@/lib/i18n";
 
 const MOODS = [
-  { id: "great", icon: SunMedium, color: "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
-  { id: "good", icon: Smile, color: "text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
-  { id: "okay", icon: Meh, color: "text-slate-600 dark:text-slate-300 bg-slate-500/10 border-slate-500/20" },
-  { id: "worried", icon: Cloud, color: "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
-  { id: "sad", icon: Frown, color: "text-blue-700 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
-  { id: "stressed", icon: CloudLightning, color: "text-orange-700 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
-  { id: "heavy", icon: HeartCrack, color: "text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
+  { id: "great", icon: SunMedium, tone: "emerald" },
+  { id: "good", icon: Smile, tone: "sky" },
+  { id: "okay", icon: Meh, tone: "slate" },
+  { id: "worried", icon: Cloud, tone: "amber" },
+  { id: "sad", icon: Frown, tone: "blue" },
+  { id: "stressed", icon: CloudLightning, tone: "orange" },
+  { id: "heavy", icon: HeartCrack, tone: "rose" },
 ];
 
 const FACTORS = ["study", "family", "friends", "sleep", "health", "relationships", "other"];
@@ -231,19 +231,16 @@ function DailyMoodForm({ todayStr, userId }) {
                 setDraft({ mood: item.id, factor });
                 setSaveFailed(false);
               }}
-              className={`rounded-2xl border p-2 text-center transition-all ${
-                active
-                  ? item.color + " ring-2 ring-rose-400/30 scale-[1.03] shadow-sm"
-                  : "border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700 hover:scale-[1.01]"
-              }`}
+              className="mood-choice rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2 text-center hover:border-slate-300 dark:border-slate-800/80 dark:bg-slate-950/40 dark:hover:border-slate-700"
+              data-icon-tone={item.tone}
               disabled={saving}
               aria-pressed={active}
               aria-label={t(`mood.${item.id}`)}
             >
-              <span aria-hidden="true" className={`mx-auto grid h-9 w-9 place-items-center rounded-xl border ${item.color}`}>
-                <Icon className="h-5 w-5" strokeWidth={1.8} />
+              <span aria-hidden="true" className="home-icon-badge mood-icon-badge">
+                <Icon className="h-5 w-5" strokeWidth={1.9} />
               </span>
-              <div className="mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-200 truncate">
+              <div className="mt-1.5 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {t(`mood.${item.id}`)}
               </div>
             </button>
