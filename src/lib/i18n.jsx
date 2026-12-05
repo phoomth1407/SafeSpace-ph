@@ -246,6 +246,10 @@ const translations = {
     "assess.prev": "ย้อนกลับ",
     "assess.next": "ต่อไป",
     "assess.submit": "ดูผลลัพธ์",
+    "assess.resume.title": "ทำแบบประเมินต่อไหม?",
+    "assess.resume.description": "คุณสามารถทำต่อจากข้อเดิมได้ในแท็บนี้ หากเริ่มแบบประเมินใหม่ คำตอบเดิมจะถูกล้าง",
+    "assess.resume.restart": "เริ่มแบบประเมินใหม่",
+    "assess.resume.continue": "ทำต่อจากข้อเดิม",
     "assess.submitting": "กำลังวิเคราะห์คำตอบของคุณ...",
     "assess.error": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
 
@@ -750,6 +754,10 @@ const translations = {
     "assess.prev": "Back",
     "assess.next": "Next",
     "assess.submit": "See results",
+    "assess.resume.title": "Continue your assessment?",
+    "assess.resume.description": "Pick up where you left off in this tab. Starting a new assessment clears your earlier answers.",
+    "assess.resume.restart": "Start a new assessment",
+    "assess.resume.continue": "Continue where I left off",
     "assess.submitting": "Analyzing your responses...",
     "assess.error": "Something went wrong, please try again",
 

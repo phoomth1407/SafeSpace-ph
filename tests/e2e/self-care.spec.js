@@ -53,3 +53,36 @@ test("breathing pauses in the background and resumes on request", async ({ page 
   await expect(phase).toHaveText("Inhale");
   await expect(exercise.getByRole("button", { name: "Start", exact: true })).toBeVisible();
 });
+
+test("the orb moves between countdown ticks and stays still during holds", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.locator('[data-tool-id="breathing"]').click();
+  const exercise = page.getByRole("dialog");
+  const phase = exercise.locator('[aria-live="polite"]');
+  const orb = exercise.getByTestId("breathing-orb");
+  const readScale = () => orb.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
+  await exercise.getByRole("button", { name: "Start", exact: true }).click();
+
+  await page.clock.runFor(250);
+  const earlyInhale = await readScale();
+  await page.clock.runFor(250);
+  expect(await readScale()).toBeGreaterThan(earlyInhale);
+  await page.clock.runFor(3650);
+  await expect(phase).toHaveText("Hold");
+  const full = await readScale();
+  await page.clock.runFor(500);
+  expect(await readScale()).toBeCloseTo(full, 4);
+
+  await page.clock.runFor(3650);
+  await expect(phase).toHaveText("Exhale");
+  const earlyExhale = await readScale();
+  await page.clock.runFor(250);
+  expect(await readScale()).toBeLessThan(earlyExhale);
+  await page.clock.runFor(3700);
+  await expect(phase).toHaveText("Hold");
+  const empty = await readScale();
+  await page.clock.runFor(400);
+  expect(await readScale()).toBeCloseTo(empty, 4);
+  expect(empty).toBeLessThan(full);
+});
