@@ -245,6 +245,11 @@ const translations = {
     "assess.prev": "ย้อนกลับ",
     "assess.next": "ต่อไป",
     "assess.submit": "ดูผลลัพธ์",
+    "assess.review.title": "ทบทวนคำตอบ",
+    "assess.review.description": "คุณสามารถแก้ไขคำตอบได้ก่อนดูผลลัพธ์",
+    "assess.review.edit": "แก้ไข",
+    "assess.review.return": "กลับไปทบทวนคำตอบ",
+    "assess.review.unanswered": "ยังไม่ได้ตอบ",
     "assess.submitting": "กำลังวิเคราะห์คำตอบของคุณ...",
     "assess.error": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
 
@@ -748,6 +753,11 @@ const translations = {
     "assess.prev": "Back",
     "assess.next": "Next",
     "assess.submit": "See results",
+    "assess.review.title": "Review your answers",
+    "assess.review.description": "You can change any answer before seeing your results.",
+    "assess.review.edit": "Edit",
+    "assess.review.return": "Back to review",
+    "assess.review.unanswered": "Unanswered",
     "assess.submitting": "Analyzing your responses...",
     "assess.error": "Something went wrong, please try again",
 

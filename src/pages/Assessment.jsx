@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Loader2, Check, Heart, LogIn, UserPlus, Sparkles, Shield, User as UserIcon, ShieldAlert, Home as HomeIcon, GraduationCap, Users as UsersIcon, Apple } from "lucide-react";
@@ -59,6 +59,9 @@ export default function Assessment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [step, setStep] = useState("intro");
+  const [reviewEdit, setReviewEdit] = useState(false);
+  const reviewHeading = useRef(null);
+  const questionHeading = useRef(null);
   const [ageInput, setAgeInput] = useState("");
   const [birthDateInput, setBirthDateInput] = useState(user?.birth_date || "");
   const [savingBirthDate, setSavingBirthDate] = useState(false);
@@ -155,15 +158,27 @@ export default function Assessment() {
 
   const answerKey = `${currentCategory}-${currentQuestion}`;
 
-  const handleSelect = (option) => {
-    setAnswers({
-      ...answers,
-      [answerKey]: {
-        category: category.title[lang] || category.title.th,
-        question: question[currentQuestion].q,
-        answer: option,
-      },
-    });
+  useEffect(() => {
+    if (step === "review") reviewHeading.current?.focus();
+    if (step === "questions" && reviewEdit) questionHeading.current?.focus();
+  }, [step, reviewEdit]);
+
+  const handleSelect = (optionIndex) => {
+    setAnswers((current) => ({ ...current, [answerKey]: optionIndex }));
+  };
+
+  const showReview = () => {
+    setReviewEdit(false);
+    setError(null);
+    setStep("review");
+  };
+
+  const editAnswer = (categoryIndex, questionIndex) => {
+    setCurrentCategory(categoryIndex);
+    setCurrentQuestion(questionIndex);
+    setReviewEdit(true);
+    setError(null);
+    setStep("questions");
   };
 
   const handleNext = () => {
@@ -193,13 +208,13 @@ export default function Assessment() {
 
   const handleSubmit = async () => {
     // Check all questions answered; jump to first unanswered if not
+    if (loading) return;
     if (answeredCount < totalQuestions) {
       for (let i = 0; i < assessmentCategories.length; i++) {
         const qs = assessmentCategories[i].questions[lang] || assessmentCategories[i].questions.th;
         for (let q = 0; q < qs.length; q++) {
-          if (!answers[`${i}-${q}`]) {
-            setCurrentCategory(i);
-            setCurrentQuestion(q);
+          if (answers[`${i}-${q}`] === undefined) {
+            editAnswer(i, q);
             setError(t("assess.incompleteMsg"));
             return;
           }
@@ -216,7 +231,13 @@ export default function Assessment() {
     setLoading(true);
     setError(null);
     try {
-      const answersArray = Object.values(answers);
+      const answersArray = assessmentCategories.flatMap((item, categoryIndex) =>
+        (item.questions[lang] || item.questions.th).map((entry, questionIndex) => ({
+          category: item.title[lang] || item.title.th,
+          question: entry.q,
+          answer: entry.options[answers[`${categoryIndex}-${questionIndex}`]],
+        }))
+      );
 
       const res = await appClient.functions.invoke("analyzeAssessment", {
         answers: answersArray,
@@ -259,7 +280,7 @@ export default function Assessment() {
     }
   };
 
-  const selected = answers[answerKey]?.answer;
+  const selected = answers[answerKey];
   const options = question[currentQuestion].options;
 
   // Login gate for unauthenticated users
@@ -516,6 +537,55 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
     );
   }
 
+  if (step === "review") {
+    return (
+      <section aria-labelledby="assessment-review-title" className="assessment-page mx-auto max-w-2xl space-y-5 pb-6">
+        <header>
+          <h2 ref={reviewHeading} tabIndex={-1} id="assessment-review-title" className="text-2xl font-bold text-slate-100">
+            {t("assess.review.title")}
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">{t("assess.review.description")}</p>
+        </header>
+        {assessmentCategories.map((item, categoryIndex) => (
+          <section key={item.id} className="assessment-question-card rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6">
+            <h3 className="font-semibold text-slate-100">{item.title[lang] || item.title.th}</h3>
+            <ul className="mt-2 divide-y divide-slate-800">
+              {(item.questions[lang] || item.questions.th).map((entry, questionIndex) => (
+                <li key={entry.q} className="flex items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm text-slate-300">{entry.q}</p>
+                    <p className="mt-1 font-medium text-slate-100">
+                      {entry.options[answers[`${categoryIndex}-${questionIndex}`]] || t("assess.review.unanswered")}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    aria-label={`${t("assess.review.edit")} · ${entry.q}`}
+                    onClick={() => editAnswer(categoryIndex, questionIndex)}
+                    className="shrink-0 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                  >
+                    {t("assess.review.edit")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {loading ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Check aria-hidden="true" className="h-4 w-4" />}
+          {t(loading ? "assess.submitting" : "assess.submit")}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Guest notice */}
@@ -559,7 +629,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
       <div className="flex items-center gap-2 flex-wrap">
         {assessmentCategories.map((cat, i) => {
           const catQs = cat.questions[lang] || cat.questions.th;
-          const catAnswered = catQs.reduce((acc, _q, qi) => acc + (answers[`${i}-${qi}`] ? 1 : 0), 0);
+          const catAnswered = catQs.reduce((acc, _q, qi) => acc + (answers[`${i}-${qi}`] !== undefined ? 1 : 0), 0);
           const catDone = catAnswered === catQs.length;
           return (
             <span
@@ -592,7 +662,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
           <div className="text-xs text-slate-500 mb-1">
             {category.title[lang] || category.title.th} · {category.subtitle[lang] || category.subtitle.th}
           </div>
-          <h2 className="text-lg font-semibold text-slate-100 leading-snug mb-5">
+          <h2 ref={questionHeading} tabIndex={-1} className="text-lg font-semibold text-slate-100 leading-snug mb-5">
             {question[currentQuestion].q}
           </h2>
           <div className="space-y-2">
@@ -601,16 +671,17 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
                 key={option}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                onClick={() => handleSelect(option)}
+                onClick={() => handleSelect(idx)}
+                aria-pressed={selected === idx}
                 className={`w-full text-left text-sm px-4 py-3 rounded-xl border transition-all ${
-                  selected === option
+                  selected === idx
                     ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium"
                     : "border-slate-800 text-slate-300 hover:border-slate-700"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span>{option}</span>
-                  {selected === option && (
+                  {selected === idx && (
                     <Check className="w-4 h-4 text-rose-300" />
                   )}
                 </div>
@@ -621,54 +692,34 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
       </AnimatePresence>
 
       {error && (
-        <div className="bg-red-500/10 text-red-400 text-sm p-3 rounded-xl text-center border border-red-500/20">
+        <div role="alert" className="bg-red-500/10 text-red-400 text-sm p-3 rounded-xl text-center border border-red-500/20">
           {error}
         </div>
       )}
 
       {/* Navigation */}
       <div className="flex items-center justify-between">
-        <button
-          onClick={handlePrev}
-          disabled={currentCategory === 0 && currentQuestion === 0}
-          className="flex items-center gap-1 text-sm text-slate-400 px-4 py-2 rounded-full hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {t("assess.prev")}
-        </button>
-
-        {isLast ? (
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleSubmit}
-            disabled={!selected || loading}
-            className="flex items-center gap-1.5 bg-slate-100 text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        {!reviewEdit && (
+          <button
+            onClick={handlePrev}
+            disabled={currentCategory === 0 && currentQuestion === 0}
+            className="flex items-center gap-1 text-sm text-slate-400 px-4 py-2 rounded-full hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {t("assess.submitting")}
-              </>
-            ) : (
-              <>
-                <Check className="w-4 h-4" />
-                {t("assess.submit")}
-              </>
-            )}
-          </motion.button>
-        ) : (
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleNext}
-            disabled={!selected}
-            className="flex items-center gap-1.5 bg-slate-100 text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            {t("assess.next")}
-            <ArrowRight className="w-4 h-4" />
-          </motion.button>
+            <ArrowLeft className="w-4 h-4" />
+            {t("assess.prev")}
+          </button>
         )}
+
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={isLast || reviewEdit ? showReview : handleNext}
+          disabled={selected === undefined}
+          className="ml-auto flex items-center gap-1.5 bg-slate-100 text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        >
+          {t(reviewEdit ? "assess.review.return" : isLast ? "assess.review.title" : "assess.next")}
+          <ArrowRight className="w-4 h-4" />
+        </motion.button>
       </div>
 
       <Mascot show={!!mascotMessage} message={mascotMessage} />
