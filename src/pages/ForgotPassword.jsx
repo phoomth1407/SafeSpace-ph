@@ -11,19 +11,21 @@ import { useTranslation } from "@/lib/i18n";
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [sent, setSent] = useState(false);
   const { t } = useTranslation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setFailed(false);
     try {
       await appClient.auth.resetPasswordRequest(email);
+      setSent(true);
     } catch {
-      // Always show success regardless
+      setFailed(true);
     } finally {
       setLoading(false);
-      setSent(true);
     }
   };
 
@@ -39,11 +41,12 @@ export default function ForgotPassword() {
       }
     >
       {sent ? (
-        <p className="text-sm text-foreground text-center">
+        <p role="status" className="text-sm text-foreground text-center">
           {t("auth.resetSent")}
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {failed && <p role="alert" className="text-sm text-destructive">{t("auth.resetRequestFailed")}</p>}
           <div className="space-y-2">
             <Label htmlFor="email">{t("auth.emailAddress")}</Label>
             <div className="relative">
@@ -52,7 +55,6 @@ export default function ForgotPassword() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                autoFocus
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

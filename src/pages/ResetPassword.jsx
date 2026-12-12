@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { hasRecoverySession } from "@/lib/supabaseClient";
 import { appClient } from "@/api/appClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +10,7 @@ import AuthLayout from "@/components/AuthLayout";
 import { useTranslation } from "@/lib/i18n";
 
 export default function ResetPassword() {
-  const [searchParams] = useSearchParams();
-  const resetToken = searchParams.get("token");
+  const [complete, setComplete] = useState(false);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -27,16 +27,26 @@ export default function ResetPassword() {
     }
     setLoading(true);
     try {
-      await appClient.auth.resetPassword({ resetToken, newPassword });
-      window.location.href = "/login";
-    } catch (err) {
-      setError(err.message || t("auth.registrationFailed"));
+      await appClient.auth.resetPassword({ newPassword });
+      setComplete(true);
+    } catch {
+      setError(t("auth.resetFailed"));
     } finally {
       setLoading(false);
     }
   };
 
-  if (!resetToken) {
+  if (complete) {
+    return (
+      <AuthLayout icon={Lock} title={t("auth.resetComplete")}>
+        <Link to="/login" replace className="text-primary font-medium hover:underline">
+          {t("auth.backToLogin")}
+        </Link>
+      </AuthLayout>
+    );
+  }
+
+  if (!hasRecoverySession()) {
     return (
       <AuthLayout
         icon={AlertTriangle}
@@ -59,10 +69,10 @@ export default function ResetPassword() {
     <AuthLayout
       icon={Lock}
       title={t("auth.newPassword")}
-      subtitle={t("auth.newPasswordSubtitle")}
+      subtitle={t("auth.passwordRequirements")}
     >
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
           {error}
         </div>
       )}
@@ -75,7 +85,6 @@ export default function ResetPassword() {
               id="password"
               type="password"
               autoComplete="new-password"
-              autoFocus
               placeholder="••••••••"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}

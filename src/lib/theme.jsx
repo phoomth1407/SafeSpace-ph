@@ -4,7 +4,8 @@ const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(() => {
-    return localStorage.getItem("safespace_theme") || "light";
+    try { return localStorage.getItem("safespace_theme") === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
   });
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export const ThemeProvider = ({ children }) => {
 
   const setTheme = (t) => {
     setThemeState(t);
-    localStorage.setItem("safespace_theme", t);
+    try { localStorage.setItem("safespace_theme", t); } catch { /* Keep the theme for this visit. */ }
   };
 
   const toggle = () => setTheme(theme === "dark" ? "light" : "dark");

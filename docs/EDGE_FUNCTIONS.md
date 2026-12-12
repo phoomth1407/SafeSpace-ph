@@ -2,6 +2,8 @@
 
 Last reviewed: 18 November 2026 using the connected Supabase inventory. All listed functions were reported ACTIVE.
 
+The 12 December source update to `analyze-assessment` directs readers to the contact buttons in the app and asks the model to avoid generating phone numbers. This change needs a separate Supabase deployment with JWT verification enabled. The inventory below predates that change.
+
 | Function | Version | JWT | Role |
 | --- | ---: | --- | --- |
 | `analyze-assessment` | 16 | Required | Signed-in wellbeing analysis |

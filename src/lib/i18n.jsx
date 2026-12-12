@@ -49,6 +49,9 @@ const translations = {
     "auth.emailAddress": "ที่อยู่อีเมล",
     "auth.sendReset": "ส่งลิงก์รีเซ็ต",
     "auth.sending": "กำลังส่ง...",
+    "auth.resetRequestFailed": "ส่งคำขอไม่ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง",
+    "auth.resetFailed": "เปลี่ยนรหัสผ่านไม่ได้ โปรดลองใช้รหัสผ่านอื่นหรือขอลิงก์ใหม่",
+    "auth.resetComplete": "เปลี่ยนรหัสผ่านแล้ว",
     "auth.resetSent": "หากมีบัญชีที่ใช้อีเมลนี้ คุณจะได้รับลิงก์สำหรับรีเซ็ตรหัสผ่านในไม่ช้า",
     "auth.invalidReset": "ลิงก์รีเซ็ตไม่ถูกต้อง",
     "auth.invalidResetSubtitle": "ลิงก์รีเซ็ตรหัสผ่านนี้ไม่ครบถ้วนหรือไม่ถูกต้อง",
@@ -244,7 +247,7 @@ const translations = {
     "sound.timerSet": "ตั้งเวลาแล้ว",
     "sound.howTo": "เลือก preset หรือเลื่อนระดับเสียงแต่ละแทร็ก แล้วกดเล่น เสียงถูกสร้างขึ้นแบบสดในเบราว์เซอร์",
 
-    "assess.guest.notice": "โหมด guest — ผลการประเมินจะถูกบันทึกแบบไม่ระบุตัวตน",
+    "assess.guest.notice": "โหมดผู้เยี่ยมชม แบบประเมินที่ทำค้างไว้จะอยู่ในแท็บนี้",
     "assess.guest.notice.login": "เข้าสู่ระบบ",
     "assess.progress.of": "ข้อ",
     "assess.gate.title": "ก่อนเริ่มแบบประเมิน",
@@ -285,8 +288,10 @@ const translations = {
     "result.emergency.title": "คุณไม่ได้อยู่คนเดียว — ขอความช่วยเหลือได้เลย",
     "result.emergency.desc": "จากผลการคัดกรองเบื้องต้น มีสัญญาณของความเสี่ยงสูง เราแนะนำให้ติดต่อแหล่งช่วยเหลือเพื่อพูดคุยกับผู้เชี่ยวชาญเพิ่มเติม",
     "result.emergency.call1": "โทร 1323 (สุขภาพจิต)",
-    "result.emergency.call2": "โทร 1667 (เด็กและเยาวชน)",
-    "result.guest.prompt": "ผลการประเมินนี้ถูกบันทึกแบบไม่ระบุตัวตน เข้าสู่ระบบเพื่อบันทึกและดูประวัติ",
+    "result.emergency.call2": "โทร 1387 (สายเด็ก)",
+    "result.guest.shared": "คุณแบ่งปันคะแนนและระดับความเสี่ยงแล้ว เมื่อเข้าสู่ระบบจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี",
+    "result.guest.failed": "เราไม่สามารถยืนยันการบันทึกคะแนนที่คุณเลือกแบ่งปันได้ ผลยังแสดงอยู่ในเบราว์เซอร์นี้",
+    "result.guest.prompt": "ผลของผู้เยี่ยมชมนี้อยู่ในเบราว์เซอร์และไม่ได้เพิ่มลงประวัติบัญชี",
     "result.guest.register": "สมัครสมาชิก",
     "result.guest.login": "เข้าสู่ระบบ",
     "result.retake": "ทำแบบประเมินใหม่",
@@ -359,7 +364,7 @@ const translations = {
     "resources.selfcare.subtitle": "แหล่งข้อมูลและเว็บไซต์ที่รวบรวมวิธีดูแลสุขภาพจิต บำบัดตนเอง และสร้างความเข้มแข็งในใจ",
     "resources.hotlines.title": "สายด่วนและหน่วยงาน",
 
-    "resources.loadError": "โหลดข้อมูลแหล่งช่วยเหลือไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    "resources.loadError": "แสดงรายชื่อที่มีในแอป โหลดข้อมูลเพิ่มเติมไม่ได้",
     "resources.retry": "ลองใหม่",
     "history.error": "โหลดประวัติไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
     "history.retry": "ลองใหม่",
@@ -392,7 +397,7 @@ const translations = {
     "admin.noData": "ยังไม่มีข้อมูล",
     "admin.noPosts": "ยังไม่มีโพสต์",
     "admin.guestEmpty": "ยังไม่มีแบบประเมินจาก guest",
-    "admin.guestSub": "แบบประเมินที่บันทึกแบบไม่ระบุตัวตน แยกจากผู้ใช้ที่ล็อกอิน",
+    "admin.guestSub": "ข้อมูลผู้เยี่ยมชมในระบบเดิม แยกจากคะแนนที่เลือกแบ่งปัน",
     "admin.deleteConfirm": "ต้องการลบโพสต์นี้ใช่ไหม?",
     "admin.deleteFail": "ไม่สามารถลบได้",
     "admin.loading": "กำลังโหลดข้อมูล...",
@@ -568,6 +573,9 @@ const translations = {
     "auth.emailAddress": "Email address",
     "auth.sendReset": "Send reset link",
     "auth.sending": "Sending...",
+    "auth.resetRequestFailed": "Couldn’t request a reset link. Please try again later.",
+    "auth.resetFailed": "Couldn’t change your password. Try a different password or request a new link.",
+    "auth.resetComplete": "Password updated",
     "auth.resetSent": "If an account exists with that email, you'll receive a password reset link shortly.",
     "auth.invalidReset": "Invalid reset link",
     "auth.invalidResetSubtitle": "This password reset link is missing or invalid",
@@ -763,7 +771,7 @@ const translations = {
     "sound.timerSet": "Timer set",
     "sound.howTo": "Choose a preset or adjust each track, then press Play. Sounds are generated live in your browser.",
 
-    "assess.guest.notice": "Guest mode — your result is saved anonymously",
+    "assess.guest.notice": "Guest mode. Your draft stays in this tab.",
     "assess.guest.notice.login": "Log in",
     "assess.progress.of": "questions",
     "assess.gate.title": "Before you begin",
@@ -804,8 +812,10 @@ const translations = {
     "result.emergency.title": "You are not alone — reach out for help",
     "result.emergency.desc": "Your screening result shows signs of higher risk. Consider reaching out to a trusted support service or mental-health professional for further support.",
     "result.emergency.call1": "Call 1323 (Mental Health)",
-    "result.emergency.call2": "Call 1667 (Children & Youth)",
-    "result.guest.prompt": "This result is saved anonymously. Log in to save and view your history.",
+    "result.emergency.call2": "Call 1387 (Childline Thailand)",
+    "result.guest.shared": "You shared your score and risk level. Signing in on this browser may add the score to account history.",
+    "result.guest.failed": "We couldn’t confirm that your shared score was saved. You can still view your result here.",
+    "result.guest.prompt": "This guest result stays in your browser. It was not added to account history.",
     "result.guest.register": "Sign up",
     "result.guest.login": "Log in",
     "result.retake": "Take again",
@@ -876,7 +886,7 @@ const translations = {
     "resources.selfcare.subtitle": "Resources and websites with self-care, self-therapy, and mental resilience methods",
     "resources.hotlines.title": "Hotlines & agencies",
 
-    "resources.loadError": "Could not load support resources. Please try again.",
+    "resources.loadError": "Showing built-in contacts. Additional listings could not be loaded.",
     "resources.retry": "Try again",
     "history.error": "Could not load your history. Please try again.",
     "history.retry": "Try again",
@@ -909,7 +919,7 @@ const translations = {
     "admin.noData": "No data yet",
     "admin.noPosts": "No posts yet",
     "admin.guestEmpty": "No guest assessments yet",
-    "admin.guestSub": "Assessments saved anonymously, separate from logged-in users",
+    "admin.guestSub": "Legacy guest records, separate from optional score shares",
     "admin.deleteConfirm": "Delete this post?",
     "admin.deleteFail": "Could not delete",
     "admin.loading": "Loading data...",
@@ -1037,15 +1047,15 @@ const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
   const [lang, setLangState] = useState(() => {
-    return localStorage.getItem("safespace_lang") || null;
+    try {
+      const saved = localStorage.getItem("safespace_lang");
+      return saved === "en" || saved === "th" ? saved : null;
+    } catch { return null; }
   });
 
   const setLang = (l) => {
     setLangState(l);
-    localStorage.setItem("safespace_lang", l);
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = l === "th" ? "th" : "en";
-    }
+    try { localStorage.setItem("safespace_lang", l); } catch { /* Use the current selection in memory. */ }
   };
 
   useEffect(() => {

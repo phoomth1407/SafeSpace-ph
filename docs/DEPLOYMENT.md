@@ -8,6 +8,12 @@ Last reviewed: 18 November 2026.
 
 The workflow passes the commit SHA as `VITE_APP_VERSION` and writes `version.json` for the app's update check. `public/about.html` is part of the static build.
 
+## Email recovery
+
+Allow the app base URL `https://phoomth1407.github.io/SafeSpace-ph/` in Supabase Auth redirect settings. The standard recovery email must return the Supabase recovery fragment to this URL. An isolated in-memory client processes that fragment before HashRouter opens `#/reset-password`. Reloading the form requires a fresh link. Successful recovery returns the user to a sign-in link.
+
+Signup and recovery apply the same password rules and best-effort breach screening. The browser sends a five-character hash prefix to the Pwned Passwords range API. Server-side password rules still apply. Playwright uses simulated responses and does not send email.
+
 ## Supabase
 
 Connected project: SafeSpace (`nvvttqbqhmwpxzfrjixe`, `ap-northeast-1`). Migrations and Edge Functions deploy separately from Pages. A frontend deployment does not apply SQL or deploy functions.

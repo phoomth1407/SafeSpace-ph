@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SafeSpace — Project Introduction</title>
 <meta name="description" content="How SafeSpace works: a bilingual Thai/English youth wellbeing web app with assessment and screening tools, self-care features, Community support, resources, authenticated history, AI-assisted analysis with local fallback, and a Supabase backend.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='24' fill='%236FE7DD'/%3E%3Cpath d='M27 39c10-13 36-13 46 0v22c-10 13-36 13-46 0z' fill='%230B171C'/%3E%3Ccircle cx='39' cy='51' r='5' fill='%236FE7DD'/%3E%3Ccircle cx='61' cy='51' r='5' fill='%236FE7DD'/%3E%3C/svg%3E">
+<link rel="icon" href="./icons/safespace-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -140,7 +140,7 @@ p{ margin:0; }
   border:1px solid var(--border);
   font-size:0.85rem;
   color:var(--muted);
-  white-space:nowrap;
+  max-width:100%; overflow-wrap:anywhere;
 }
 .pill b{ color:var(--text); font-weight:600; }
 
@@ -434,7 +434,7 @@ p{ margin:0; }
 .ai-result.ready{ color:var(--mint); border-style:solid; border-color:var(--mint); }
 
 /* ---- Mood checkin ---- */
-.mood-row{ display:flex; justify-content:space-between; gap:8px; margin-bottom:20px; }
+.mood-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); gap:8px; margin-bottom:20px; }
 .mood-btn{
   flex:1; background:var(--tide-2); border:1.5px solid var(--border); border-radius:var(--radius-s);
   padding:16px 6px; font-size:1.6rem; cursor:pointer; transition:transform .2s, border-color .2s;
@@ -458,7 +458,7 @@ p{ margin:0; }
 }
 .breathe-core.inhale{ transform:scale(1.18); }
 .breathe-core.hold{ transform:scale(1.18); }
-.breathe-core.exhale{ transform:scale(0.7); }
+.breathe-core.exhale,.breathe-core.rest{ transform:scale(0.7); }
 .breathe-phase{ font-family:var(--font-display); font-weight:600; color:#06201D; font-size:0.9rem; }
 .breathe-label{ font-family:var(--font-mono); font-size:0.85rem; color:var(--muted); min-height:1.3em; }
 .breathe-controls{ display:flex; gap:12px; }
@@ -527,10 +527,11 @@ p{ margin:0; }
   transition:transform .2s;
 }
 .mixer-play:hover{ transform:scale(1.06); }
+.mixer-master,.mixer-presets{ flex-wrap:wrap; gap:12px; }
 .mixer-presets{ display:flex; gap:8px; }
 .channel{ display:flex; align-items:center; gap:12px; padding:9px 0; }
 .channel .cname{ width:70px; font-size:0.85rem; color:var(--text); flex-shrink:0; }
-.channel input[type=range]{ flex:1; accent-color:var(--mint); }
+.channel input[type=range]{ min-width:0; flex:1; accent-color:var(--mint); }
 .channel .cicon{ width:22px; text-align:center; }
 .mixer-static{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
 .mixer-note{ font-size:0.78rem; color:var(--muted-2); margin-top:14px; }
@@ -567,8 +568,7 @@ p{ margin:0; }
 }
 .acc-head .chev{ transition:transform .25s; color:var(--muted); }
 .acc-item.open .acc-head .chev{ transform:rotate(45deg); }
-.acc-body{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
-.acc-item.open .acc-body{ max-height:120px; }
+.acc-item:not(.open) .acc-body{ display:none; }
 .acc-body p{ padding-bottom:14px; font-size:0.85rem; color:var(--muted); }
 
 /* ---- History chart ---- */
@@ -786,6 +786,28 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   font-size:.82rem;
 }
 
+/* Let wide examples scroll inside their panels, including in the two-column layout. */
+.dev-cols > *, .stage > *, .mission > *, .stackgrid > *, .hero-inner > *{ min-width:0; }
+.wrap{ overflow-wrap:anywhere; }
+.status-details{ margin-top:24px; }
+@media (min-width:881px){ .status-details{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:1050px){ .nav-links{ display:none; } }
+@media (max-width:540px){
+  .nav-inner{ gap:8px; padding:14px 16px; }
+  .nav-actions{ gap:8px; }
+  .stage-demo,.card,.status-card{ padding:18px; }
+  .factstrip{ gap:16px; }
+  .fact{ flex-wrap:wrap; gap:6px; }
+  .ai-chain{ flex-direction:column; align-items:stretch; }
+  .ai-arrow{ align-self:center; transform:rotate(90deg); }
+  .ai-node{ flex:auto; padding:10px; }
+  .worry-actions{ flex-wrap:wrap; gap:10px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .brand-mark,.demo-label .live-dot,.worry-particle,.sparkle{ animation:none; }
+  .breathe-core,.chart-line,.chart-dot{ transition:none; }
+  .breathe-core:is(.inhale,.exhale,.hold,.rest){ transform:none; }
+}
 </style>
 </head>
 <body>
@@ -833,10 +855,10 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <span class="pill"><span class="icon-slot" data-icon="globe" aria-hidden="true"></span><b>TH / EN</b></span>
       </div>
       <div class="hero-cta">
-        <a class="btn" href="https://phoomth1407.github.io/SafeSpace-ph" target="_blank" rel="noopener">Open the live app</a>
+        <a class="btn" href="./" target="_blank" rel="noopener">Open the live app</a>
         <a class="btn btn-ghost" href="#features">Explore what it does</a>
       </div>
-      <p class="hero-note">Everything below is interactive — small, honest rebuilds of the app's real tools, not screenshots. Try the breathing ring, mix some ambient sound, or let a worry float away. The project documentation and assessment policy are linked below.</p>
+      <p class="hero-note">Try the interactive demos below. They use sample data and do not update your SafeSpace account.</p>
     </div>
     <div class="orb-stage" aria-hidden="true">
       <div class="orb-ring-wrap">
@@ -852,10 +874,10 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 <div class="wrap">
   <div class="factstrip reveal">
     <div class="fact"><b>10</b><span>tools &amp; features</span></div>
-    <div class="fact"><b>2</b><span>languages, everywhere</span></div>
-    <div class="fact"><b>3</b><span>tiers of AI fallback</span></div>
+    <div class="fact"><b>2</b><span>languages</span></div>
+    <div class="fact"><b>3</b><span>analysis options</span></div>
     <div class="fact"><b>6</b><span>ambient sound channels</span></div>
-    <div class="fact"><b>1</b><span>developer, ~1 month</span></div>
+    <div class="fact"><b>1</b><span>independent developer</span></div>
   </div>
 </div>
 
@@ -875,7 +897,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span>How it's put together</span>
-      <h2>One app, six areas, all wrapped in the same global layer</h2>
+      <h2>Find your way around SafeSpace</h2>
       <p class="kicker">Hover or tap a branch — it's the same map the feature walkthrough below follows.</p>
     </div>
     <div class="arch-tree reveal">
@@ -886,6 +908,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <a class="arch-node" href="#feat-community"><span class="icon icon-slot" data-icon="chat" aria-hidden="true"></span><span><span class="label">Community</span><span class="sub">Public Community, anonymous posting + quick tools</span></span></a>
         <a class="arch-node" href="#feat-resources"><span class="icon icon-slot" data-icon="book" aria-hidden="true"></span><span><span class="label">Resources / Hotlines</span><span class="sub">Curated support lines + quick wellbeing tools</span></span></a>
         <a class="arch-node" href="#feat-history"><span class="icon icon-slot" data-icon="chart" aria-hidden="true"></span><span><span class="label">History</span><span class="sub">Private assessment history &amp; trend visualization</span></span></a>
+        <a class="arch-node" href="#current"><span class="icon icon-slot" data-icon="sparkle" aria-hidden="true"></span><span><span class="label">Toolkit and settings</span><span class="sub">Goals, translation and graphics</span></span></a>
         <a class="arch-node" href="#more"><span class="icon icon-slot" data-icon="globe" aria-hidden="true"></span><span><span class="label">Global layer</span><span class="sub">Light/dark theme, Thai/English, ambient sound player — everywhere</span></span></a>
       </div>
     </div>
@@ -898,7 +921,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span>The tools themselves</span>
       <h2>Ten things SafeSpace actually does</h2>
-      <p class="kicker">Each one below is a working, simplified rebuild — click around.</p>
+      <p class="kicker">Try the demos or open the app for all options.</p>
     </div>
   </div>
 
@@ -907,19 +930,19 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="stage reveal" id="feat-ai">
       <div>
         <span class="stage-tag">01 · Assessment &amp; AI analysis</span>
-        <h3>A screening that explains itself, and never goes down</h3>
-        <p class="stage-copy">A short, PHQ-9-informed questionnaire opens the flow. The result isn't just a score — it's explained in plain language: concern level, likely reasons, and the patterns behind the answers.</p>
+        <h3>How your answers become a result</h3>
+        <p class="stage-copy">The wellbeing assessment is organised into chapters. You can resume an unfinished assessment in the same browser tab, even after a reload.</p>
         <ul class="feature-list">
-          <li>An AI reads the answer pattern and suggests 2–4 next-step tools, each with its own short reason</li>
-          <li>If OpenAI is unavailable, the app quietly retries with Gemini</li>
-          <li>If both AI providers are down, a local rule-based recommender still returns something useful</li>
-          <li>If remote analysis is unavailable, local fallback logic can still provide a result</li>
+          <li>Guests get a result calculated on their device.</li>
+          <li>Signed-in assessments can use OpenAI, with Gemini as a configured backup.</li>
+          <li>Local scoring can help when online analysis fails. Saving to History still needs a connection.</li>
+          <li>This demo simulates the three outcomes without sending any answers.</li>
         </ul>
       </div>
       <div class="stage-demo">
         <p class="demo-label"><span class="live-dot"></span>Try it — pick a scenario</p>
-        <div class="ai-tabs" role="tablist" aria-label="AI fallback scenario">
-          <button class="ai-tab active" data-scenario="0">A normal day</button>
+        <div class="ai-tabs" role="group" aria-label="AI fallback scenario">
+          <button class="ai-tab" data-scenario="0">A normal day</button>
           <button class="ai-tab" data-scenario="1">OpenAI is busy</button>
           <button class="ai-tab" data-scenario="2">Both AI providers down</button>
         </div>
@@ -930,7 +953,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
           <span class="ai-arrow" aria-hidden="true">→</span>
           <div class="ai-node" data-node="local"><span class="t">Local rules</span><span class="s" data-status>final fallback</span></div>
         </div>
-        <div class="ai-result" id="aiResult">Choose a scenario above to send a sample request.</div>
+        <div class="ai-result" id="aiResult" role="status">Choose a scenario to simulate a request.</div>
       </div>
     </div>
   </div>
@@ -941,21 +964,23 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       <div>
         <span class="stage-tag">02 · Daily mood check-in</span>
         <h3>A five-second honest snapshot</h3>
-        <p class="stage-copy">Five taps, no essay required. It's designed to lower the bar for checking in with yourself on an ordinary day, not just a bad one.</p>
+        <p class="stage-copy">Choose one of seven moods and optionally add a factor such as school or sleep. This demo only previews the selection.</p>
         <ul class="feature-list">
-          <li>Five-point scale, one tap to log</li>
-          <li>No streaks, no "you missed a day" guilt — the team deliberately left streaks out</li>
+          <li>The weekly view shows your check-ins and your current streak.</li>
+          <li>Guest check-ins stay in this browser. Signed-in check-ins are saved to your account.</li>
           <li>Lives right on the Home screen, next to the other quick tools</li>
         </ul>
       </div>
       <div class="stage-demo">
         <p class="demo-label">Try it</p>
         <div class="mood-row" role="group" aria-label="Mood check-in">
-          <button class="mood-btn" data-mood="Struggling"><span class="mood-icon icon-slot" data-icon="face-sad" aria-hidden="true"></span><span class="lbl">Struggling</span></button>
-          <button class="mood-btn" data-mood="Low"><span class="mood-icon icon-slot" data-icon="face-low" aria-hidden="true"></span><span class="lbl">Low</span></button>
-          <button class="mood-btn" data-mood="Okay"><span class="mood-icon icon-slot" data-icon="face-neutral" aria-hidden="true"></span><span class="lbl">Okay</span></button>
-          <button class="mood-btn" data-mood="Good"><span class="mood-icon icon-slot" data-icon="face-good" aria-hidden="true"></span><span class="lbl">Good</span></button>
-          <button class="mood-btn" data-mood="Great"><span class="mood-icon icon-slot" data-icon="face-great" aria-hidden="true"></span><span class="lbl">Great</span></button>
+          <button class="mood-btn" data-mood="Great" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-great" aria-hidden="true"></span><span class="lbl">Great</span></button>
+          <button class="mood-btn" data-mood="Good" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-good" aria-hidden="true"></span><span class="lbl">Good</span></button>
+          <button class="mood-btn" data-mood="Okay" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-neutral" aria-hidden="true"></span><span class="lbl">Okay</span></button>
+          <button class="mood-btn" data-mood="Worried" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-low" aria-hidden="true"></span><span class="lbl">Worried</span></button>
+          <button class="mood-btn" data-mood="Sad" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-sad" aria-hidden="true"></span><span class="lbl">Sad</span></button>
+          <button class="mood-btn" data-mood="Stressed" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-low" aria-hidden="true"></span><span class="lbl">Stressed</span></button>
+          <button class="mood-btn" data-mood="Heavy" aria-pressed="false"><span class="mood-icon icon-slot" data-icon="face-sad" aria-hidden="true"></span><span class="lbl">Heavy</span></button>
         </div>
         <p class="mood-msg" id="moodMsg" aria-live="polite">Tap however you're actually feeling right now.</p>
       </div>
@@ -970,7 +995,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <h3>A real breathing exercise, in two languages</h3>
         <p class="stage-copy">A paced inhale–hold–exhale cycle meant to nudge the nervous system down a notch. Fully bilingual, with the labels switching between Thai and English mid-exercise.</p>
         <ul class="feature-list">
-          <li>4-second inhale, 4-second hold, 4-second exhale, on a loop</li>
+          <li>This demo uses a four-second inhale, hold, exhale and hold. The app also offers other rhythms and a pause button.</li>
           <li>Thai and English labels, switchable live</li>
           <li>Part of the same "Quick tools" set embedded in Home, Community, and Resources</li>
         </ul>
@@ -1043,9 +1068,9 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
           <button class="worry-style-btn" data-style="stardust" aria-label="Stardust"><span class="icon-slot" data-icon="sparkle" aria-hidden="true"></span></button>
         </div>
         <div class="worry-area" id="worryArea">
-          <textarea class="worry-textarea" id="worryText" placeholder="Type what's weighing on you…" maxlength="90"></textarea>
+          <textarea class="worry-textarea" id="worryText" aria-label="Thought to release" placeholder="Type what's weighing on you…" maxlength="90"></textarea>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <div class="worry-actions" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
           <p class="worry-msg" id="worryMsg" aria-live="polite">Nothing here is saved.</p>
           <button class="btn btn-coral" id="worryRelease">Let it go</button>
         </div>
@@ -1058,8 +1083,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="stage reverse reveal" id="feat-sound">
       <div>
         <span class="stage-tag">06 · Ambient sound mixer</span>
-        <h3>Six channels, built live in the browser — no audio files</h3>
-        <p class="stage-copy">A procedural ambient mixer using the Web Audio API: Rain, Ocean, Wind, Fireplace, a 432&nbsp;Hz singing bowl, and Lo-Fi, each generated from filtered noise rather than a sound file.</p>
+        <h3>Mix six sounds or add your own</h3>
+        <p class="stage-copy">The app generates Rain, Ocean, Forest Breeze, Fireplace, Soft Resonance and Lo-Fi in the browser. You can save mixes and add a local audio file.</p>
         <ul class="feature-list">
           <li>Per-track and master volume, play/pause, and 15/30/60-minute sleep timers</li>
           <li>Four one-tap presets: Deep Focus, Rainy Cabin, Zen, and Sleep</li>
@@ -1076,15 +1101,15 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
             <button class="ai-tab" id="presetOff">Reset</button>
           </div>
         </div>
-        <div class="channel"><span class="cicon icon-slot" data-icon="rain" aria-hidden="true"></span><span class="cname">Rain</span><input type="range" min="0" max="100" value="0" id="chRain"></div>
-        <div class="channel"><span class="cicon icon-slot" data-icon="wave" aria-hidden="true"></span><span class="cname">Ocean</span><input type="range" min="0" max="100" value="0" id="chOcean"></div>
-        <div class="channel"><span class="cicon icon-slot" data-icon="wind" aria-hidden="true"></span><span class="cname">Wind</span><input type="range" min="0" max="100" value="0" id="chWind"></div>
+        <div class="channel"><span class="cicon icon-slot" data-icon="rain" aria-hidden="true"></span><label class="cname" for="chRain">Rain</label><input type="range" min="0" max="100" value="0" id="chRain"></div>
+        <div class="channel"><span class="cicon icon-slot" data-icon="wave" aria-hidden="true"></span><label class="cname" for="chOcean">Ocean</label><input type="range" min="0" max="100" value="0" id="chOcean"></div>
+        <div class="channel"><span class="cicon icon-slot" data-icon="wind" aria-hidden="true"></span><label class="cname" for="chWind">Wind</label><input type="range" min="0" max="100" value="0" id="chWind"></div>
         <div class="mixer-static">
           <span class="pill"><span class="icon-slot" data-icon="fire" aria-hidden="true"></span>Fireplace</span>
-          <span class="pill"><span class="icon-slot" data-icon="music" aria-hidden="true"></span>432 Hz Bowl</span>
+          <span class="pill"><span class="icon-slot" data-icon="music" aria-hidden="true"></span>Soft Resonance</span>
           <span class="pill"><span class="icon-slot" data-icon="headphones" aria-hidden="true"></span>Lo-Fi</span>
         </div>
-        <p class="mixer-note">Fireplace, Bowl, and Lo-Fi are more involved synths — hear them in the full app. Tap play, then raise a slider above.</p>
+        <p class="mixer-note">Try a preset or move a slider to start. Open the app for all six channels.</p>
       </div>
     </div>
   </div>
@@ -1094,7 +1119,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="stage reveal" id="feat-community">
       <div>
         <span class="stage-tag">07 · Community &amp; anonymous posting</span>
-        <h3>A place to share with privacy</h3>
+        <h3>Who can read your posts?</h3>
         <p class="stage-copy">Read posts and comments publicly. Signed-in users can participate using their account username or choose the anonymous label when posting.</p>
         <ul class="feature-list">
           <li>Posts appear live, no refresh needed</li>
@@ -1125,7 +1150,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       <div class="stage-demo">
         <div class="hotline-card">
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">Department of Mental Health Hotline · Thailand · 24/7</p>
-          <div class="hotline-num">1323</div>
+          <a class="hotline-num" href="tel:1323">1323</a>
         </div>
         <div id="hotlineAcc">
           <div class="acc-item">
@@ -1150,12 +1175,12 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="stage reveal" id="feat-history">
       <div>
         <span class="stage-tag">09 · Assessment history &amp; trends</span>
-        <h3>A private trend line, just for you</h3>
-        <p class="stage-copy">Signed-in assessment scores appear in personal History. Full wellbeing result details are cached in the browser for display; guest results stay in browser state unless the guest opts to share a score.</p>
+        <h3>Your assessment history</h3>
+        <p class="stage-copy">Your account history shows scores over time. Detailed wellbeing results are cached in the browser and may be visible to others using the same browser profile.</p>
         <ul class="feature-list">
           <li>History is account-scoped and kept separate from public Community posts</li>
           <li>Focused deliberately on assessment history, kept separate from daily mood logging</li>
-          <li>Light/dark contrast was specifically tuned here after early readability bugs</li>
+          <li>You can delete saved assessments from History.</li>
         </ul>
       </div>
       <div class="stage-demo chart-wrap">
@@ -1176,6 +1201,30 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     </div>
   </div>
 
+  <!-- FEATURE 10: Account profile and privacy -->
+  <div class="wrap">
+    <div class="stage reverse reveal" id="feat-account-profile">
+      <div>
+        <span class="stage-tag">10 · Account profile &amp; privacy</span>
+        <h3>Complete your profile when you sign in</h3>
+        <p class="stage-copy">When a signed-in account is missing a username or birthdate, SafeSpace opens a welcome dialog after sign-in. You can finish it there or later in Settings.</p>
+        <ul class="feature-list">
+          <li>Your full birthdate is stored in a private profile table and is not shown in public Community or Admin user views</li>
+          <li>The profile flow checks the minimum account age of 13 before saving</li>
+          <li>Choose whether admins can see only your risk score and risk level; answers and written responses stay out of that shared view</li>
+        </ul>
+      </div>
+      <div class="stage-demo">
+        <p class="demo-label"><span class="live-dot"></span>Account privacy</p>
+        <div class="factstrip" style="border-top:0;border-bottom:0;padding:12px 0;">
+          <div class="fact"><b>Private</b><span>birthdate · owner profile</span></div>
+          <div class="fact"><b>Optional</b><span>admin score + risk level</span></div>
+          <div class="fact"><b>Anonymous</b><span>Community author label</span></div>
+        </div>
+        <div class="ai-result ready">Birthdate stays out of public and admin profile views.</div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ============================================================ SECONDARY GRID ============================================================ -->
@@ -1205,8 +1254,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         </div>
       </div>
       <div class="card mini-card">
-        <h4><span class="icon-slot" data-icon="lock" aria-hidden="true"></span> One-tap sign-in</h4>
-        <p>Google OAuth, including Google One Tap, so starting the app takes one tap instead of filling out a form.</p>
+        <h4><span class="icon-slot" data-icon="lock" aria-hidden="true"></span>Two ways to sign in</h4>
+        <p>Use Google or an email address and password. New accounts can finish their profile after signing in.</p>
         <div class="mini-demo">
           <div class="google-btn">
             <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.98v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.98A9 9 0 0 0 0 9c0 1.45.35 2.83.98 4.03z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .98 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
@@ -1224,8 +1273,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span>Current project status</span>
-      <h2>What is current in SafeSpace now</h2>
-      <p class="kicker">This section is kept intentionally factual: it describes the project as it exists in the repository, including the newer privacy, security, and documentation work.</p>
+      <h2>How SafeSpace handles your information</h2>
+      <p class="kicker">Your choices depend on whether you use the app as a guest or sign in.</p>
     </div>
 
     <div class="status-grid reveal">
@@ -1239,14 +1288,14 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       <article class="status-card">
         <div class="status-icon"><span class="icon-slot" data-icon="database" aria-hidden="true"></span></div>
         <h3>Backend security controls</h3>
-        <p>Private assessment data is protected with authenticated access controls and Supabase Row-Level Security. The project also uses server-side validation, request-size limits, per-user rate limiting, database constraints, and protected AI Edge Functions rather than trusting the browser alone.</p>
+        <p>Supabase checks access to private records. Protected AI functions validate requests and apply usage limits.</p>
         <a class="status-link" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/RLS_AUDIT.md" target="_blank" rel="noopener">See the RLS audit ↗</a>
       </article>
 
       <article class="status-card">
         <div class="status-icon"><span class="icon-slot" data-icon="bot" aria-hidden="true"></span></div>
         <h3>AI-assisted, with fallbacks</h3>
-        <p>Assessment, community-post safety analysis, and PHQ-9-related AI processing are handled through authenticated Supabase Edge Functions. The main assessment path can fall back from OpenAI to Gemini and then to the local/offline model. AI output is presented as screening/support information, not a diagnosis.</p>
+        <p>Signed-in wellbeing answers may go to configured AI providers. Automated guidance can be wrong.</p>
         <a class="status-link" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/EDGE_FUNCTIONS.md" target="_blank" rel="noopener">Read the Edge Functions notes ↗</a>
       </article>
     </div>
@@ -1262,16 +1311,16 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     </div>
   </div>
 
-<div class="status-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px;">
+  <div class="wrap status-grid status-details">
   <div class="card">
     <div class="eyebrow"><span class="dot"></span>Data boundaries</div>
     <h3 style="font-size:1.15rem;margin-bottom:10px;">What is saved, and where</h3>
-    <p style="color:var(--muted);">Signed-in wellbeing rows store score/category and operational metadata; full result details are cached in the browser. PHQ-9 uses a separate flow that stores answers and result fields. Guests can opt to share only score and risk level for later claiming. Community content is public-facing; profile, reports, and contact-request data use protected access paths.</p>
+    <p style="color:var(--muted);">The main assessment saves score, risk level and processing details to your account. A separate PHQ-9 function stores answers and results. Guests can opt to share a score and risk level with admins. The app also saves language, date and a claim reference so the score can later be linked to an account.</p>
   </div>
   <div class="card">
     <div class="eyebrow"><span class="dot"></span>Honest limitation</div>
     <h3 style="font-size:1.15rem;margin-bottom:10px;">This is still a school project</h3>
-    <p style="color:var(--muted);">SafeSpace is a screening and support tool, not a clinical service. AI output can be wrong, community content can be imperfect, and the project should not be treated as a substitute for professional or emergency help.</p>
+    <p style="color:var(--muted);">SafeSpace began as an independent school project. It offers screening and support. It cannot diagnose a condition or provide emergency care.</p>
   </div>
 </div>
 </section>
@@ -1339,7 +1388,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       <span class="tok-key">return await</span> <span class="tok-fn">callGemini</span>(answers, lang);
     } <span class="tok-key">catch</span> (err2) {
       <span class="tok-fn">logAIFailure</span>(<span class="tok-str">'gemini'</span>, err2);
-      <span class="tok-key">return</span> <span class="tok-fn">localRuleBasedAnalysis</span>(answers, lang); <span class="tok-com">// never throws</span>
+      <span class="tok-key">return</span> <span class="tok-fn">localRuleBasedAnalysis</span>(answers, lang); <span class="tok-com"></span>
     }
   }
 }</code></pre>
@@ -1419,7 +1468,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <ul class="ci-list">
           <li><span class="ic">→</span> Frontend builds with Vite and deploys to GitHub Pages</li>
           <li><span class="ic">→</span> Supabase Edge Functions deploy separately to the connected Supabase project</li>
-          <li><span class="ic">→</span> ไฟล์ <code style="font-family:var(--font-mono); font-size:0.85em;">.env.example</code> ships with no real provider secrets</li>
+          <li><span class="ic">→</span> <code style="font-family:var(--font-mono); font-size:0.85em;">.env.example</code> ships with no real provider secrets</li>
           <li><span class="ic">→</span> Pre-deploy checklist: build succeeds → CI green → light/dark checked → Thai/English checked</li>
         </ul>
       </div>
@@ -1432,8 +1481,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span>How it actually got built</span>
-      <h2>Two days on the changelog, about a month in real time</h2>
-      <p class="kicker">Pulled straight from CHANGELOG.md — the record for whenever this gets forgotten again.</p>
+      <h2>From the first tools to Community translation</h2>
+      <p class="kicker">Selected milestones from the changelog and Git history.</p>
     </div>
     <div class="tl reveal">
       <div class="tl-stop">
@@ -1447,6 +1496,18 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
           <p class="tl-group"><b>Resources</b> — Hotline list restored with safe fallback data.</p>
           <p class="tl-group"><b>Theme &amp; language</b> — A full light/dark contrast pass, plus a bilingual pass across Authentication, Assessment, Result, and every wellbeing tool.</p>
           <p class="tl-group"><b>Auth</b> — Google One Tap sign-in added, alongside the existing authentication.</p>
+        </div>
+      </div>
+      <div class="tl-stop">
+        <p class="tl-date">2026-09-14</p>
+        <p class="tl-title">The polish day — v1.1.0</p>
+        <div class="tl-groups">
+          <p class="tl-group"><b>Copy &amp; hierarchy</b> — Headings and supporting text standardized across key pages, with clearer bilingual microcopy.</p>
+          <p class="tl-group"><b>Honesty pass</b> — AI/result language reworded to make clear SafeSpace offers screening and support, not a diagnosis.</p>
+          <p class="tl-group"><b>Hotline update</b> — Updated to the current 1323 Department of Mental Health service.</p>
+          <p class="tl-group"><b>Testing</b> — Automated unit and component tests added for scoring, auth, and AI fallback logic, plus a Playwright e2e pass.</p>
+          <p class="tl-group"><b>CI</b> — GitHub Actions added for tests, accessibility linting, and production builds; Dependabot configured.</p>
+          <p class="tl-group"><b>Performance</b> — Route-level lazy loading with React Suspense.</p>
         </div>
       </div>
       <div class="tl-stop">
@@ -1473,16 +1534,14 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         </div>
       </div>
       <div class="tl-stop">
-        <p class="tl-date">2026-09-14</p>
-        <p class="tl-title">The polish day — v1.1.0</p>
-        <div class="tl-groups">
-          <p class="tl-group"><b>Copy &amp; hierarchy</b> — Headings and supporting text standardized across key pages, with clearer bilingual microcopy.</p>
-          <p class="tl-group"><b>Honesty pass</b> — AI/result language reworded to make clear SafeSpace offers screening and support, not a diagnosis.</p>
-          <p class="tl-group"><b>Hotline update</b> — Updated to the current 1323 Department of Mental Health service.</p>
-          <p class="tl-group"><b>Testing</b> — Automated unit and component tests added for scoring, auth, and AI fallback logic, plus a Playwright e2e pass.</p>
-          <p class="tl-group"><b>CI</b> — GitHub Actions added for tests, accessibility linting, and production builds; Dependabot configured.</p>
-          <p class="tl-group"><b>Performance</b> — Route-level lazy loading with React Suspense.</p>
-        </div>
+        <p class="tl-date">2026-11-18</p>
+        <p class="tl-title">Profile and privacy</p>
+        <p class="tl-group">Updated the guides for private birthdates, optional score sharing and account setup.</p>
+      </div>
+      <div class="tl-stop">
+        <p class="tl-date">2026-12-05</p>
+        <p class="tl-title">Community translation</p>
+        <p class="tl-group">Readers can request a translation and switch back to the original post.</p>
       </div>
     </div>
   </div>
@@ -1529,108 +1588,34 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 <section class="section" id="current">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow"><span class="dot"></span>Current implementation</span>
-      <h2>What SafeSpace actually runs today</h2>
-      <p class="kicker">This section keeps the introduction aligned with the repository instead of describing an older snapshot of the project.</p>
+      <span class="eyebrow"><span class="dot"></span>More ways to use SafeSpace</span>
+      <h2>Your tools and choices</h2>
     </div>
-
-    <div class="mission">
-      <div>
-        <p>SafeSpace currently uses a React/Vite frontend with Supabase Auth, Postgres, Row Level Security, Realtime, and Edge Functions. The frontend is deployed through GitHub Pages, while backend functions and database migrations are managed separately.</p>
-        <p>The main signed-in wellbeing assessment can use OpenAI, Gemini as a configured fallback, or local fallback logic. Signed-in score metadata appears in History; the full result is returned to the browser. Guests see results in browser state and can separately opt to share only score and risk level for claiming.</p>
+    <div class="grid3">
+      <div class="card mini-card reveal">
+        <h3>Toolkit</h3>
+        <p>Pin your favourite tools, set a weekly goal or pause it without losing progress. Pins and goals stay in this browser.</p>
+        <a class="btn btn-ghost" href="./#/toolkit">Open Toolkit</a>
       </div>
-      <div class="card">
-        <div class="eyebrow"><span class="dot"></span>Application experience</div>
-        <h3 style="font-size:1.15rem;margin-bottom:10px;">Two different loading systems</h3>
-        <p style="color:var(--muted);">The first-open cinematic preloader runs once per browser session and uses the real SafeSpace application icon. In-app navigation uses a separate short route transition with the destination name, progress ring, SafeSpace mark, and top progress bar. The mobile path avoids unnecessary heavy canvas/particle work, and reduced-motion preferences are respected.</p>
+      <div class="card mini-card reveal">
+        <h3>Community translation</h3>
+        <p>Translation starts when you ask for it. If an on-device translator is ready, the text stays on your device. Otherwise the app sends the post to MyMemory, which may keep the text long term.</p>
+        <a class="btn btn-ghost" href="./#/community">Visit Community</a>
       </div>
-    </div>
-
-    <div class="stage" style="margin-top:70px;">
-      <div>
-        <span class="stage-tag">01 · Assessment</span>
-        <h3>Screening and reflection, not diagnosis</h3>
-        <p class="stage-copy">The assessment collects the context required by the current flow, requires policy acknowledgement and sensitive-data consent, and can provide AI-assisted feedback. It is a screening/support aid, not a medical diagnosis.</p>
-        <ul class="feature-list">
-          <li>Signed-in history with deletion of saved records</li>
-          <li>Guest results stay in browser state; score-only sharing is optional</li>
-          <li>PHQ-9-style screening flow</li>
-        </ul>
-      </div>
-      <div class="stage-demo">
-        <div class="demo-label"><span class="live-dot"></span>Current AI path</div>
-        <div class="ai-chain">
-          <div class="ai-node active"><span class="t">OpenAI</span><span class="s">primary when configured</span></div>
-          <div class="ai-arrow">→</div>
-          <div class="ai-node"><span class="t">Gemini</span><span class="s">configured fallback</span></div>
-          <div class="ai-arrow">→</div>
-          <div class="ai-node"><span class="t">Local</span><span class="s">offline fallback</span></div>
-        </div>
-        <div class="ai-result ready">Authenticated + validated + rate-limited before the expensive AI request.</div>
+      <div class="card mini-card reveal">
+        <h3>Graphics settings</h3>
+        <p>Choose automatic quality or adjust the effects for your device. The opening animation and page transitions are separate.</p>
+        <a class="btn btn-ghost" href="./#/settings/graphics">View graphics settings</a>
       </div>
     </div>
-
-    <div class="stage reverse">
-      <div>
-        <span class="stage-tag">02 · Community</span>
-        <h3>A moderated space for peer discussion</h3>
-        <p class="stage-copy">Community supports public reading and authenticated participation, with policy acknowledgement, reporting, moderation, comments, reactions, and realtime updates. Database-side protections are part of the security model rather than relying only on frontend buttons or timers.</p>
-      </div>
-      <div class="stage-demo">
-        <div class="demo-label"><span class="live-dot"></span>Current boundaries</div>
-        <div class="factstrip" style="border-top:0;border-bottom:0;padding:12px 0;">
-          <div class="fact"><b>1323</b><span>mental-health support</span></div>
-          <div class="fact"><b>RLS</b><span>database authorization</span></div>
-          <div class="fact"><b>Realtime</b><span>live Community updates</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stage">
-      <div>
-        <span class="stage-tag">03 · Documentation</span>
-        <h3>The repository is part of the project</h3>
-        <p class="stage-copy">The repository now documents the current features, architecture, AI behavior, data model, Edge Functions, deployment, security model, policies, and loading transitions. The standalone introduction is kept here as a readable project overview, while the Markdown documentation is intended for contributors and technical review.</p>
-        <div class="hero-cta">
-          <a class="btn" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/FEATURES.md" target="_blank" rel="noopener">Read feature docs ↗</a>
-          <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/TRANSITIONS.md" target="_blank" rel="noopener">Read transition docs ↗</a>
-        </div>
-      </div>
-      <div class="stage-demo">
-        <div class="demo-label"><span class="live-dot"></span>Current policy set</div>
-        <div class="ai-tabs">
-          <a class="ai-tab active" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/ASSESSMENT_POLICY.md" target="_blank" rel="noopener">Assessment Policy</a>
-          <a class="ai-tab" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/COMMUNITY_POLICY.md" target="_blank" rel="noopener">Community Policy</a>
-          <a class="ai-tab" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/SAFESPACE_POLICY.md" target="_blank" rel="noopener">SafeSpace Policy</a>
-        </div>
-        <div class="ai-result">Policy versioning is documented so the product and repository can be updated together.</div>
-      </div>
+    <div class="hero-cta">
+      <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/FEATURES.md" target="_blank" rel="noopener">Feature guide</a>
+      <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/TRANSITIONS.md" target="_blank" rel="noopener">Page transitions</a>
+      <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/ASSESSMENT_POLICY.md" target="_blank" rel="noopener">Assessment Policy</a>
+      <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/COMMUNITY_POLICY.md" target="_blank" rel="noopener">Community Policy</a>
+      <a class="btn btn-ghost" href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/docs/SAFESPACE_POLICY.md" target="_blank" rel="noopener">SafeSpace Policy</a>
     </div>
   </div>
-
-  <!-- FEATURE 10: Account profile and privacy -->
-  <div class="wrap">
-    <div class="stage reverse reveal" id="feat-account-profile">
-      <div>
-        <span class="stage-tag">10 · Account profile &amp; privacy</span>
-        <h3>Complete your profile when you sign in</h3>
-        <p class="stage-copy">When a signed-in account is missing a username or birthdate, SafeSpace opens a welcome dialog after sign-in. You can finish it there or later in Settings.</p>
-        <ul class="feature-list">
-          <li>Your full birthdate is stored in a private profile table and is not shown in public Community or Admin user views</li>
-          <li>The profile flow checks the minimum account age of 13 before saving</li>
-          <li>Choose whether admins can see only your risk score and risk level; answers and written responses stay out of that shared view</li>
-        </ul>
-      </div>
-      <div class="stage-demo">
-        <p class="demo-label"><span class="live-dot"></span>Account privacy</p>
-        <div class="factstrip" style="border-top:0;border-bottom:0;padding:12px 0;">
-          <div class="fact"><b>Private</b><span>birthdate · owner profile</span></div>
-          <div class="fact"><b>Optional</b><span>admin score + risk level</span></div>
-          <div class="fact"><b>Anonymous</b><span>Community author label</span></div>
-        </div>
-        <div class="ai-result ready">Birthdate stays out of public and admin profile views.</div>
-      </div>
-    </div>
 </section>
 
 </main>
@@ -1640,10 +1625,10 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     <div class="footer-top">
       <div>
         <a href="#top" class="brand"><span class="brand-mark" aria-hidden="true"></span>SafeSpace</a>
-        <p style="margin-top:10px; color:var(--muted); font-size:0.9rem; max-width:360px;">A youth wellbeing companion built as an independently owned project that began as a school assignment — screening, self-care tools, Community, resources, and bilingual support.</p>
+        <p style="margin-top:10px; color:var(--muted); font-size:0.9rem; max-width:360px;">A student-built app for wellbeing check-ins, self-care and peer support in Thai and English.</p>
       </div>
       <div class="footer-links">
-        <a href="https://phoomth1407.github.io/SafeSpace-ph" target="_blank" rel="noopener">Live app ↗</a>
+        <a href="./" target="_blank" rel="noopener">Live app ↗</a>
         <a href="https://github.com/phoomth1407/SafeSpace-ph" target="_blank" rel="noopener">GitHub repo ↗</a>
         <a href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full changelog ↗</a>
         <a href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/README.md" target="_blank" rel="noopener">README ↗</a>
@@ -1654,7 +1639,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <a href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/LICENSE" target="_blank" rel="noopener">License ↗</a>
       </div>
     </div>
-    <p class="footer-disclaimer">SafeSpace's assessment results are intended for screening and supportive guidance — they are not medical diagnoses. This introduction page is an unofficial companion built to explain the project. Product details should be read together with the current repository documentation and assessment policy, because the project is actively evolving.</p>
+    <p class="footer-disclaimer">SafeSpace offers screening and supportive guidance. Check the project policies for details about how your information is used.</p>
     <p class="footer-credit">Built by phoomth1407</p>
   </div>
 </footer>
@@ -1709,137 +1694,344 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 
   /* ---------- Standalone bilingual system ---------- */
   const TH = {
-    'SafeSpace — Project Introduction':'SafeSpace — แนะนำโครงการ',
-    'Overview':'ภาพรวม','Features':'ฟีเจอร์','For developers':'สำหรับนักพัฒนา','Build timeline':'ไทม์ไลน์การพัฒนา','View code':'ดูโค้ด',
-    'Project docs':'เอกสารโครงการ','Built to be understood, not just used.':'สร้างมาให้เข้าใจได้ ไม่ใช่แค่ใช้งานได้',
-    'I added the docs that explain how SafeSpace works behind the UI, how its data is handled, and how other developers can work with the project.':'เพิ่มเอกสารที่อธิบายการทำงานเบื้องหลัง UI การจัดการข้อมูล และแนวทางสำหรับนักพัฒนาคนอื่นที่ต้องการทำงานกับโครงการ',
-    'AI architecture':'สถาปัตยกรรม AI','The current Edge Functions, validation, rate limits, provider fallback chain, privacy boundary, and what the AI is actually allowed to do.':'Edge Functions ปัจจุบัน การตรวจสอบข้อมูล การจำกัดคำขอ ระบบสำรองผู้ให้บริการ ขอบเขตความเป็นส่วนตัว และสิ่งที่ AI สามารถทำได้',
-    'Data model':'โครงสร้างข้อมูล','The main tables, relationships, RLS boundaries, Community write path, assessment history, and the way sensitive data is treated.':'ตารางหลัก ความสัมพันธ์ ขอบเขต RLS เส้นทางการสร้างโพสต์ Community ประวัติการประเมิน และแนวทางจัดการข้อมูลที่ละเอียดอ่อน',
-    'Contributing':'การมีส่วนร่วม','A practical guide for setting up the project, finding the right files, testing changes, and keeping the SafeSpace feel intact.':'คู่มือสำหรับตั้งค่าโครงการ หาไฟล์ที่เกี่ยวข้อง ทดสอบการเปลี่ยนแปลง และรักษาแนวทางของ SafeSpace ไว้',
-    'License & reuse':'ใบอนุญาตและการนำไปใช้ต่อ','SafeSpace uses a custom non-commercial attribution license. Non-commercial reuse is allowed with attribution; commercial use needs written permission.':'SafeSpace ใช้ใบอนุญาตแบบกำหนดเองสำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์พร้อมระบุที่มา การนำไปใช้ต่อแบบไม่ใช่เชิงพาณิชย์ทำได้เมื่อให้เครดิต ส่วนการใช้งานเชิงพาณิชย์ต้องได้รับอนุญาตเป็นลายลักษณ์อักษร',
-    'Third-party libraries and assets keep their own licenses. The SafeSpace license does not grant access to the original GitHub repository or its write permissions.':'ไลบรารีและไฟล์จากบุคคลที่สามยังคงใช้ใบอนุญาตของตนเอง ใบอนุญาต SafeSpace ไม่ได้ให้สิทธิ์เข้าถึงหรือเขียนไปยัง GitHub repository ต้นฉบับ',
-    'The foundation pass':'รากฐานของโครงการ','Project docs':'เอกสารโครงการ','License':'ใบอนุญาต','Security':'ความปลอดภัย','Community AI':'AI ของ Community','About page':'หน้า About',
-    'A school capstone project, in production':'โครงงานปลายภาคของนักเรียนที่นำมาใช้งานจริง',
-    'Take a breath.':'พักหายใจสักครู่','Then meet SafeSpace.':'แล้วมาทำความรู้จัก SafeSpace',
-    'A bilingual (Thai / English) web app for teens and young adults: a mental-health screening check-in, six self-care tools, a quiet anonymous community, and real hotlines — built solo over about a month with React, Vite, and Supabase.':'เว็บแอปสองภาษา (ไทย / อังกฤษ) สำหรับวัยรุ่นและคนหนุ่มสาว มีแบบคัดกรองสุขภาวะทางใจ เครื่องมือดูแลตัวเอง 6 แบบ ชุมชนนิรนาม และสายด่วนจริง — พัฒนาเดี่ยวด้วย React, Vite และ Supabase ประมาณหนึ่งเดือน',
-    'Open the live app':'เปิดแอปจริง','Explore what it does':'ดูว่า SafeSpace ทำอะไรได้บ้าง',
-    "Everything below is interactive — small, honest rebuilds of the app's real tools, not screenshots. Try the breathing ring, mix some ambient sound, or let a worry float away.":'เนื้อหาด้านล่างเป็นตัวอย่างแบบโต้ตอบที่สร้างขึ้นจากแนวคิดของเครื่องมือจริง ไม่ใช่ภาพหน้าจอ ลองวงแหวนฝึกหายใจ มิกซ์เสียงบรรยากาศ หรือปล่อยความกังวลออกไป',
-    'breathe in…':'หายใจเข้า…','…and out':'…และผ่อนออก',
-    'tools & features':'เครื่องมือและฟีเจอร์','languages, everywhere':'ภาษาที่รองรับทั่วทั้งหน้า','tiers of AI fallback':'ระดับการสำรองของ AI','ambient sound channels':'ช่องเสียงบรรยากาศ','developer, ~1 month':'นักพัฒนา 1 คน · ประมาณ 1 เดือน',
-    'SafeSpace exists for the moment right before someone decides whether to ask for help — the quiet, private, "I don\'t know what this is or if it\'s serious" moment. It\'s not a diagnosis tool. It\'s a soft landing.':'SafeSpace ถูกออกแบบมาสำหรับช่วงเวลาก่อนที่คนหนึ่งจะตัดสินใจขอความช่วยเหลือ — ช่วงเวลาที่เงียบและเป็นส่วนตัว ซึ่งอาจคิดว่า “ฉันไม่รู้ว่านี่คืออะไรหรือมันร้ายแรงแค่ไหน” มันไม่ใช่เครื่องมือวินิจฉัย แต่เป็นจุดเริ่มต้นที่อ่อนโยน',
-    "A short screening gives language to what someone's feeling. From there, the app hands them something to actually do right now — breathe, ground, let a worry go, listen to something calm — plus a place to be heard anonymously, and a real hotline if it's more than the app can hold.":'แบบคัดกรองสั้น ๆ ช่วยให้เราอธิบายสิ่งที่กำลังรู้สึกได้ชัดขึ้น จากนั้นแอปจะเสนอสิ่งที่ทำได้ตอนนี้ เช่น ฝึกหายใจ ทำ Grounding ปล่อยความกังวล หรือฟังเสียงผ่อนคลาย พร้อมพื้นที่พูดคุยแบบนิรนาม และสายด่วนจริงเมื่อเรื่องนั้นเกินกว่าที่แอปจะรองรับได้',
-    "Screening and supportive guidance, never a medical diagnosis — said plainly, in the product's own words, in both languages.":'การคัดกรองและคำแนะนำเพื่อช่วยเหลือ ไม่ใช่การวินิจฉัยทางการแพทย์ — อธิบายอย่างตรงไปตรงมาในทั้งสองภาษา',
-    "How it's put together":'โครงสร้างของระบบ','One app, six areas, all wrapped in the same global layer':'หนึ่งแอป 6 ส่วน ห่อหุ้มด้วยระบบกลางเดียวกัน',
-    "Hover or tap a branch — it's the same map the feature walkthrough below follows.":'ชี้หรือแตะสาขาต่าง ๆ — แผนที่นี้คือโครงสร้างเดียวกับที่ใช้ในส่วนอธิบายฟีเจอร์ด้านล่าง',
-    'Home':'หน้าแรก','Mood check-in, Breathe, Grounding, Worry Release, Community preview':'เช็กอารมณ์ ฝึกหายใจ Grounding ปล่อยความกังวล และตัวอย่างชุมชน',
-    'Assessment → Result':'แบบประเมิน → ผลลัพธ์','AI analysis, summary, recommendations, personalized next-step tools':'การวิเคราะห์ด้วย AI สรุปผล คำแนะนำ และเครื่องมือถัดไปที่เหมาะกับแต่ละคน',
-    'Community':'ชุมชน','Anonymous posts + quick wellbeing tools':'โพสต์แบบนิรนามและเครื่องมือดูแลใจแบบด่วน',
-    'Resources / Hotlines':'แหล่งข้อมูล / สายด่วน','Curated support lines + quick wellbeing tools':'แหล่งช่วยเหลือที่คัดไว้และเครื่องมือดูแลใจแบบด่วน',
-    'History':'ประวัติ','Private assessment history & trend visualization':'ประวัติแบบประเมินส่วนตัวและกราฟแนวโน้ม',
-    'Global layer':'ระบบกลาง','Light/dark theme, Thai/English, ambient sound player — everywhere':'ธีมสว่าง/มืด ภาษาไทย/อังกฤษ และเครื่องเล่นเสียงบรรยากาศ — ใช้ได้ทั่วทั้งระบบ',
-    'The tools themselves':'เครื่องมือที่ใช้งานจริง','Ten things SafeSpace actually does':'10 สิ่งที่ SafeSpace ทำได้จริง','Each one below is a working, simplified rebuild — click around.':'แต่ละส่วนด้านล่างเป็นตัวอย่างที่โต้ตอบได้ ลองกดดูได้เลย',
-    'FEATURE 1: AI assessment':'ฟีเจอร์ 1: แบบประเมินและ AI','01 · Assessment & AI analysis':'01 · แบบประเมินและการวิเคราะห์ด้วย AI','A screening that explains itself, and never goes down':'แบบคัดกรองที่อธิบายผลได้และยังใช้งานต่อได้แม้ AI บางตัวไม่พร้อม',
-    "A short, PHQ-9-informed questionnaire opens the flow. The result isn't just a score — it's explained in plain language: concern level, likely reasons, and the patterns behind the answers.":'แบบสอบถามสั้น ๆ ที่อ้างอิงแนวคิดจาก PHQ-9 จะเริ่มกระบวนการ ผลลัพธ์ไม่ได้มีแค่คะแนน แต่จะอธิบายเป็นภาษาที่เข้าใจง่าย ทั้งระดับความกังวล เหตุผลที่อาจเกี่ยวข้อง และรูปแบบที่สะท้อนจากคำตอบ',
-    'An AI reads the answer pattern and suggests 2–4 next-step tools, each with its own short reason':'AI อ่านรูปแบบคำตอบและเสนอเครื่องมือถัดไป 2–4 แบบ พร้อมเหตุผลสั้น ๆ ของแต่ละตัว',
-    'If OpenAI is unavailable, the app quietly retries with Gemini':'ถ้า OpenAI ไม่พร้อมใช้งาน แอปจะลอง Gemini ต่อโดยอัตโนมัติ',
-    'If both AI providers are down, a local rule-based recommender still returns something useful':'ถ้า AI ทั้งสองตัวไม่พร้อมใช้งาน ระบบกฎภายในเครื่องยังสามารถสร้างคำแนะนำที่ใช้งานได้',
-    'If remote analysis is unavailable, local fallback logic can still provide a result':'ผู้ใช้ไม่ต้องเห็นข้อความ error ดิบ ๆ — จะได้รับผลลัพธ์แทน',
-    'Try it — pick a scenario':'ลองดู — เลือกสถานการณ์','A normal day':'วันปกติ','OpenAI is busy':'OpenAI ไม่พร้อม','Both AI providers down':'AI ทั้งสองตัวไม่พร้อมใช้งาน','OpenAI':'OpenAI','waiting…':'กำลังรอ…','Gemini':'Gemini','fallback':'สำรอง','Local rules':'กฎภายในระบบ','final fallback':'สำรองขั้นสุดท้าย','Choose a scenario above to send a sample request.':'เลือกสถานการณ์ด้านบนเพื่อส่งคำขอตัวอย่าง',
-    'FEATURE 2: Mood check-in':'ฟีเจอร์ 2: เช็กอารมณ์','02 · Daily mood check-in':'02 · เช็กอารมณ์ประจำวัน','A five-second honest snapshot':'เช็กความรู้สึกจริง ๆ ในไม่กี่วินาที',
-    "Five taps, no essay required. It's designed to lower the bar for checking in with yourself on an ordinary day, not just a bad one.":'แตะเพียงไม่กี่ครั้ง ไม่ต้องเขียนยาว ออกแบบมาเพื่อให้เช็กอินกับตัวเองได้ง่ายในทุกวัน ไม่ใช่เฉพาะวันที่รู้สึกแย่',
-    'Five-point scale, one tap to log':'มาตราส่วน 5 ระดับ แตะครั้งเดียวเพื่อบันทึก','No streaks, no "you missed a day" guilt — the team deliberately left streaks out':'ไม่มี streak และไม่มีความรู้สึกผิดจากการพลาดวันหนึ่ง — ตั้งใจไม่ใส่ระบบนี้',
-    'Lives right on the Home screen, next to the other quick tools':'อยู่บนหน้าแรกข้าง ๆ เครื่องมือด่วนอื่น ๆ','Try it':'ลองใช้','Struggling':'หนักมาก','Low':'ค่อนข้างแย่','Okay':'ปกติ','Good':'ดี','Great':'ดีมาก',
-    "Tap however you're actually feeling right now.":'แตะระดับที่ตรงกับความรู้สึกจริงของคุณตอนนี้',
-    'FEATURE 3: Breathing':'ฟีเจอร์ 3: การฝึกหายใจ','03 · Guided breathing':'03 · ฝึกหายใจแบบมีจังหวะ','A real breathing exercise, in two languages':'แบบฝึกหายใจจริงที่รองรับสองภาษา',
-    'A paced inhale–hold–exhale cycle meant to nudge the nervous system down a notch. Fully bilingual, with the labels switching between Thai and English mid-exercise.':'จังหวะหายใจเข้า–กลั้น–ผ่อนออกที่ออกแบบมาให้ร่างกายค่อย ๆ ผ่อนลง รองรับสองภาษาและสลับภาษาได้ขณะฝึก',
-    '4-second inhale, 4-second hold, 4-second exhale, on a loop':'หายใจเข้า 4 วินาที กลั้น 4 วินาที ผ่อนออก 4 วินาที และวนซ้ำ','Thai and English labels, switchable live':'ป้ายกำกับภาษาไทยและอังกฤษ สลับได้ทันที',
-    'Part of the same "Quick tools" set embedded in Home, Community, and Resources':'เป็นส่วนหนึ่งของชุด “เครื่องมือด่วน” ที่อยู่ในหน้าแรก ชุมชน และแหล่งข้อมูล',
-    'English':'อังกฤษ','ไทย':'ไทย','Start':'เริ่ม','Press start when you\'re ready.':'กดเริ่มเมื่อพร้อม','Start breathing':'เริ่มฝึกหายใจ',
-    'FEATURE 4: Grounding':'ฟีเจอร์ 4: Grounding','04 · 5-4-3-2-1 grounding':'04 · Grounding 5-4-3-2-1','The classic technique, stepped through slowly':'เทคนิคคลาสสิกที่ค่อย ๆ ทำทีละขั้น',
-    'A well-known grounding exercise for anxiety: work backward through your senses, one at a time, to pull attention back into the present room.':'แบบฝึก Grounding ที่ใช้กับความกังวล โดยค่อย ๆ สังเกตประสาทสัมผัสทีละอย่างเพื่อดึงความสนใจกลับมาสู่สิ่งที่อยู่ตรงหน้า',
-    'Five steps, one sense each, with its own icon and prompt':'5 ขั้นตอน แต่ละขั้นใช้ประสาทสัมผัสหนึ่งอย่าง พร้อมไอคอนและคำแนะนำ',
-    'Available in Thai and English':'รองรับภาษาไทยและอังกฤษ','Same "quick tool" embed pattern used across Home, Community, and Resources':'ใช้รูปแบบเครื่องมือด่วนแบบเดียวกันในหน้าแรก ชุมชน และแหล่งข้อมูล',
-    'Step 1 of 5':'ขั้นที่ 1 จาก 5','Name 5 things you can see around you':'ลองบอก 5 สิ่งที่คุณมองเห็นรอบตัว','Back':'ย้อนกลับ','Next':'ถัดไป',
-    'FEATURE 5: Worry release':'ฟีเจอร์ 5: ปล่อยความกังวล','05 · Worry release':'05 · ปล่อยความกังวล','Write it down, then watch it go':'เขียนลงไป แล้วปล่อยให้มันลอยออกไป',
-    "Type whatever's weighing on you, pick a release style, and it drifts off screen. It's built as a release, not a journal — the point is letting go of the sentence, not archiving it.":'พิมพ์สิ่งที่กำลังหนักใจ เลือกรูปแบบการปล่อย แล้วปล่อยให้ข้อความค่อย ๆ ลอยออกไป นี่ออกแบบมาเพื่อ “ปล่อย” ไม่ใช่ไดอารี จุดสำคัญคือการวางประโยคนั้นลง ไม่ใช่เก็บมันไว้',
-    'Three release effects: Sky Lantern, Breeze into Leaves, and Stardust':'เอฟเฟกต์ 3 แบบ: โคมลอย ใบไม้ตามสายลม และละอองดาว','Custom animation per effect, tuned separately for light and dark mode':'แต่ละเอฟเฟกต์มีแอนิเมชันเฉพาะ และปรับให้เหมาะกับโหมดสว่างและมืด','Nothing here is saved.':'สิ่งที่เขียนตรงนี้จะไม่ถูกบันทึก','Let it go':'ปล่อยออกไป',
-    'FEATURE 6: Sound mixer':'ฟีเจอร์ 6: มิกซ์เสียง','06 · Ambient sound mixer':'06 · มิกซ์เสียงบรรยากาศ','Six channels, built live in the browser — no audio files':'6 ช่องเสียง สร้างสดในเบราว์เซอร์ — ไม่ใช้ไฟล์เสียง',
-    'A procedural ambient mixer using the Web Audio API: Rain, Ocean, Wind, Fireplace, a 432 Hz singing bowl, and Lo-Fi, each generated from filtered noise rather than a sound file.':'มิกซ์เสียงบรรยากาศด้วย Web Audio API: ฝน คลื่นทะเล ลม กองไฟ เสียงกังวาน 432 Hz และ Lo-Fi ทั้งหมดสร้างจากเสียง noise ที่ผ่านการกรอง ไม่ใช่ไฟล์เสียง',
-    'Per-track and master volume, play/pause, and 15/30/60-minute sleep timers':'ปรับเสียงแต่ละแทร็กและเสียงรวม เล่น/พัก และตั้งเวลานอน 15/30/60 นาที','Four one-tap presets: Deep Focus, Rainy Cabin, Zen, and Sleep':'พรีเซ็ตแตะครั้งเดียว 4 แบบ: โฟกัสลึก ห้องฝนตก Zen และเตรียมนอน',
-    'The player persists globally — it keeps playing while you browse Community or Resources':'เครื่องเล่นทำงานต่อทั่วทั้งหน้า — เสียงยังเล่นขณะเปิดชุมชนหรือแหล่งข้อมูล',
-    'Real audio — Rain, Ocean, and Wind are actually synthesized below':'เสียงจริง — ฝน คลื่นทะเล และลมถูกสร้างขึ้นแบบสดด้านล่าง','Rainy Cabin':'ห้องฝนตก','Zen':'Zen','Reset':'รีเซ็ต','Rain':'ฝน','Ocean':'คลื่นทะเล','Wind':'ลม','Fireplace':'กองไฟ','432 Hz Bowl':'เสียงกังวาน 432 Hz','Lo-Fi':'Lo-Fi',
-    'Fireplace, Bowl, and Lo-Fi are more involved synths — hear them in the full app. Tap play, then raise a slider above.':'กองไฟ เสียงกังวาน และ Lo-Fi เป็นซินธ์ที่ซับซ้อนกว่า — ไปลองฟังในแอปจริงได้ แตะเล่นแล้วเพิ่มระดับเสียงด้านบน',
-    'FEATURE 7: Community':'ฟีเจอร์ 7: ชุมชน','07 · Community &amp; anonymous posting':'07 · ชุมชนนิรนาม','A place to share with privacy':'พื้นที่โพสต์โดยไม่ต้องติดชื่อ',
-    "Read posts and comments publicly. Signed-in users can participate using their account username or choose the anonymous label when posting.":'ไม่มีรูปโปรไฟล์และไม่มีชื่อผู้ใช้ที่ผูกกับประวัติแบบประเมิน — มีเพียงพื้นที่ให้เล่าสิ่งที่กำลังเจอและอ่านประสบการณ์ของคนอื่น',
-    'Posts appear live, no refresh needed':'โพสต์ใหม่แสดงแบบสดโดยไม่ต้องรีเฟรช','Quick Breathe, Grounding, and Sounds tools sit right in the feed':'เครื่องมือด่วนสำหรับหายใจ Grounding และเสียงอยู่ในฟีดเลย',
-    'Public author labels can be anonymous; account ownership remains protected for moderation':'แยกจากประวัติแบบประเมินส่วนตัว — เนื้อหาที่นี่ไม่เชื่อมกลับไปยังบัญชี',
-    'Sample feed — new posts arrive as you watch':'ตัวอย่างฟีด — โพสต์ใหม่จะค่อย ๆ เข้ามาขณะคุณดู',
-    'FEATURE 8: Resources':'ฟีเจอร์ 8: แหล่งข้อมูล','08 · Resources & hotlines':'08 · แหล่งข้อมูลและสายด่วน','Real help, one tap away':'ความช่วยเหลือจริงที่เข้าถึงได้ในแตะเดียว',
-    'A curated resource list with safe fallback data, so the hotline numbers still show up even if the network request fails.':'รายการแหล่งข้อมูลที่คัดไว้พร้อมข้อมูลสำรอง เพื่อให้หมายเลขสายด่วนยังแสดงได้แม้การเชื่อมต่อเครือข่ายล้มเหลว',
-    "Kept current — the hotline entry was updated to Thailand's present-day Department of Mental Health line":'ข้อมูลถูกอัปเดต — รายการสายด่วนใช้หมายเลขของกรมสุขภาพจิตประเทศไทยในปัจจุบัน',
-    'Breathe, Grounding, and Sounds are one tap away here too':'ฝึกหายใจ Grounding และเสียงก็เข้าถึงได้ในแตะเดียวจากหน้านี้','Sits alongside Community as the two places you can go without opening an assessment':'อยู่คู่กับชุมชน เป็นสองส่วนที่เข้าได้โดยไม่ต้องเปิดแบบประเมิน',
-    'Department of Mental Health Hotline · Thailand · 24/7':'สายด่วนกรมสุขภาพจิต · ประเทศไทย · 24/7','Crisis & emergency support':'ความช่วยเหลือเมื่อเร่งด่วน','Fastest paths when something feels urgent — including the 1323 line above.':'ช่องทางที่เร็วที่สุดเมื่อรู้สึกว่าเรื่องนั้นเร่งด่วน รวมถึงสายด่วน 1323 ด้านบน',
-    'Counseling services':'บริการให้คำปรึกษา','Longer-term, ongoing support beyond a single hotline call.':'ความช่วยเหลือระยะยาวที่ต่อเนื่อง นอกเหนือจากการโทรสายด่วนเพียงครั้งเดียว','Youth-focused resources':'แหล่งช่วยเหลือสำหรับเยาวชน','Support specifically aimed at teens and young adults.':'แหล่งช่วยเหลือที่ออกแบบสำหรับวัยรุ่นและคนหนุ่มสาวโดยเฉพาะ',
-    'FEATURE 9: History':'ฟีเจอร์ 9: ประวัติ','09 · Assessment history & trends':'09 · ประวัติและแนวโน้มการประเมิน','A private trend line, just for you':'กราฟแนวโน้มส่วนตัวสำหรับคุณ',
-    "Signed-in assessment scores appear in personal History. Full wellbeing result details are cached in the browser for display; guest results stay in browser state unless the guest opts to share a score.":'ทุกแบบประเมินจะถูกบันทึกไว้ในบัญชีของนักเรียนและแสดงเป็นแนวโน้มตามเวลา — ไม่ได้มีไว้ให้คะแนนความก้าวหน้า แต่เพื่อให้เห็นรูปแบบได้ชัดขึ้น',
-    'History is account-scoped and kept separate from public Community posts':'สำหรับเจ้าของบัญชีเท่านั้น — ข้อมูลส่วนนี้จะไม่ไปถึงชุมชน','Focused deliberately on assessment history, kept separate from daily mood logging':'ตั้งใจโฟกัสที่ประวัติแบบประเมินและแยกออกจากการเช็กอารมณ์ประจำวัน','Light/dark contrast was specifically tuned here after early readability bugs':'ปรับคอนทราสต์โหมดสว่าง/มืดในส่วนนี้เป็นพิเศษ หลังพบปัญหาเรื่องการอ่านในช่วงแรก',
-    'Sample trend — not real data':'ตัวอย่างแนวโน้ม — ไม่ใช่ข้อมูลจริง','Week 1 → Week 6 · lower marks less concern on this illustrative sample.':'สัปดาห์ 1 → สัปดาห์ 6 · ในตัวอย่างนี้ค่าที่ต่ำลงหมายถึงระดับความกังวลที่น้อยลง',
-    'Woven through everything else':'สิ่งที่ถักทออยู่ทั่วทั้งระบบ','Three things that aren\'t features on their own — they\'re everywhere':'3 สิ่งที่ไม่ใช่ฟีเจอร์เดี่ยว ๆ แต่มีอยู่ทั่วทั้งระบบ',
-    'Bilingual, top to bottom':'สองภาษาตั้งแต่ต้นจนจบ','Assessment, breathing, grounding, community, resources — every screen ships in Thai and English, not just a handful of labels.':'แบบประเมิน การหายใจ Grounding ชุมชน และแหล่งข้อมูล — ทุกหน้ารองรับไทยและอังกฤษ ไม่ใช่แค่บางป้ายข้อความ',
-    'EN':'EN','TH':'TH','"How are you feeling today?"':'“วันนี้คุณรู้สึกอย่างไรบ้าง?”','Light & dark, actually readable':'โหมดสว่างและมืดที่อ่านได้จริง','Both themes were rebuilt after early versions had gray text disappearing in light mode and black text vanishing in dark mode.':'ทั้งสองธีมถูกปรับใหม่ หลังเวอร์ชันแรกมีปัญหาข้อความสีเทาจางหายไปในโหมดสว่างและข้อความสีดำหายไปในโหมดมืด','↖ try the switch in the top nav':'↖ ลองใช้สวิตช์ด้านบน','One-tap sign-in':'เข้าสู่ระบบในแตะเดียว','Google OAuth, including Google One Tap, so starting the app takes one tap instead of filling out a form.':'Google OAuth รวมถึง Google One Tap เพื่อให้เริ่มใช้งานได้ในแตะเดียวแทนการกรอกแบบฟอร์ม','Continue with Google — illustrative only':'ดำเนินการต่อด้วย Google — ตัวอย่างประกอบเท่านั้น',
-    'Developer notes':'บันทึกสำหรับนักพัฒนา',"What's actually running under the hood":'สิ่งที่ทำงานอยู่เบื้องหลังจริง ๆ','For anyone building something similar — or the future me who forgets again. Code below is written to illustrate the pattern, not copy-pasted from the real source.':'สำหรับคนที่กำลังสร้างสิ่งที่คล้ายกัน — หรือสำหรับตัวฉันเองในอนาคตที่อาจลืมอีกครั้ง โค้ดด้านล่างเป็นตัวอย่างเพื่ออธิบายแนวทาง ไม่ใช่การคัดลอกจากซอร์สจริง',
-    'Core':'แกนหลัก','TypeScript checking via jsconfig':'ตรวจสอบ TypeScript ผ่าน jsconfig','Data & forms':'ข้อมูลและฟอร์ม','UI kit':'ชุด UI','Motion & output':'แอนิเมชันและเอาต์พุต','Backend':'แบ็กเอนด์','Quality & delivery':'คุณภาพและการส่งมอบ',
-    'The AI fallback, sketched out':'ภาพรวมการสำรอง AI','Deployed as a Supabase Edge Function, kept behind a JWT so it can\'t be called anonymously.':'ติดตั้งเป็น Supabase Edge Function และใช้ JWT เพื่อไม่ให้เรียกใช้งานแบบนิรนาม',
-    'How the noise channels above are made':'วิธีสร้างช่องเสียงด้านบน','Rain uses a bandpass filter, Ocean a lowpass with a slow LFO on cutoff, Wind a bandpass with its own slower LFO.':'Rain ใช้ bandpass filter, Ocean ใช้ lowpass พร้อม LFO ช้า ๆ ที่ cutoff และ Wind ใช้ bandpass พร้อม LFO ที่ช้ากว่า',
-    'The bilingual string pattern':'รูปแบบสตริงสองภาษา','A representative pattern for the bilingual strings used across the app — the real dictionary is much larger.':'ตัวอย่างรูปแบบสตริงสองภาษาที่ใช้ทั่วทั้งแอป — dictionary จริงมีขนาดใหญ่กว่านี้มาก',
-    'Row-level security, the shape of it':'ภาพรวมของ Row-Level Security','Supabase RLS keeps every assessment and history row scoped to the signed-in user by default.':'Supabase RLS ทำให้ข้อมูลแบบประเมินและประวัติแต่ละแถวถูกจำกัดไว้กับผู้ใช้ที่เข้าสู่ระบบตามค่าเริ่มต้น',
-    'Testing & CI':'การทดสอบและ CI','Vitest unit + component tests cover scoring logic, authentication behavior, and the AI fallback chain':'Vitest ทดสอบ logic การให้คะแนน พฤติกรรมการยืนยันตัวตน และลำดับการสำรองของ AI','Playwright drives end-to-end tests against the built app':'Playwright ทดสอบการทำงานแบบ end-to-end กับแอปที่ build แล้ว','eslint-plugin-jsx-a11y runs as a dedicated accessibility lint pass':'eslint-plugin-jsx-a11y ทำหน้าที่ตรวจ accessibility โดยเฉพาะ','GitHub Actions runs tests, a11y lint, and a production build on every change':'GitHub Actions รันการทดสอบ a11y lint และ production build ทุกครั้งที่มีการเปลี่ยนแปลง','Dependabot groups non-major dependency updates automatically':'Dependabot จัดกลุ่มการอัปเดต dependency ที่ไม่ใช่ major ให้อัตโนมัติ','Route-level code splitting via React Suspense lazy loading':'แบ่งโค้ดระดับ route ด้วย React Suspense และ lazy loading',
-    'Deployment':'การนำขึ้นระบบ','Frontend builds with Vite and deploys to GitHub Pages':'Frontend build ด้วย Vite และ deploy ไปที่ GitHub Pages','Supabase Edge Functions deploy separately to the connected Supabase project':'Supabase Edge Functions ถูก deploy แยกไปยังโปรเจกต์ Supabase ที่เชื่อมต่อ','ships with no real provider secrets':'ไม่มี secret จริงของผู้ให้บริการติดมาด้วย','Pre-deploy checklist: build succeeds → CI green → light/dark checked → Thai/English checked':'เช็กลิสต์ก่อน deploy: build ผ่าน → CI เขียว → ตรวจโหมดสว่าง/มืด → ตรวจไทย/อังกฤษ',
-    'Current project status':'สถานะโครงการปัจจุบัน','What is current in SafeSpace now':'สิ่งที่เป็นปัจจุบันใน SafeSpace ตอนนี้','This section is kept intentionally factual: it describes the project as it exists in the repository, including the newer privacy, security, and documentation work.':'ส่วนนี้ตั้งใจเขียนตามข้อเท็จจริง โดยอธิบายโครงการตามที่มีอยู่ใน repository รวมถึงงานด้านความเป็นส่วนตัว ความปลอดภัย และเอกสารที่เพิ่มเข้ามาใหม่','Privacy-first assessment flow':'ขั้นตอนแบบประเมินที่เน้นความเป็นส่วนตัว','The assessment now opens with the SafeSpace Assessment Policy. Users must review the policy and reach the end before they can accept and continue. The current policy is version 1.0, dated 20 September 2026.':'แบบประเมินจะเปิดด้วยนโยบายแบบประเมินของ SafeSpace ผู้ใช้ต้องอ่านนโยบายและเลื่อนไปจนถึงท้ายเอกสารก่อนจึงจะยอมรับและดำเนินการต่อได้ นโยบายปัจจุบันเป็นเวอร์ชัน 1.0 ลงวันที่ 19 กันยายน 2026','Backend security controls':'มาตรการความปลอดภัยฝั่งระบบ','Private assessment data is protected with authenticated access controls and Supabase Row-Level Security. The project also uses server-side validation, request limits, and protected AI Edge Functions rather than trusting the browser alone.':'ข้อมูลแบบประเมินส่วนตัวได้รับการปกป้องด้วยการควบคุมการเข้าถึงสำหรับผู้ใช้ที่ยืนยันตัวตนและ Supabase Row-Level Security นอกจากนี้โครงการยังใช้การตรวจสอบข้อมูลฝั่งเซิร์ฟเวอร์ การจำกัดคำขอ และ AI Edge Functions ที่ได้รับการป้องกัน แทนการเชื่อถือการทำงานของเบราว์เซอร์เพียงอย่างเดียว','AI-assisted, with fallbacks':'AI พร้อมระบบสำรอง','Assessment, community, and PHQ-9-related AI processing is handled through authenticated Supabase Edge Functions with input-size validation and per-user rate limiting. AI output is presented as screening/support information, not a diagnosis.':'การประมวลผล AI ที่เกี่ยวข้องกับแบบประเมิน ชุมชน และ PHQ-9 ดำเนินการผ่าน Supabase Edge Functions ที่ต้องยืนยันตัวตน พร้อมการตรวจสอบขนาดข้อมูลและจำกัดคำขอต่อผู้ใช้ ผลลัพธ์จาก AI นำเสนอเพื่อการคัดกรองและข้อมูลสนับสนุน ไม่ใช่การวินิจฉัย','Thai / English':'ไทย / อังกฤษ','across the main experience':'ครอบคลุมประสบการณ์การใช้งานหลัก','The current policy is version 1.0, dated 19 September 2026.':'นโยบายปัจจุบันเป็นเวอร์ชัน 1.0 ลงวันที่ 19 กันยายน 2026','Backend security controls':'มาตรการความปลอดภัยฝั่งระบบ','AI-assisted, with fallbacks':'AI พร้อมระบบสำรอง','Read the full policy ↗':'อ่านนโยบายฉบับเต็ม ↗','See the RLS audit ↗':'ดู RLS audit ↗','Read the Edge Functions notes ↗':'อ่านรายละเอียด Edge Functions ↗','Version marker':'ตัวระบุเวอร์ชัน','detects newer frontend builds':'ตรวจพบ frontend รุ่นใหม่','GitHub Actions':'GitHub Actions','runs the project checks and production build':'รันการตรวจสอบและ production build','Guest + signed-in':'ผู้เยี่ยมชม + เข้าสู่ระบบ','assessment flows':'รูปแบบการทำแบบประเมิน','Privacy & security hardening':'การเสริมความเป็นส่วนตัวและความปลอดภัย','Assessment policy':'นโยบายแบบประเมิน','Database security':'ความปลอดภัยของฐานข้อมูล','AI functions':'ฟังก์ชัน AI','Password protection':'การปกป้องรหัสผ่าน','Stale frontend protection':'การป้องกัน frontend รุ่นเก่า','Documentation':'เอกสาร','How it actually got built':'SafeSpace ถูกสร้างขึ้นอย่างไร','Two days on the changelog, about a month in real time':'สองวันใน changelog กับเวลาพัฒนาจริงประมาณหนึ่งเดือน','Pulled straight from CHANGELOG.md — the record for whenever this gets forgotten again.':'ดึงมาจาก CHANGELOG.md โดยตรง — บันทึกไว้สำหรับวันที่ลืมรายละเอียดอีกครั้ง',
-    'The build day':'วันพัฒนา','Wellbeing & Home':'สุขภาวะและหน้าแรก','— Mood check-in, guided breathing, 5-4-3-2-1 grounding, and Worry Release shipped together, with Sky Lantern / Leaves / Stardust release animations.':'— เช็กอารมณ์ ฝึกหายใจ Grounding 5-4-3-2-1 และ Worry Release ถูกปล่อยพร้อมกัน พร้อมแอนิเมชัน Sky Lantern / Leaves / Stardust',
-    'Ambient sound':'เสียงบรรยากาศ','— The procedural mixer was built from scratch on the Web Audio API, with six channels and four presets.':'— มิกเซอร์เสียงถูกสร้างขึ้นใหม่ด้วย Web Audio API มี 6 ช่องเสียงและ 4 พรีเซ็ต',
-    'Assessment & AI':'แบบประเมินและ AI','— AI analysis was restored and expanded into the three-tier OpenAI → Gemini → local fallback, plus AI-personalized next-step tools.':'— การวิเคราะห์ด้วย AI ถูกนำกลับมาและขยายเป็นระบบ 3 ระดับ OpenAI → Gemini → local fallback พร้อมเครื่องมือถัดไปที่ปรับตามผู้ใช้',
-    '— Made live with no refresh needed, plus quick wellbeing tools embedded in the feed.':'— ทำให้ชุมชนอัปเดตแบบสดโดยไม่ต้องรีเฟรช และฝังเครื่องมือดูแลใจด่วนไว้ในฟีด',
-    'Resources':'แหล่งข้อมูล','— Hotline list restored with safe fallback data.':'— นำรายการสายด่วนกลับมาพร้อมข้อมูลสำรองที่ปลอดภัย','Theme & language':'ธีมและภาษา','— A full light/dark contrast pass, plus a bilingual pass across Authentication, Assessment, Result, and every wellbeing tool.':'— ปรับคอนทราสต์สว่าง/มืดทั้งหมด และปรับสองภาษาครอบคลุม Authentication, Assessment, Result และเครื่องมือดูแลใจทุกส่วน','Auth':'การยืนยันตัวตน','— Google One Tap sign-in added, alongside the existing authentication.':'— เพิ่ม Google One Tap ควบคู่กับระบบยืนยันตัวตนเดิม',
-    'The polish day — v1.1.0':'วันเก็บรายละเอียด — v1.1.0','Copy & hierarchy':'ข้อความและลำดับชั้น','— Headings and supporting text standardized across key pages, with clearer bilingual microcopy.':'— ปรับหัวข้อและข้อความสนับสนุนให้เป็นมาตรฐานในหน้าหลัก พร้อม microcopy สองภาษาที่ชัดเจนขึ้น','Honesty pass':'ปรับถ้อยคำให้ตรงไปตรงมา','— AI/result language reworded to make clear SafeSpace offers screening and support, not a diagnosis.':'— ปรับถ้อยคำของ AI และผลลัพธ์ให้ชัดเจนว่า SafeSpace ให้การคัดกรองและการสนับสนุน ไม่ใช่การวินิจฉัย','Hotline update':'อัปเดตสายด่วน','— Updated to the current 1323 Department of Mental Health service.':'— อัปเดตเป็นบริการ 1323 ของกรมสุขภาพจิตในปัจจุบัน','Testing':'การทดสอบ','— Automated unit and component tests added for scoring, auth, and AI fallback logic, plus a Playwright e2e pass.':'— เพิ่ม unit/component tests อัตโนมัติสำหรับ scoring, auth และ logic การสำรอง AI พร้อม Playwright e2e','CI':'CI','— GitHub Actions added for tests, accessibility linting, and production builds; Dependabot configured.':'— เพิ่ม GitHub Actions สำหรับการทดสอบ accessibility linting และ production builds พร้อมตั้งค่า Dependabot','Performance':'ประสิทธิภาพ','— Route-level lazy loading with React Suspense.':'— lazy loading ระดับ route ด้วย React Suspense',
-    'A youth mental-health companion built as a school project — screening, self-care tools, community, and real resources, in Thai and English.':'เครื่องมือช่วยสำรวจสุขภาพใจสำหรับเยาวชนที่สร้างเป็นโครงงานโรงเรียน — มีการคัดกรอง เครื่องมือดูแลตัวเอง ชุมชน และแหล่งช่วยเหลือจริง ทั้งไทยและอังกฤษ',
-    'Live app ↗':'แอปจริง ↗','GitHub repo ↗':'GitHub ↗','Full changelog ↗':'CHANGELOG ฉบับเต็ม ↗','README ↗':'README ↗',
-    "SafeSpace's assessment results are intended for screening and supportive guidance — they are not medical diagnoses. This introduction page is an unofficial companion built to explain the project; all product details are drawn from the repository's own README and changelog.":'ผลการประเมินของ SafeSpace มีไว้เพื่อการคัดกรองและคำแนะนำเพื่อช่วยเหลือเท่านั้น ไม่ใช่การวินิจฉัยทางการแพทย์ หน้านี้เป็นหน้าแนะนำโครงการที่จัดทำขึ้นเพื่ออธิบายโปรเจกต์ โดยรายละเอียดมาจาก README และ changelog ของ repository',
-    'Deployment awareness':'การรับรู้เวอร์ชันการ deploy','older open clients can detect newer builds':'ไคลเอนต์ที่เปิดค้างสามารถตรวจพบ build ใหม่ได้',
-    'Admin':'ผู้ดูแลระบบ','moderation, reports, contacts &amp; resources':'การดูแลเนื้อหา รายงาน ติดต่อ และแหล่งข้อมูล',
-    'Accessibility':'การเข้าถึง','a11y lint + reduced motion + keyboard focus':'ตรวจ accessibility รองรับ reduced motion และ focus ด้วยคีย์บอร์ด',
-    'Performance':'ประสิทธิภาพ','lazy routes + slow-network smoke coverage':'lazy loading ระดับ route และทดสอบบนเครือข่ายช้า',
-    'Data boundaries':'ขอบเขตข้อมูล','What is saved, and where':'ข้อมูลอะไรถูกเก็บและเก็บที่ไหน',
-    'Honest limitation':'ข้อจำกัดที่ต้องบอกตรง ๆ','This is still a school project':'นี่ก็ยังเป็นโครงงานโรงเรียน',
-    'What is saved, and where':'ข้อมูลอะไรถูกเก็บและเก็บที่ไหน',
-    'Built by phoomth1407':'สร้างโดย phoomth1407',
-    'Back to top':'กลับด้านบน',
-    'A bilingual (Thai / English) web app for teens and young adults: wellbeing screening, self-care tools, a Community with an anonymous posting option, resources, authentication, assessment history, and AI-assisted guidance — built with React, Vite, and Supabase.':'เว็บแอปสองภาษา (ไทย / อังกฤษ) สำหรับวัยรุ่นและวัยผู้ใหญ่ มีแบบคัดกรองสุขภาวะ เครื่องมือดูแลตัวเอง ชุมชนที่เลือกโพสต์แบบนิรนามได้ แหล่งข้อมูล การลงชื่อเข้าใช้ ประวัติการประเมิน และคำแนะนำจาก AI สร้างด้วย React, Vite และ Supabase',
-    'Public Community, anonymous posting + quick tools':'ชุมชนสาธารณะ โพสต์แบบนิรนามได้ และเครื่องมือด่วน',
-    'If remote analysis is unavailable, local fallback logic can still provide a result':'หากบริการวิเคราะห์ระยะไกลใช้งานไม่ได้ ระบบสำรองในเครื่องยังช่วยแสดงผลได้',
-    '07 · Community & anonymous posting':'07 · ชุมชนและการโพสต์แบบนิรนาม',
-    'A place to share with privacy':'พื้นที่แบ่งปันโดยคำนึงถึงความเป็นส่วนตัว',
-    'Read posts and comments publicly. Signed-in users can participate using their account username or choose the anonymous label when posting.':'อ่านโพสต์และความคิดเห็นได้สาธารณะ ผู้ใช้ที่ลงชื่อเข้าใช้สามารถร่วมสนทนาด้วยชื่อบัญชีหรือเลือกใช้นามแฝงเมื่อโพสต์',
-    'Public author labels can be anonymous; account ownership remains protected for moderation':'ชื่อผู้เขียนที่แสดงต่อสาธารณะเลือกเป็นนิรนามได้ โดยข้อมูลความเป็นเจ้าของบัญชียังคงได้รับการปกป้องเพื่อการกลั่นกรอง',
-    'Signed-in assessment scores appear in personal History. Full wellbeing result details are cached in the browser for display; guest results stay in browser state unless the guest opts to share a score.':'คะแนนการประเมินของผู้ใช้ที่ลงชื่อเข้าใช้จะแสดงในประวัติส่วนตัว รายละเอียดผลสุขภาวะฉบับเต็มเก็บไว้ในแคชของเบราว์เซอร์เพื่อแสดงผล ส่วนผลของผู้เยี่ยมชมอยู่ในสถานะของเบราว์เซอร์ เว้นแต่เลือกแบ่งปันคะแนน',
-    'History is account-scoped and kept separate from public Community posts':'ประวัติผูกกับบัญชีและแยกจากโพสต์สาธารณะในชุมชน',
-    'The assessment requires acknowledgement of the Assessment Policy and sensitive-data consent. The current Assessment Policy is version 1.1 (October 2026); SafeSpace Policy is version 1.2 (October 2026).':'การประเมินต้องรับทราบนโยบายการประเมินและให้ความยินยอมต่อข้อมูลละเอียดอ่อน นโยบายการประเมินปัจจุบันเวอร์ชัน 1.1 (ตุลาคม 2569) และนโยบาย SafeSpace เวอร์ชัน 1.2 (ตุลาคม 2569)',
-    'Signed-in wellbeing rows store score/category and operational metadata; full result details are cached in the browser. PHQ-9 uses a separate flow that stores answers and result fields. Guests can opt to share only score and risk level for later claiming. Community content is public-facing; profile, reports, and contact-request data use protected access paths.':'ระเบียนการประเมินสุขภาวะของผู้ใช้ที่ลงชื่อเข้าใช้เก็บคะแนน ประเภทผล และข้อมูลการทำงาน โดยรายละเอียดผลเต็มอยู่ในแคชเบราว์เซอร์ ส่วน PHQ-9 ใช้เส้นทางแยกที่เก็บคำตอบและผล ผู้เยี่ยมชมเลือกแบ่งปันเฉพาะคะแนนและระดับความเสี่ยงเพื่อรับผลภายหลังได้ เนื้อหาในชุมชนแสดงต่อสาธารณะ ส่วนโปรไฟล์ รายงาน และคำขอติดต่อใช้เส้นทางที่มีการปกป้อง',
-    'The main signed-in wellbeing assessment can use OpenAI, Gemini as a configured fallback, or local fallback logic. Signed-in score metadata appears in History; the full result is returned to the browser. Guests see results in browser state and can separately opt to share only score and risk level for claiming.':'การประเมินสุขภาวะหลักของผู้ใช้ที่ลงชื่อเข้าใช้อาจใช้ OpenAI, Gemini เป็นระบบสำรองที่ตั้งค่าไว้ หรือระบบสำรองในเครื่อง คะแนนของผู้ใช้จะแสดงในประวัติ ส่วนผลฉบับเต็มส่งกลับไปยังเบราว์เซอร์ ผู้เยี่ยมชมเห็นผลในเบราว์เซอร์และเลือกแบ่งปันเฉพาะคะแนนกับระดับความเสี่ยงเพื่อรับผลภายหลังได้',
-    'The assessment collects the context required by the current flow, requires policy acknowledgement and sensitive-data consent, and can provide AI-assisted feedback. It is a screening/support aid, not a medical diagnosis.':'แบบประเมินรวบรวมบริบทที่จำเป็น กำหนดให้รับทราบนโยบายและยินยอมต่อข้อมูลละเอียดอ่อน และอาจให้คำแนะนำด้วย AI เป็นเครื่องมือคัดกรองและสนับสนุน ไม่ใช่การวินิจฉัยทางการแพทย์',
-    'Guest results stay in browser state; score-only sharing is optional':'ผลของผู้เยี่ยมชมอยู่ในเบราว์เซอร์ และสามารถเลือกแบ่งปันเฉพาะคะแนนได้',
-    '10 · Account profile & privacy':'10 · โปรไฟล์บัญชีและความเป็นส่วนตัว',
-    'Complete your profile when you sign in':'กรอกข้อมูลโปรไฟล์เมื่อเข้าสู่ระบบ',
-    'When a signed-in account is missing a username or birthdate, SafeSpace opens a welcome dialog after sign-in. You can finish it there or later in Settings.':'เมื่อบัญชีที่ลงชื่อเข้าใช้ยังไม่มีชื่อผู้ใช้หรือวันเกิด SafeSpace จะแสดงหน้าต่างต้อนรับหลังเข้าสู่ระบบ คุณกรอกข้อมูลในหน้าต่างนั้นหรือภายหลังในการตั้งค่าก็ได้',
-    'Your full birthdate is stored in a private profile table and is not shown in public Community or Admin user views':'วันเกิดฉบับเต็มจัดเก็บในตารางโปรไฟล์ส่วนตัว และไม่แสดงในชุมชนสาธารณะหรือหน้ารายชื่อผู้ใช้ของผู้ดูแล',
-    'The profile flow checks the minimum account age of 13 before saving':'ขั้นตอนโปรไฟล์ตรวจสอบอายุขั้นต่ำ 13 ปีก่อนบันทึกข้อมูล',
-    'Choose whether admins can see only your risk score and risk level; answers and written responses stay out of that shared view':'เลือกได้ว่าจะให้ผู้ดูแลเห็นเฉพาะคะแนนและระดับความเสี่ยงหรือไม่ คำตอบและข้อความที่เขียนจะไม่อยู่ในมุมมองที่แบ่งปัน',
-    'Account privacy':'ความเป็นส่วนตัวของบัญชี',
-    'Private':'ส่วนตัว','birthdate · owner profile':'วันเกิด · โปรไฟล์เจ้าของบัญชี','Optional':'เลือกได้','admin score + risk level':'คะแนนและระดับความเสี่ยงที่ผู้ดูแลเห็น','Anonymous':'นิรนาม','Community author label':'ชื่อผู้เขียนในชุมชน',
-    'Birthdate stays out of public and admin profile views.':'วันเกิดไม่แสดงในโปรไฟล์สาธารณะหรือโปรไฟล์ผู้ดูแล'
+    "Overview": "ภาพรวม",
+    "Features": "ฟีเจอร์",
+    "For developers": "สำหรับนักพัฒนา",
+    "Current status": "สถานะปัจจุบัน",
+    "Build timeline": "ไทม์ไลน์การพัฒนา",
+    "TH": "TH",
+    "View code": "ดูโค้ด",
+    "A school capstone project, in production": "โครงงานปลายภาคของนักเรียนที่นำมาใช้งานจริง",
+    "Take a breath.": "พักหายใจสักครู่",
+    "Then meet SafeSpace.": "แล้วมาทำความรู้จัก SafeSpace",
+    "A bilingual (Thai / English) web app for teens and young adults: wellbeing screening, self-care tools, a Community with an anonymous posting option, resources, authentication, assessment history, and AI-assisted guidance — built with React, Vite, and Supabase.": "เว็บแอปสองภาษา (ไทย / อังกฤษ) สำหรับวัยรุ่นและวัยผู้ใหญ่ มีแบบคัดกรองสุขภาวะ เครื่องมือดูแลตัวเอง ชุมชนที่เลือกโพสต์แบบนิรนามได้ แหล่งข้อมูล การลงชื่อเข้าใช้ ประวัติการประเมิน และคำแนะนำจาก AI สร้างด้วย React, Vite และ Supabase",
+    "AI analysis + fallback": "การวิเคราะห์ด้วย AI และระบบสำรอง",
+    "Open the live app": "เปิดแอปจริง",
+    "Explore what it does": "ดูว่า SafeSpace ทำอะไรได้บ้าง",
+    "Try the interactive demos below. They use sample data and do not update your SafeSpace account.": "ลองใช้ตัวอย่างแบบโต้ตอบด้านล่างได้เลย ข้อมูลตัวอย่างจะไม่ถูกบันทึกลงบัญชี SafeSpace ของคุณ",
+    "breathe in…": "หายใจเข้า…",
+    "…and out": "…และผ่อนออก",
+    "tools & features": "เครื่องมือและฟีเจอร์",
+    "languages": "ภาษา",
+    "analysis options": "วิธีวิเคราะห์",
+    "ambient sound channels": "ช่องเสียงบรรยากาศ",
+    "independent developer": "นักพัฒนาอิสระ",
+    "SafeSpace exists for the moment right before someone decides whether to ask for help — the quiet, private, \"I don't know what this is or if it's serious\" moment. It's not a diagnosis tool. It's a soft landing.": "SafeSpace ถูกออกแบบมาสำหรับช่วงเวลาก่อนที่คนหนึ่งจะตัดสินใจขอความช่วยเหลือ — ช่วงเวลาที่เงียบและเป็นส่วนตัว ซึ่งอาจคิดว่า “ฉันไม่รู้ว่านี่คืออะไรหรือมันร้ายแรงแค่ไหน” มันไม่ใช่เครื่องมือวินิจฉัย แต่เป็นจุดเริ่มต้นที่อ่อนโยน",
+    "A short screening gives language to what someone's feeling. From there, the app hands them something to actually do right now — breathe, ground, let a worry go, listen to something calm — plus a place to be heard anonymously, and a real hotline if it's more than the app can hold.": "แบบคัดกรองสั้น ๆ ช่วยให้เราอธิบายสิ่งที่กำลังรู้สึกได้ชัดขึ้น จากนั้นแอปจะเสนอสิ่งที่ทำได้ตอนนี้ เช่น ฝึกหายใจ ทำ Grounding ปล่อยความกังวล หรือฟังเสียงผ่อนคลาย พร้อมพื้นที่พูดคุยแบบนิรนาม และสายด่วนจริงเมื่อเรื่องนั้นเกินกว่าที่แอปจะรองรับได้",
+    "Screening and supportive guidance, never a medical diagnosis — said plainly, in the product's own words, in both languages.": "การคัดกรองและคำแนะนำเพื่อช่วยเหลือ ไม่ใช่การวินิจฉัยทางการแพทย์ — อธิบายอย่างตรงไปตรงมาในทั้งสองภาษา",
+    "How it's put together": "โครงสร้างของระบบ",
+    "Find your way around SafeSpace": "สำรวจส่วนต่าง ๆ ของ SafeSpace",
+    "Hover or tap a branch — it's the same map the feature walkthrough below follows.": "ชี้หรือแตะสาขาต่าง ๆ — แผนที่นี้คือโครงสร้างเดียวกับที่ใช้ในส่วนอธิบายฟีเจอร์ด้านล่าง",
+    "Home": "หน้าแรก",
+    "Mood check-in, Breathe, Grounding, Worry Release, Community preview": "เช็กอารมณ์ ฝึกหายใจ Grounding ปล่อยความกังวล และตัวอย่างชุมชน",
+    "Assessment → Result": "แบบประเมิน → ผลลัพธ์",
+    "AI analysis, summary, recommendations, personalized next-step tools": "การวิเคราะห์ด้วย AI สรุปผล คำแนะนำ และเครื่องมือถัดไปที่เหมาะกับแต่ละคน",
+    "Community": "ชุมชน",
+    "Public Community, anonymous posting + quick tools": "ชุมชนสาธารณะ โพสต์แบบนิรนามได้ และเครื่องมือด่วน",
+    "Resources / Hotlines": "แหล่งข้อมูล / สายด่วน",
+    "Curated support lines + quick wellbeing tools": "แหล่งช่วยเหลือที่คัดไว้และเครื่องมือดูแลใจแบบด่วน",
+    "History": "ประวัติ",
+    "Private assessment history & trend visualization": "ประวัติแบบประเมินส่วนตัวและกราฟแนวโน้ม",
+    "Toolkit and settings": "ชุดเครื่องมือและการตั้งค่า",
+    "Goals, translation and graphics": "เป้าหมาย การแปล และกราฟิก",
+    "Global layer": "ระบบกลาง",
+    "Light/dark theme, Thai/English, ambient sound player — everywhere": "ธีมสว่าง/มืด ภาษาไทย/อังกฤษ และเครื่องเล่นเสียงบรรยากาศ — ใช้ได้ทั่วทั้งระบบ",
+    "The tools themselves": "เครื่องมือที่ใช้งานจริง",
+    "Ten things SafeSpace actually does": "10 สิ่งที่ SafeSpace ทำได้จริง",
+    "Try the demos or open the app for all options.": "ลองใช้ตัวอย่างที่นี่ หรือเปิดแอปเพื่อดูตัวเลือกทั้งหมด",
+    "01 · Assessment & AI analysis": "01 · แบบประเมินและการวิเคราะห์ด้วย AI",
+    "How your answers become a result": "จากคำตอบสู่ผลประเมิน",
+    "The wellbeing assessment is organised into chapters. You can resume an unfinished assessment in the same browser tab, even after a reload.": "แบบประเมินสุขภาวะแบ่งคำถามเป็นหมวด หากทำค้างไว้ คุณกลับมาทำต่อในแท็บเดิมได้แม้จะโหลดหน้าใหม่",
+    "Guests get a result calculated on their device.": "ผู้เยี่ยมชมจะได้รับผลที่คำนวณบนอุปกรณ์ของตน",
+    "Signed-in assessments can use OpenAI, with Gemini as a configured backup.": "เมื่อเข้าสู่ระบบ แอปอาจใช้ OpenAI และใช้ Gemini เป็นตัวสำรองหากตั้งค่าไว้",
+    "Local scoring can help when online analysis fails. Saving to History still needs a connection.": "เมื่อวิเคราะห์ออนไลน์ไม่ได้ แอปอาจคำนวณคะแนนในเครื่อง การบันทึกประวัติยังต้องใช้อินเทอร์เน็ต",
+    "This demo simulates the three outcomes without sending any answers.": "ตัวอย่างนี้จำลองผลทั้งสามแบบโดยไม่ส่งคำตอบจริง",
+    "Try it — pick a scenario": "ลองดู — เลือกสถานการณ์",
+    "A normal day": "วันปกติ",
+    "OpenAI is busy": "OpenAI ไม่พร้อม",
+    "Both AI providers down": "AI ทั้งสองตัวไม่พร้อมใช้งาน",
+    "OpenAI": "OpenAI",
+    "waiting…": "กำลังรอ…",
+    "Gemini": "Gemini",
+    "fallback": "สำรอง",
+    "Local rules": "กฎภายในระบบ",
+    "final fallback": "สำรองขั้นสุดท้าย",
+    "Choose a scenario to simulate a request.": "เลือกสถานการณ์เพื่อจำลองการส่งคำขอ",
+    "02 · Daily mood check-in": "02 · เช็กอารมณ์ประจำวัน",
+    "A five-second honest snapshot": "เช็กความรู้สึกจริง ๆ ในไม่กี่วินาที",
+    "Choose one of seven moods and optionally add a factor such as school or sleep. This demo only previews the selection.": "เลือกอารมณ์หนึ่งในเจ็ดแบบและระบุปัจจัยที่เกี่ยวข้องได้ เช่น การเรียนหรือการนอน ตัวอย่างนี้แสดงการเลือกเท่านั้น",
+    "The weekly view shows your check-ins and your current streak.": "ดูวันที่เช็กอินในสัปดาห์นี้และจำนวนวันที่เช็กอินต่อเนื่อง",
+    "Guest check-ins stay in this browser. Signed-in check-ins are saved to your account.": "ข้อมูลเช็กอินของผู้เยี่ยมชมเก็บในเบราว์เซอร์นี้ ส่วนผู้ที่เข้าสู่ระบบจะบันทึกลงบัญชี",
+    "Lives right on the Home screen, next to the other quick tools": "อยู่บนหน้าแรกข้าง ๆ เครื่องมือด่วนอื่น ๆ",
+    "Try it": "ลองใช้",
+    "Great": "ดีมาก",
+    "Good": "ดี",
+    "Okay": "ปกติ",
+    "Worried": "กังวล",
+    "Sad": "เศร้า",
+    "Stressed": "เครียด",
+    "Heavy": "หนักใจ",
+    "Tap however you're actually feeling right now.": "แตะระดับที่ตรงกับความรู้สึกจริงของคุณตอนนี้",
+    "03 · Guided breathing": "03 · ฝึกหายใจแบบมีจังหวะ",
+    "A real breathing exercise, in two languages": "แบบฝึกหายใจจริงที่รองรับสองภาษา",
+    "A paced inhale–hold–exhale cycle meant to nudge the nervous system down a notch. Fully bilingual, with the labels switching between Thai and English mid-exercise.": "จังหวะหายใจเข้า–กลั้น–ผ่อนออกที่ออกแบบมาให้ร่างกายค่อย ๆ ผ่อนลง รองรับสองภาษาและสลับภาษาได้ขณะฝึก",
+    "This demo uses a four-second inhale, hold, exhale and hold. The app also offers other rhythms and a pause button.": "ตัวอย่างนี้ใช้จังหวะหายใจเข้า กลั้น หายใจออก และพัก ช่วงละ 4 วินาที ในแอปยังเลือกจังหวะอื่นและหยุดชั่วคราวได้",
+    "Thai and English labels, switchable live": "ป้ายกำกับภาษาไทยและอังกฤษ สลับได้ทันที",
+    "Part of the same \"Quick tools\" set embedded in Home, Community, and Resources": "เป็นส่วนหนึ่งของชุด “เครื่องมือด่วน” ที่อยู่ในหน้าแรก ชุมชน และแหล่งข้อมูล",
+    "English": "อังกฤษ",
+    "ไทย": "ไทย",
+    "Start": "เริ่ม",
+    "Press start when you're ready.": "กดเริ่มเมื่อพร้อม",
+    "Start breathing": "เริ่มฝึกหายใจ",
+    "04 · 5-4-3-2-1 grounding": "04 · ฝึกอยู่กับปัจจุบัน 5-4-3-2-1",
+    "The classic technique, stepped through slowly": "เทคนิคคลาสสิกที่ค่อย ๆ ทำทีละขั้น",
+    "A well-known grounding exercise for anxiety: work backward through your senses, one at a time, to pull attention back into the present room.": "แบบฝึก Grounding ที่ใช้กับความกังวล โดยค่อย ๆ สังเกตประสาทสัมผัสทีละอย่างเพื่อดึงความสนใจกลับมาสู่สิ่งที่อยู่ตรงหน้า",
+    "Five steps, one sense each, with its own icon and prompt": "5 ขั้นตอน แต่ละขั้นใช้ประสาทสัมผัสหนึ่งอย่าง พร้อมไอคอนและคำแนะนำ",
+    "Available in Thai and English": "รองรับภาษาไทยและอังกฤษ",
+    "Same \"quick tool\" embed pattern used across Home, Community, and Resources": "ใช้รูปแบบเครื่องมือด่วนแบบเดียวกันในหน้าแรก ชุมชน และแหล่งข้อมูล",
+    "Step 1 of 5": "ขั้นที่ 1 จาก 5",
+    "Name 5 things you can see around you": "ลองบอก 5 สิ่งที่คุณมองเห็นรอบตัว",
+    "Back": "ย้อนกลับ",
+    "Next": "ถัดไป",
+    "05 · Worry release": "05 · ปล่อยความกังวล",
+    "Write it down, then watch it go": "เขียนลงไป แล้วปล่อยให้มันลอยออกไป",
+    "Type whatever's weighing on you, pick a release style, and it drifts off screen. It's built as a release, not a journal — the point is letting go of the sentence, not archiving it.": "พิมพ์สิ่งที่กำลังหนักใจ เลือกรูปแบบการปล่อย แล้วปล่อยให้ข้อความค่อย ๆ ลอยออกไป นี่ออกแบบมาเพื่อ “ปล่อย” ไม่ใช่ไดอารี จุดสำคัญคือการวางประโยคนั้นลง ไม่ใช่เก็บมันไว้",
+    "Three release effects: Sky Lantern, Breeze into Leaves, and Stardust": "เอฟเฟกต์ 3 แบบ: โคมลอย ใบไม้ตามสายลม และละอองดาว",
+    "Custom animation per effect, tuned separately for light and dark mode": "แต่ละเอฟเฟกต์มีแอนิเมชันเฉพาะ และปรับให้เหมาะกับโหมดสว่างและมืด",
+    "Nothing here is saved.": "สิ่งที่เขียนตรงนี้จะไม่ถูกบันทึก",
+    "Let it go": "ปล่อยออกไป",
+    "06 · Ambient sound mixer": "06 · มิกซ์เสียงบรรยากาศ",
+    "Mix six sounds or add your own": "ผสมเสียงหกแบบหรือเพิ่มเสียงของคุณเอง",
+    "The app generates Rain, Ocean, Forest Breeze, Fireplace, Soft Resonance and Lo-Fi in the browser. You can save mixes and add a local audio file.": "แอปสร้างเสียงฝน ทะเล ลมในป่า เตาผิง เสียงกังวาน และโลไฟในเบราว์เซอร์ คุณบันทึกชุดเสียงและเพิ่มไฟล์เสียงจากอุปกรณ์ได้",
+    "Per-track and master volume, play/pause, and 15/30/60-minute sleep timers": "ปรับเสียงแต่ละแทร็กและเสียงรวม เล่น/พัก และตั้งเวลานอน 15/30/60 นาที",
+    "Four one-tap presets: Deep Focus, Rainy Cabin, Zen, and Sleep": "พรีเซ็ตแตะครั้งเดียว 4 แบบ: โฟกัสลึก ห้องฝนตก Zen และเตรียมนอน",
+    "The player persists globally — it keeps playing while you browse Community or Resources": "เครื่องเล่นทำงานต่อทั่วทั้งหน้า — เสียงยังเล่นขณะเปิดชุมชนหรือแหล่งข้อมูล",
+    "Real audio — Rain, Ocean, and Wind are actually synthesized below": "เสียงจริง — ฝน คลื่นทะเล และลมถูกสร้างขึ้นแบบสดด้านล่าง",
+    "Rainy Cabin": "ห้องฝนตก",
+    "Zen": "Zen",
+    "Reset": "รีเซ็ต",
+    "Rain": "ฝน",
+    "Ocean": "คลื่นทะเล",
+    "Wind": "ลม",
+    "Fireplace": "กองไฟ",
+    "Soft Resonance": "เสียงกังวาน",
+    "Lo-Fi": "Lo-Fi",
+    "Try a preset or move a slider to start. Open the app for all six channels.": "เลือกชุดเสียงหรือเลื่อนแถบเพื่อเริ่มฟัง เปิดแอปเพื่อใช้เสียงทั้งหมดหกแบบ",
+    "07 · Community & anonymous posting": "07 · ชุมชนและการโพสต์แบบนิรนาม",
+    "Who can read your posts?": "ใครอ่านโพสต์ของคุณได้บ้าง",
+    "Read posts and comments publicly. Signed-in users can participate using their account username or choose the anonymous label when posting.": "อ่านโพสต์และความคิดเห็นได้สาธารณะ ผู้ใช้ที่ลงชื่อเข้าใช้สามารถร่วมสนทนาด้วยชื่อบัญชีหรือเลือกใช้นามแฝงเมื่อโพสต์",
+    "Posts appear live, no refresh needed": "โพสต์ใหม่แสดงแบบสดโดยไม่ต้องรีเฟรช",
+    "Quick Breathe, Grounding, and Sounds tools sit right in the feed": "เครื่องมือด่วนสำหรับหายใจ Grounding และเสียงอยู่ในฟีดเลย",
+    "Public author labels can be anonymous; account ownership remains protected for moderation": "ชื่อผู้เขียนที่แสดงต่อสาธารณะเลือกเป็นนิรนามได้ โดยข้อมูลความเป็นเจ้าของบัญชียังคงได้รับการปกป้องเพื่อการกลั่นกรอง",
+    "Sample feed — new posts arrive as you watch": "ตัวอย่างฟีด — โพสต์ใหม่จะค่อย ๆ เข้ามาขณะคุณดู",
+    "08 · Resources & hotlines": "08 · แหล่งข้อมูลและสายด่วน",
+    "Real help, one tap away": "ความช่วยเหลือจริงที่เข้าถึงได้ในแตะเดียว",
+    "A curated resource list with safe fallback data, so the hotline numbers still show up even if the network request fails.": "รายการแหล่งข้อมูลที่คัดไว้พร้อมข้อมูลสำรอง เพื่อให้หมายเลขสายด่วนยังแสดงได้แม้การเชื่อมต่อเครือข่ายล้มเหลว",
+    "Kept current — the hotline entry was updated to Thailand's present-day Department of Mental Health line": "ข้อมูลถูกอัปเดต — รายการสายด่วนใช้หมายเลขของกรมสุขภาพจิตประเทศไทยในปัจจุบัน",
+    "Breathe, Grounding, and Sounds are one tap away here too": "ฝึกหายใจ Grounding และเสียงก็เข้าถึงได้ในแตะเดียวจากหน้านี้",
+    "Sits alongside Community as the two places you can go without opening an assessment": "อยู่คู่กับชุมชน เป็นสองส่วนที่เข้าได้โดยไม่ต้องเปิดแบบประเมิน",
+    "Department of Mental Health Hotline · Thailand · 24/7": "สายด่วนกรมสุขภาพจิต · ประเทศไทย · 24/7",
+    "Crisis & emergency support": "ความช่วยเหลือเมื่อเร่งด่วน",
+    "Fastest paths when something feels urgent — including the 1323 line above.": "ช่องทางที่เร็วที่สุดเมื่อรู้สึกว่าเรื่องนั้นเร่งด่วน รวมถึงสายด่วน 1323 ด้านบน",
+    "Counseling services": "บริการให้คำปรึกษา",
+    "Longer-term, ongoing support beyond a single hotline call.": "ความช่วยเหลือระยะยาวที่ต่อเนื่อง นอกเหนือจากการโทรสายด่วนเพียงครั้งเดียว",
+    "Youth-focused resources": "แหล่งช่วยเหลือสำหรับเยาวชน",
+    "Support specifically aimed at teens and young adults.": "แหล่งช่วยเหลือที่ออกแบบสำหรับวัยรุ่นและคนหนุ่มสาวโดยเฉพาะ",
+    "09 · Assessment history & trends": "09 · ประวัติและแนวโน้มการประเมิน",
+    "Your assessment history": "ประวัติการประเมินของคุณ",
+    "Your account history shows scores over time. Detailed wellbeing results are cached in the browser and may be visible to others using the same browser profile.": "ประวัติในบัญชีแสดงคะแนนตามเวลา รายละเอียดผลประเมินสุขภาวะเก็บไว้ในเบราว์เซอร์ ผู้ที่ใช้โปรไฟล์เบราว์เซอร์เดียวกันอาจเห็นข้อมูลได้",
+    "History is account-scoped and kept separate from public Community posts": "ประวัติผูกกับบัญชีและแยกจากโพสต์สาธารณะในชุมชน",
+    "Focused deliberately on assessment history, kept separate from daily mood logging": "ตั้งใจโฟกัสที่ประวัติแบบประเมินและแยกออกจากการเช็กอารมณ์ประจำวัน",
+    "You can delete saved assessments from History.": "คุณลบผลประเมินที่บันทึกไว้ได้ในหน้าประวัติ",
+    "Sample trend — not real data": "ตัวอย่างแนวโน้ม — ไม่ใช่ข้อมูลจริง",
+    "Week 1 → Week 6 · lower marks less concern on this illustrative sample.": "สัปดาห์ 1 → สัปดาห์ 6 · ในตัวอย่างนี้ค่าที่ต่ำลงหมายถึงระดับความกังวลที่น้อยลง",
+    "10 · Account profile & privacy": "10 · โปรไฟล์บัญชีและความเป็นส่วนตัว",
+    "Complete your profile when you sign in": "กรอกข้อมูลโปรไฟล์เมื่อเข้าสู่ระบบ",
+    "When a signed-in account is missing a username or birthdate, SafeSpace opens a welcome dialog after sign-in. You can finish it there or later in Settings.": "เมื่อบัญชีที่ลงชื่อเข้าใช้ยังไม่มีชื่อผู้ใช้หรือวันเกิด SafeSpace จะแสดงหน้าต่างต้อนรับหลังเข้าสู่ระบบ คุณกรอกข้อมูลในหน้าต่างนั้นหรือภายหลังในการตั้งค่าก็ได้",
+    "Your full birthdate is stored in a private profile table and is not shown in public Community or Admin user views": "วันเกิดฉบับเต็มจัดเก็บในตารางโปรไฟล์ส่วนตัว และไม่แสดงในชุมชนสาธารณะหรือหน้ารายชื่อผู้ใช้ของผู้ดูแล",
+    "The profile flow checks the minimum account age of 13 before saving": "ขั้นตอนโปรไฟล์ตรวจสอบอายุขั้นต่ำ 13 ปีก่อนบันทึกข้อมูล",
+    "Choose whether admins can see only your risk score and risk level; answers and written responses stay out of that shared view": "เลือกได้ว่าจะให้ผู้ดูแลเห็นเฉพาะคะแนนและระดับความเสี่ยงหรือไม่ คำตอบและข้อความที่เขียนจะไม่อยู่ในมุมมองที่แบ่งปัน",
+    "Account privacy": "ความเป็นส่วนตัวของบัญชี",
+    "Private": "ส่วนตัว",
+    "birthdate · owner profile": "วันเกิด · โปรไฟล์เจ้าของบัญชี",
+    "Optional": "เลือกได้",
+    "admin score + risk level": "คะแนนและระดับความเสี่ยงที่ผู้ดูแลเห็น",
+    "Anonymous": "นิรนาม",
+    "Community author label": "ชื่อผู้เขียนในชุมชน",
+    "Birthdate stays out of public and admin profile views.": "วันเกิดไม่แสดงในโปรไฟล์สาธารณะหรือโปรไฟล์ผู้ดูแล",
+    "Woven through everything else": "สิ่งที่ถักทออยู่ทั่วทั้งระบบ",
+    "Three things that aren't features on their own — they're everywhere": "3 สิ่งที่ไม่ใช่ฟีเจอร์เดี่ยว ๆ แต่มีอยู่ทั่วทั้งระบบ",
+    "Bilingual, top to bottom": "สองภาษาตั้งแต่ต้นจนจบ",
+    "Assessment, breathing, grounding, community, resources — every screen ships in Thai and English, not just a handful of labels.": "แบบประเมิน การหายใจ Grounding ชุมชน และแหล่งข้อมูล — ทุกหน้ารองรับไทยและอังกฤษ ไม่ใช่แค่บางป้ายข้อความ",
+    "EN": "EN",
+    "\"How are you feeling today?\"": "“วันนี้คุณรู้สึกอย่างไรบ้าง?”",
+    "Light & dark, actually readable": "โหมดสว่างและมืดที่อ่านได้จริง",
+    "Both themes were rebuilt after early versions had gray text disappearing in light mode and black text vanishing in dark mode.": "ทั้งสองธีมถูกปรับใหม่ หลังเวอร์ชันแรกมีปัญหาข้อความสีเทาจางหายไปในโหมดสว่างและข้อความสีดำหายไปในโหมดมืด",
+    "↖ try the switch in the top nav": "↖ ลองใช้สวิตช์ด้านบน",
+    "Two ways to sign in": "เข้าสู่ระบบได้สองวิธี",
+    "Use Google or an email address and password. New accounts can finish their profile after signing in.": "ใช้ Google หรืออีเมลและรหัสผ่าน บัญชีใหม่กรอกโปรไฟล์เพิ่มเติมได้หลังเข้าสู่ระบบ",
+    "Continue with Google — illustrative only": "ดำเนินการต่อด้วย Google — ตัวอย่างประกอบเท่านั้น",
+    "Current project status": "สถานะโครงการปัจจุบัน",
+    "How SafeSpace handles your information": "SafeSpace จัดการข้อมูลของคุณอย่างไร",
+    "Your choices depend on whether you use the app as a guest or sign in.": "ตัวเลือกของคุณขึ้นอยู่กับว่าคุณใช้แอปในฐานะผู้เยี่ยมชมหรือเข้าสู่ระบบ",
+    "Privacy-first assessment flow": "ขั้นตอนแบบประเมินที่เน้นความเป็นส่วนตัว",
+    "The assessment requires acknowledgement of the Assessment Policy and sensitive-data consent. The current Assessment Policy is version 1.1 (October 2026); SafeSpace Policy is version 1.2 (October 2026).": "การประเมินต้องรับทราบนโยบายการประเมินและให้ความยินยอมต่อข้อมูลละเอียดอ่อน นโยบายการประเมินปัจจุบันเวอร์ชัน 1.1 (ตุลาคม 2569) และนโยบาย SafeSpace เวอร์ชัน 1.2 (ตุลาคม 2569)",
+    "Read the full policy ↗": "อ่านนโยบายฉบับเต็ม ↗",
+    "Backend security controls": "มาตรการความปลอดภัยฝั่งระบบ",
+    "Supabase checks access to private records. Protected AI functions validate requests and apply usage limits.": "Supabase ตรวจสิทธิ์การเข้าถึงข้อมูลส่วนตัว ฟังก์ชัน AI ตรวจสอบคำขอและจำกัดการใช้งาน",
+    "See the RLS audit ↗": "ดู RLS audit ↗",
+    "AI-assisted, with fallbacks": "AI พร้อมระบบสำรอง",
+    "Signed-in wellbeing answers may go to configured AI providers. Automated guidance can be wrong.": "คำตอบแบบประเมินสุขภาวะของผู้ที่เข้าสู่ระบบอาจส่งไปยังผู้ให้บริการ AI ที่ตั้งค่าไว้ คำแนะนำอัตโนมัติอาจผิดพลาดได้",
+    "Read the Edge Functions notes ↗": "อ่านรายละเอียด Edge Functions ↗",
+    "Deployment awareness": "การรับรู้เวอร์ชันการ deploy",
+    "older open clients can detect newer builds": "ไคลเอนต์ที่เปิดค้างสามารถตรวจพบ build ใหม่ได้",
+    "GitHub Actions": "GitHub Actions",
+    "runs the project checks and production build": "รันการตรวจสอบและ production build",
+    "Thai / English": "ไทย / อังกฤษ",
+    "across the main experience": "ครอบคลุมประสบการณ์การใช้งานหลัก",
+    "Guest + signed-in": "ผู้เยี่ยมชม + เข้าสู่ระบบ",
+    "assessment flows": "รูปแบบการทำแบบประเมิน",
+    "Admin": "ผู้ดูแลระบบ",
+    "moderation, reports, contacts & resources": "ดูแลชุมชน รายงาน การติดต่อ และแหล่งข้อมูล",
+    "Accessibility": "การเข้าถึง",
+    "a11y lint + reduced motion + keyboard focus": "ตรวจ accessibility รองรับ reduced motion และ focus ด้วยคีย์บอร์ด",
+    "Performance": "ประสิทธิภาพ",
+    "lazy routes + slow-network smoke coverage": "lazy loading ระดับ route และทดสอบบนเครือข่ายช้า",
+    "Data boundaries": "ขอบเขตข้อมูล",
+    "What is saved, and where": "ข้อมูลอะไรถูกเก็บและเก็บที่ไหน",
+    "The main assessment saves score, risk level and processing details to your account. A separate PHQ-9 function stores answers and results. Guests can opt to share a score and risk level with admins. The app also saves language, date and a claim reference so the score can later be linked to an account.": "แบบประเมินหลักบันทึกคะแนน ระดับความเสี่ยง และข้อมูลการประมวลผลลงบัญชี ฟังก์ชัน PHQ-9 แยกเก็บคำตอบและผลประเมิน ผู้เยี่ยมชมเลือกแบ่งปันคะแนนและระดับความเสี่ยงกับผู้ดูแลได้ โดยระบบบันทึกภาษา วันที่ และข้อมูลอ้างอิงสำหรับเชื่อมคะแนนเข้าบัญชีภายหลังด้วย",
+    "Honest limitation": "ข้อจำกัดที่ต้องบอกตรง ๆ",
+    "This is still a school project": "นี่ก็ยังเป็นโครงงานโรงเรียน",
+    "SafeSpace began as an independent school project. It offers screening and support. It cannot diagnose a condition or provide emergency care.": "SafeSpace เริ่มจากโครงงานอิสระของนักเรียน ใช้เพื่อคัดกรองและให้ข้อมูลสนับสนุน ไม่สามารถวินิจฉัยโรคหรือให้บริการฉุกเฉินได้",
+    "Developer notes": "บันทึกสำหรับนักพัฒนา",
+    "What's actually running under the hood": "สิ่งที่ทำงานอยู่เบื้องหลังจริง ๆ",
+    "For anyone building something similar — or the future me who forgets again. Code below is written to illustrate the pattern, not copy-pasted from the real source.": "สำหรับคนที่กำลังสร้างสิ่งที่คล้ายกัน — หรือสำหรับตัวฉันเองในอนาคตที่อาจลืมอีกครั้ง โค้ดด้านล่างเป็นตัวอย่างเพื่ออธิบายแนวทาง ไม่ใช่การคัดลอกจากซอร์สจริง",
+    "Core": "แกนหลัก",
+    "TypeScript checking via jsconfig": "ตรวจสอบ TypeScript ผ่าน jsconfig",
+    "Data & forms": "ข้อมูลและฟอร์ม",
+    "UI kit": "ชุด UI",
+    "Motion & output": "แอนิเมชันและเอาต์พุต",
+    "Backend": "แบ็กเอนด์",
+    "Quality & delivery": "คุณภาพและการส่งมอบ",
+    "The AI fallback, sketched out": "ภาพรวมการสำรอง AI",
+    "Deployed as a Supabase Edge Function, kept behind a JWT so it can't be called anonymously.": "ติดตั้งเป็น Supabase Edge Function และใช้ JWT เพื่อไม่ให้เรียกใช้งานแบบนิรนาม",
+    "How the noise channels above are made": "วิธีสร้างช่องเสียงด้านบน",
+    "Rain uses a bandpass filter, Ocean a lowpass with a slow LFO on cutoff, Wind a bandpass with its own slower LFO.": "Rain ใช้ bandpass filter, Ocean ใช้ lowpass พร้อม LFO ช้า ๆ ที่ cutoff และ Wind ใช้ bandpass พร้อม LFO ที่ช้ากว่า",
+    "The bilingual string pattern": "รูปแบบสตริงสองภาษา",
+    "A representative pattern for the bilingual strings used across the app — the real dictionary is much larger.": "ตัวอย่างรูปแบบสตริงสองภาษาที่ใช้ทั่วทั้งแอป — dictionary จริงมีขนาดใหญ่กว่านี้มาก",
+    "Row-level security, the shape of it": "ภาพรวมของ Row-Level Security",
+    "Supabase RLS keeps every assessment and history row scoped to the signed-in user by default.": "Supabase RLS ทำให้ข้อมูลแบบประเมินและประวัติแต่ละแถวถูกจำกัดไว้กับผู้ใช้ที่เข้าสู่ระบบตามค่าเริ่มต้น",
+    "Testing & CI": "การทดสอบและ CI",
+    "Vitest unit + component tests cover scoring logic, authentication behavior, and the AI fallback chain": "Vitest ทดสอบ logic การให้คะแนน พฤติกรรมการยืนยันตัวตน และลำดับการสำรองของ AI",
+    "Playwright drives end-to-end tests against the built app": "Playwright ทดสอบการทำงานแบบ end-to-end กับแอปที่ build แล้ว",
+    "eslint-plugin-jsx-a11y runs as a dedicated accessibility lint pass": "eslint-plugin-jsx-a11y ทำหน้าที่ตรวจ accessibility โดยเฉพาะ",
+    "GitHub Actions runs tests, a11y lint, and a production build on every change": "GitHub Actions รันการทดสอบ a11y lint และ production build ทุกครั้งที่มีการเปลี่ยนแปลง",
+    "Dependabot groups non-major dependency updates automatically": "Dependabot จัดกลุ่มการอัปเดต dependency ที่ไม่ใช่ major ให้อัตโนมัติ",
+    "Route-level code splitting via React Suspense lazy loading": "แบ่งโค้ดระดับ route ด้วย React Suspense และ lazy loading",
+    "Deployment": "การนำขึ้นระบบ",
+    "Frontend builds with Vite and deploys to GitHub Pages": "Frontend build ด้วย Vite และ deploy ไปที่ GitHub Pages",
+    "Supabase Edge Functions deploy separately to the connected Supabase project": "Supabase Edge Functions ถูก deploy แยกไปยังโปรเจกต์ Supabase ที่เชื่อมต่อ",
+    "ships with no real provider secrets": "ไม่มี secret จริงของผู้ให้บริการติดมาด้วย",
+    "Pre-deploy checklist: build succeeds → CI green → light/dark checked → Thai/English checked": "เช็กลิสต์ก่อน deploy: build ผ่าน → CI เขียว → ตรวจโหมดสว่าง/มืด → ตรวจไทย/อังกฤษ",
+    "How it actually got built": "SafeSpace ถูกสร้างขึ้นอย่างไร",
+    "From the first tools to Community translation": "จากเครื่องมือชุดแรกสู่การแปลโพสต์ในชุมชน",
+    "Selected milestones from the changelog and Git history.": "เหตุการณ์สำคัญจากบันทึกการเปลี่ยนแปลงและประวัติ Git",
+    "The build day": "วันพัฒนา",
+    "Wellbeing & Home": "สุขภาวะและหน้าแรก",
+    "— Mood check-in, guided breathing, 5-4-3-2-1 grounding, and Worry Release shipped together, with Sky Lantern / Leaves / Stardust release animations.": "— เช็กอารมณ์ ฝึกหายใจ Grounding 5-4-3-2-1 และ Worry Release ถูกปล่อยพร้อมกัน พร้อมแอนิเมชัน Sky Lantern / Leaves / Stardust",
+    "Ambient sound": "เสียงบรรยากาศ",
+    "— The procedural mixer was built from scratch on the Web Audio API, with six channels and four presets.": "— มิกเซอร์เสียงถูกสร้างขึ้นใหม่ด้วย Web Audio API มี 6 ช่องเสียงและ 4 พรีเซ็ต",
+    "Assessment & AI": "แบบประเมินและ AI",
+    "— AI analysis was restored and expanded into the three-tier OpenAI → Gemini → local fallback, plus AI-personalized next-step tools.": "— การวิเคราะห์ด้วย AI ถูกนำกลับมาและขยายเป็นระบบ 3 ระดับ OpenAI → Gemini → local fallback พร้อมเครื่องมือถัดไปที่ปรับตามผู้ใช้",
+    "— Made live with no refresh needed, plus quick wellbeing tools embedded in the feed.": "— ทำให้ชุมชนอัปเดตแบบสดโดยไม่ต้องรีเฟรช และฝังเครื่องมือดูแลใจด่วนไว้ในฟีด",
+    "Resources": "แหล่งข้อมูล",
+    "— Hotline list restored with safe fallback data.": "— นำรายการสายด่วนกลับมาพร้อมข้อมูลสำรองที่ปลอดภัย",
+    "Theme & language": "ธีมและภาษา",
+    "— A full light/dark contrast pass, plus a bilingual pass across Authentication, Assessment, Result, and every wellbeing tool.": "— ปรับคอนทราสต์สว่าง/มืดทั้งหมด และปรับสองภาษาครอบคลุม Authentication, Assessment, Result และเครื่องมือดูแลใจทุกส่วน",
+    "Auth": "การยืนยันตัวตน",
+    "— Google One Tap sign-in added, alongside the existing authentication.": "— เพิ่ม Google One Tap ควบคู่กับระบบยืนยันตัวตนเดิม",
+    "The polish day — v1.1.0": "วันเก็บรายละเอียด — v1.1.0",
+    "Copy & hierarchy": "ข้อความและลำดับชั้น",
+    "— Headings and supporting text standardized across key pages, with clearer bilingual microcopy.": "— ปรับหัวข้อและข้อความสนับสนุนให้เป็นมาตรฐานในหน้าหลัก พร้อม microcopy สองภาษาที่ชัดเจนขึ้น",
+    "Honesty pass": "ปรับถ้อยคำให้ตรงไปตรงมา",
+    "— AI/result language reworded to make clear SafeSpace offers screening and support, not a diagnosis.": "— ปรับถ้อยคำของ AI และผลลัพธ์ให้ชัดเจนว่า SafeSpace ให้การคัดกรองและการสนับสนุน ไม่ใช่การวินิจฉัย",
+    "Hotline update": "อัปเดตสายด่วน",
+    "— Updated to the current 1323 Department of Mental Health service.": "— อัปเดตเป็นบริการ 1323 ของกรมสุขภาพจิตในปัจจุบัน",
+    "Testing": "การทดสอบ",
+    "— Automated unit and component tests added for scoring, auth, and AI fallback logic, plus a Playwright e2e pass.": "— เพิ่ม unit/component tests อัตโนมัติสำหรับ scoring, auth และ logic การสำรอง AI พร้อม Playwright e2e",
+    "CI": "CI",
+    "— GitHub Actions added for tests, accessibility linting, and production builds; Dependabot configured.": "— เพิ่ม GitHub Actions สำหรับการทดสอบ accessibility linting และ production builds พร้อมตั้งค่า Dependabot",
+    "— Route-level lazy loading with React Suspense.": "— lazy loading ระดับ route ด้วย React Suspense",
+    "Privacy & security hardening": "การเสริมความเป็นส่วนตัวและความปลอดภัย",
+    "Assessment policy": "นโยบายแบบประเมิน",
+    "— Expanded the assessment policy into a complete 24-section document and synchronized the website policy flow with it.": "— ขยายเนื้อหานโยบายการประเมินและปรับขั้นตอนในเว็บให้สอดคล้องกัน",
+    "Database security": "ความปลอดภัยของฐานข้อมูล",
+    "— Tightened authenticated access to private tables, reinforced RLS, and added validation constraints for assessment data.": "— ปรับสิทธิ์การเข้าถึงตารางส่วนตัว เสริม RLS และเพิ่มการตรวจสอบข้อมูลแบบประเมิน",
+    "AI functions": "ฟังก์ชัน AI",
+    "— Added authenticated request handling, input-size validation, JSON validation, and per-user rate limiting to protected AI functions.": "— ตรวจสอบผู้ใช้ ขนาดคำขอ และรูปแบบ JSON พร้อมจำกัดจำนวนคำขอ AI ต่อผู้ใช้",
+    "Password protection": "การปกป้องรหัสผ่าน",
+    "— Added app-level breached-password checking during signup without sending plaintext passwords to the breach-check service.": "— เพิ่มการตรวจสอบรหัสผ่านที่เคยรั่วไหลเมื่อสมัคร โดยไม่ส่งรหัสผ่านจริงไปยังบริการตรวจสอบ",
+    "Stale frontend protection": "การป้องกัน frontend รุ่นเก่า",
+    "— Production builds publish a version marker so an open older client can detect a newer deployment and reload.": "— เพิ่มข้อมูลเวอร์ชันให้แอปที่เปิดค้างไว้ตรวจพบรุ่นใหม่และแจ้งให้โหลดอีกครั้ง",
+    "Documentation": "เอกสาร",
+    "— Security, assessment policy, Edge Functions, deployment, and RLS documentation are version-controlled in the repository.": "— เก็บประวัติการแก้ไขเอกสารความปลอดภัย นโยบายการประเมิน Edge Functions การเผยแพร่ และ RLS ใน Git",
+    "The foundation pass": "รากฐานของโครงการ",
+    "Project docs": "เอกสารโครงการ",
+    "— Added AI architecture, data model, and contributing guides so the project is easier to understand and work on.": "— เพิ่มคู่มือสถาปัตยกรรม AI โครงสร้างข้อมูล และการมีส่วนร่วม",
+    "License": "ใบอนุญาต",
+    "— Added the SafeSpace Non-Commercial Attribution License, keeping non-commercial reuse open with attribution while reserving commercial use for written permission.": "— เพิ่มสัญญาอนุญาตให้ใช้งานแบบไม่แสวงหากำไรโดยระบุที่มา การใช้เชิงพาณิชย์ต้องขออนุญาตเป็นลายลักษณ์อักษร",
+    "Security": "ความปลอดภัย",
+    "— Hardened SECURITY DEFINER database functions, tightened Community post creation, and kept direct authenticated inserts revoked.": "— ปรับฟังก์ชันฐานข้อมูลและขั้นตอนสร้างโพสต์ พร้อมจำกัดการเพิ่มข้อมูลโดยตรง",
+    "Community AI": "AI ของ Community",
+    "— Moved the main Community analysis path to the current protected function and marked the old compatibility endpoint for retirement.": "— ย้ายการวิเคราะห์ชุมชนไปยังฟังก์ชันที่ตรวจสอบสิทธิ์และเตรียมเลิกใช้ระบบเดิม",
+    "About page": "หน้า About",
+    "— Synced the project introduction with the current architecture, policies, authentication, documentation, and reuse model.": "— ปรับหน้าแนะนำให้ตรงกับสถาปัตยกรรม นโยบาย ระบบบัญชี เอกสาร และเงื่อนไขการใช้งาน",
+    "Profile and privacy": "โปรไฟล์และความเป็นส่วนตัว",
+    "Updated the guides for private birthdates, optional score sharing and account setup.": "ปรับคู่มือเรื่องการเก็บวันเกิดเป็นส่วนตัว การเลือกแบ่งปันคะแนน และการตั้งค่าบัญชี",
+    "Community translation": "การแปลโพสต์ชุมชน",
+    "Readers can request a translation and switch back to the original post.": "ผู้อ่านเลือกแปลโพสต์และกลับไปอ่านข้อความต้นฉบับได้",
+    "Built to be understood, not just used.": "สร้างมาให้เข้าใจได้ ไม่ใช่แค่ใช้งานได้",
+    "I added the docs that explain how SafeSpace works behind the UI, how its data is handled, and how other developers can work with the project.": "เพิ่มเอกสารที่อธิบายการทำงานเบื้องหลัง UI การจัดการข้อมูล และแนวทางสำหรับนักพัฒนาคนอื่นที่ต้องการทำงานกับโครงการ",
+    "AI architecture": "สถาปัตยกรรม AI",
+    "The current Edge Functions, validation, rate limits, provider fallback chain, privacy boundary, and what the AI is actually allowed to do.": "Edge Functions ปัจจุบัน การตรวจสอบข้อมูล การจำกัดคำขอ ระบบสำรองผู้ให้บริการ ขอบเขตความเป็นส่วนตัว และสิ่งที่ AI สามารถทำได้",
+    "Data model": "โครงสร้างข้อมูล",
+    "The main tables, relationships, RLS boundaries, Community write path, assessment history, and the way sensitive data is treated.": "ตารางหลัก ความสัมพันธ์ ขอบเขต RLS เส้นทางการสร้างโพสต์ Community ประวัติการประเมิน และแนวทางจัดการข้อมูลที่ละเอียดอ่อน",
+    "Contributing": "การมีส่วนร่วม",
+    "A practical guide for setting up the project, finding the right files, testing changes, and keeping the SafeSpace feel intact.": "คู่มือสำหรับตั้งค่าโครงการ หาไฟล์ที่เกี่ยวข้อง ทดสอบการเปลี่ยนแปลง และรักษาแนวทางของ SafeSpace ไว้",
+    "License & reuse": "ใบอนุญาตและการนำไปใช้ต่อ",
+    "SafeSpace uses a custom non-commercial attribution license. Non-commercial reuse is allowed with attribution; commercial use needs written permission.": "SafeSpace ใช้ใบอนุญาตแบบกำหนดเองสำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์พร้อมระบุที่มา การนำไปใช้ต่อแบบไม่ใช่เชิงพาณิชย์ทำได้เมื่อให้เครดิต ส่วนการใช้งานเชิงพาณิชย์ต้องได้รับอนุญาตเป็นลายลักษณ์อักษร",
+    "Third-party libraries and assets keep their own licenses. The SafeSpace license does not grant access to the original GitHub repository or its write permissions.": "ไลบรารีและไฟล์จากบุคคลที่สามยังคงใช้ใบอนุญาตของตนเอง ใบอนุญาต SafeSpace ไม่ได้ให้สิทธิ์เข้าถึงหรือเขียนไปยัง GitHub repository ต้นฉบับ",
+    "More ways to use SafeSpace": "ฟีเจอร์อื่น ๆ ของ SafeSpace",
+    "Your tools and choices": "เครื่องมือและตัวเลือกของคุณ",
+    "Toolkit": "ชุดเครื่องมือ",
+    "Pin your favourite tools, set a weekly goal or pause it without losing progress. Pins and goals stay in this browser.": "ปักหมุดเครื่องมือที่ใช้บ่อย ตั้งเป้าหมายรายสัปดาห์ หรือพักเป้าหมายโดยเก็บความคืบหน้าไว้ หมุดและเป้าหมายจะอยู่ในเบราว์เซอร์นี้",
+    "Open Toolkit": "เปิดชุดเครื่องมือ",
+    "Translation starts when you ask for it. If an on-device translator is ready, the text stays on your device. Otherwise the app sends the post to MyMemory, which may keep the text long term.": "ระบบแปลเมื่อคุณเลือกแปลเท่านั้น หากตัวแปลในอุปกรณ์พร้อมใช้งาน ข้อความจะอยู่ในเครื่อง มิฉะนั้นแอปจะส่งข้อความไปยัง MyMemory ซึ่งอาจเก็บข้อความไว้ระยะยาว",
+    "Visit Community": "ไปที่ชุมชน",
+    "Graphics settings": "การตั้งค่ากราฟิก",
+    "Choose automatic quality or adjust the effects for your device. The opening animation and page transitions are separate.": "ให้แอปเลือกคุณภาพอัตโนมัติหรือปรับเอฟเฟกต์ให้เหมาะกับอุปกรณ์ ภาพเคลื่อนไหวเมื่อเปิดแอปและเมื่อเปลี่ยนหน้าทำงานแยกกัน",
+    "View graphics settings": "ดูการตั้งค่ากราฟิก",
+    "Feature guide": "คู่มือฟีเจอร์",
+    "Page transitions": "การเปลี่ยนหน้า",
+    "Assessment Policy": "นโยบายการประเมิน",
+    "Community Policy": "นโยบายชุมชน",
+    "SafeSpace Policy": "นโยบาย SafeSpace",
+    "A student-built app for wellbeing check-ins, self-care and peer support in Thai and English.": "เว็บแอปที่พัฒนาโดยนักเรียนสำหรับเช็กสุขภาวะ ดูแลตัวเอง และให้กำลังใจกัน ทั้งภาษาไทยและอังกฤษ",
+    "Live app ↗": "แอปจริง ↗",
+    "GitHub repo ↗": "GitHub ↗",
+    "Full changelog ↗": "CHANGELOG ฉบับเต็ม ↗",
+    "README ↗": "README ↗",
+    "Assessment policy ↗": "นโยบายการประเมิน ↗",
+    "AI architecture ↗": "สถาปัตยกรรม AI ↗",
+    "Data model ↗": "โครงสร้างข้อมูล ↗",
+    "Contributing ↗": "การมีส่วนร่วม ↗",
+    "License ↗": "ใบอนุญาต ↗",
+    "SafeSpace offers screening and supportive guidance. Check the project policies for details about how your information is used.": "SafeSpace ให้ข้อมูลเพื่อการคัดกรองและดูแลใจ อ่านนโยบายของโครงการเพื่อดูรายละเอียดการใช้ข้อมูลของคุณ",
+    "Built by phoomth1407": "สร้างโดย phoomth1407",
   };
 
   const ATTR_TH = {
+    'Thought to release':'ความคิดที่อยากปล่อยวาง',
     'Toggle light and dark theme':'สลับโหมดสว่างและมืด','Switch language':'เปลี่ยนภาษา','AI fallback scenario':'สถานการณ์การสำรอง AI','Mood check-in':'เช็กอารมณ์','Breathing exercise language':'ภาษาสำหรับแบบฝึกหายใจ','Sky lantern':'โคมลอย','Breeze into leaves':'ใบไม้ตามสายลม','Stardust':'ละอองดาว','Play ambient mix':'เล่นเสียงบรรยากาศ','Back to top':'กลับด้านบน',
     "Type what's weighing on you…":'มีอะไรที่กำลังหนักใจอยู่ตอนนี้?'
   };
@@ -1854,7 +2046,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     const parent = node.parentElement;
     if(!parent || ['SCRIPT','STYLE','CODE','PRE','NOSCRIPT'].includes(parent.tagName)) continue;
     const trimmed = node.nodeValue.trim();
-    if(trimmed && (TH[trimmed] || trimmed === 'SafeSpace')) staticTextNodes.push({node, original:node.nodeValue});
+    if(trimmed && Object.hasOwn(TH, trimmed)) staticTextNodes.push({node, original:node.nodeValue});
   }
   const originalAttrs = [];
   document.querySelectorAll('*').forEach(el=>{
@@ -1884,6 +2076,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   let introLang = 'en';
   try{ introLang = localStorage.getItem('safespace-intro-lang') || 'en'; }catch(e){}
 
+  if(introLang !== 'th') introLang = 'en';
+
   /* ---------- Theme ---------- */
   const root = document.documentElement;
   const themeToggle = document.getElementById('themeToggle');
@@ -1894,7 +2088,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   }
   let saved = null;
   try{ saved = localStorage.getItem('safespace-intro-theme'); }catch(e){}
-  applyTheme(saved || 'dark');
+  applyTheme(saved === 'light' ? 'light' : 'dark');
   themeToggle.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     applyTheme(next);
@@ -1907,7 +2101,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   const langKnob = document.getElementById('langKnob');
   function aiText(key){
     const en = {
-      choose:'Choose a scenario above to send a sample request.',
+      choose:'Choose a scenario to simulate a request.',
       sending:'Sending assessment for analysis…',
       openaiOk:'✓ Analyzed by OpenAI — personalized result ready.',
       timeout:'OpenAI timed out — retrying with Gemini…',
@@ -1917,29 +2111,18 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       localOk:'✓ Local rule-based analysis — a result still reaches the student.',
       waiting:'waiting…', fallback:'fallback', final:'final fallback', trying:'trying…', succeeded:'succeeded', unavailable:'unavailable', running:'running…'
     };
-    const th = {choose:'เลือกสถานการณ์ด้านบนเพื่อส่งคำขอตัวอย่าง',sending:'กำลังส่งแบบประเมินเพื่อวิเคราะห์…',openaiOk:'✓ วิเคราะห์ด้วย OpenAI แล้ว — พร้อมผลลัพธ์เฉพาะบุคคล',timeout:'OpenAI ใช้เวลานานเกินไป — กำลังลอง Gemini…',geminiOk:'✓ วิเคราะห์ด้วย Gemini แล้ว — พร้อมผลลัพธ์เฉพาะบุคคล',openaiDown:'OpenAI ไม่พร้อมใช้งาน — กำลังลอง Gemini…',bothDown:'AI ทั้งสองตัวไม่พร้อมใช้งาน — กำลังใช้การวิเคราะห์ด้วยกฎภายในระบบ…',localOk:'✓ การวิเคราะห์ด้วยกฎภายในระบบ — ผู้ใช้ยังได้รับผลลัพธ์',waiting:'กำลังรอ…',fallback:'สำรอง',final:'สำรองขั้นสุดท้าย',trying:'กำลังลอง…',succeeded:'สำเร็จ',unavailable:'ไม่พร้อมใช้งาน',running:'กำลังทำงาน…'};
+    const th = {choose:'เลือกสถานการณ์เพื่อจำลองการส่งคำขอ',sending:'กำลังส่งแบบประเมินเพื่อวิเคราะห์…',openaiOk:'✓ วิเคราะห์ด้วย OpenAI แล้ว — พร้อมผลลัพธ์เฉพาะบุคคล',timeout:'OpenAI ใช้เวลานานเกินไป — กำลังลอง Gemini…',geminiOk:'✓ วิเคราะห์ด้วย Gemini แล้ว — พร้อมผลลัพธ์เฉพาะบุคคล',openaiDown:'OpenAI ไม่พร้อมใช้งาน — กำลังลอง Gemini…',bothDown:'AI ทั้งสองตัวไม่พร้อมใช้งาน — กำลังใช้การวิเคราะห์ด้วยกฎภายในระบบ…',localOk:'✓ การวิเคราะห์ด้วยกฎภายในระบบ — ผู้ใช้ยังได้รับผลลัพธ์',waiting:'กำลังรอ…',fallback:'สำรอง',final:'สำรองขั้นสุดท้าย',trying:'กำลังลอง…',succeeded:'สำเร็จ',unavailable:'ไม่พร้อมใช้งาน',running:'กำลังทำงาน…'};
     return (introLang === 'th' ? th : en)[key];
   }
   function translateDynamicUI(){
-    // AI initial state and active scenario labels/statuses
-    aiResult.textContent = aiText('choose');
-    document.querySelector('[data-node="openai"] [data-status]').textContent = aiText('waiting');
-    document.querySelector('[data-node="gemini"] [data-status]').textContent = aiText('fallback');
-    document.querySelector('[data-node="local"] [data-status]').textContent = aiText('final');
-    moodMsg.textContent = introLang === 'th' ? 'แตะระดับที่ตรงกับความรู้สึกจริงของคุณตอนนี้' : "Tap however you're actually feeling right now.";
+    renderAI();
+    renderMood();
+    renderMixer();
     langKnob.textContent = introLang === 'th' ? 'EN' : 'TH';
     langToggle.setAttribute('aria-pressed', String(introLang === 'th'));
     // Breathing defaults
     breatheLang = introLang === 'th' ? 'th' : 'en';
-    document.querySelectorAll('.lang-mini button').forEach(btn=>btn.classList.toggle('active', btn.dataset.lang === breatheLang));
-    const s = breatheStrings[breatheLang];
-    if(!breatheRunning){
-      breathePhase.textContent = introLang === 'th' ? 'เริ่ม' : 'Start';
-      breatheLabel.textContent = s.ready;
-      breatheToggle.textContent = s.start;
-    } else {
-      breatheToggle.textContent = s.stop;
-    }
+    renderBreath();
     renderGround();
     worryMsg.textContent = introLang === 'th' ? 'สิ่งที่เขียนตรงนี้จะไม่ถูกบันทึก' : 'Nothing here is saved.';
     langSample.textContent = introLang === 'th' ? '“วันนี้คุณรู้สึกอย่างไรบ้าง?”' : '"How are you feeling today?"';
@@ -1961,7 +2144,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       entries.forEach(en=>{
         if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
       });
-    }, { threshold: 0.14, rootMargin: '0px 0px -60px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -60px 0px' });
     revealEls.forEach(el=>io.observe(el));
   } else {
     revealEls.forEach(el=>el.classList.add('in'));
@@ -1977,62 +2160,64 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   const aiTabs = document.querySelectorAll('.ai-tab[data-scenario]');
   const aiNodes = { openai: document.querySelector('[data-node="openai"]'), gemini: document.querySelector('[data-node="gemini"]'), local: document.querySelector('[data-node="local"]') };
   const aiResult = document.getElementById('aiResult');
-  let aiTimer = null;
-  function setNode(node, cls, status){
-    Object.values(aiNodes).forEach(n=>n.classList.remove('trying','active','down'));
-    node && node.classList.add(cls);
-  }
-  function resetAI(){
-    Object.entries(aiNodes).forEach(([k,n])=>{
-      n.classList.remove('trying','active','down');
-      n.querySelector('[data-status]').textContent = k==='openai' ? aiText('waiting') : (k==='gemini' ? aiText('fallback') : aiText('final'));
-    });
-    aiResult.classList.remove('ready');
-    aiResult.textContent = aiText('choose');
-  }
-  function runScenario(idx){
-    clearTimeout(aiTimer);
-    resetAI();
-    aiResult.textContent = aiText('sending');
-    const steps = [];
-    if(idx === 0){
-      steps.push([700, ()=>{ aiNodes.openai.classList.add('trying'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('trying'); }]);
-      steps.push([1500, ()=>{ aiNodes.openai.classList.remove('trying'); aiNodes.openai.classList.add('active'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('succeeded'); aiResult.classList.add('ready'); aiResult.textContent=aiText('openaiOk'); }]);
-    } else if(idx === 1){
-      steps.push([600, ()=>{ aiNodes.openai.classList.add('trying'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('trying'); }]);
-      steps.push([1300, ()=>{ aiNodes.openai.classList.remove('trying'); aiNodes.openai.classList.add('down'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('unavailable'); aiNodes.gemini.classList.add('trying'); aiNodes.gemini.querySelector('[data-status]').textContent=aiText('trying'); aiResult.textContent=aiText('timeout'); }]);
-      steps.push([2200, ()=>{ aiNodes.gemini.classList.remove('trying'); aiNodes.gemini.classList.add('active'); aiNodes.gemini.querySelector('[data-status]').textContent=aiText('succeeded'); aiResult.classList.add('ready'); aiResult.textContent=aiText('geminiOk'); }]);
-    } else {
-      steps.push([550, ()=>{ aiNodes.openai.classList.add('trying'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('trying'); }]);
-      steps.push([1150, ()=>{ aiNodes.openai.classList.remove('trying'); aiNodes.openai.classList.add('down'); aiNodes.openai.querySelector('[data-status]').textContent=aiText('unavailable'); aiNodes.gemini.classList.add('trying'); aiNodes.gemini.querySelector('[data-status]').textContent=aiText('trying'); aiResult.textContent=aiText('openaiDown'); }]);
-      steps.push([1850, ()=>{ aiNodes.gemini.classList.remove('trying'); aiNodes.gemini.classList.add('down'); aiNodes.gemini.querySelector('[data-status]').textContent=aiText('unavailable'); aiNodes.local.classList.add('trying'); aiNodes.local.querySelector('[data-status]').textContent=aiText('running'); aiResult.textContent=aiText('bothDown'); }]);
-      steps.push([2500, ()=>{ aiNodes.local.classList.remove('trying'); aiNodes.local.classList.add('active'); aiNodes.local.querySelector('[data-status]').textContent=aiText('succeeded'); aiResult.classList.add('ready'); aiResult.textContent=aiText('localOk'); }]);
+  const scenarios = [
+    [[700,'openai','trying'],[1500,'openai','succeeded','openaiOk']],
+    [[600,'openai','trying'],[1300,'openai','unavailable','timeout','gemini'],[2200,'gemini','succeeded','geminiOk']],
+    [[550,'openai','trying'],[1150,'openai','unavailable','openaiDown','gemini'],[1850,'gemini','unavailable','bothDown','local'],[2500,'local','succeeded','localOk']]
+  ];
+  let timers = [];
+  let aiState = {};
+  let aiMessage = 'choose';
+  function renderAI(){
+    const defaults = {openai:'waiting', gemini:'fallback', local:'final'};
+    for(const [key,node] of Object.entries(aiNodes)){
+      const state = aiState[key] || defaults[key];
+      node.classList.toggle('active', state === 'succeeded');
+      node.classList.toggle('down', state === 'unavailable');
+      node.classList.toggle('trying', state === 'trying' || state === 'running');
+      node.querySelector('[data-status]').textContent = aiText(state);
     }
-    steps.forEach(([t,fn])=>{ aiTimer = setTimeout(fn, t); });
+    aiResult.classList.toggle('ready', Object.values(aiState).includes('succeeded'));
+    aiResult.textContent = aiText(aiMessage);
   }
   aiTabs.forEach(tab=>{
+    tab.setAttribute('aria-pressed','false');
     tab.addEventListener('click', ()=>{
-      aiTabs.forEach(t=>t.classList.remove('active'));
-      tab.classList.add('active');
-      runScenario(Number(tab.dataset.scenario));
+      aiTabs.forEach(t=>{
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-pressed',String(t === tab));
+      });
+      timers.forEach(clearTimeout);
+      aiMessage = 'sending';
+      aiState = {};
+      renderAI();
+      timers = scenarios[tab.dataset.scenario].map(([delay,key,state,message,next])=>
+        setTimeout(()=>{
+          aiState[key] = state;
+          if(next) aiState[next] = next === 'local' ? 'running' : 'trying';
+          if(message) aiMessage = message;
+          renderAI();
+        }, delay)
+      );
     });
   });
 
   /* ---------- Mood check-in ---------- */
   const moodBtns = document.querySelectorAll('.mood-btn');
   const moodMsg = document.getElementById('moodMsg');
-  const moodReplies = {
-    Struggling: { en:"Logged. That's allowed to be true — Breathe or Grounding are one tap away on the real Home screen.", th:'บันทึกแล้ว ความรู้สึกแบบนี้เกิดขึ้นได้ — ในแอปจริงมี Breathe และ Grounding ให้เปิดใช้ได้ในแตะเดียว' },
-    Low: { en:"Logged. Some days are just low — no explanation required.", th:'บันทึกแล้ว บางวันก็เป็นวันที่รู้สึกไม่ค่อยดีได้ — ไม่จำเป็นต้องอธิบายอะไรเพิ่มเติม' },
-    Okay: { en:"Logged. A steady, unremarkable day counts too.", th:'บันทึกแล้ว วันที่ธรรมดาและคงที่ก็มีความหมายเหมือนกัน' },
-    Good: { en:"Logged. Nice.", th:'บันทึกแล้ว ดีเลย' },
-    Great: { en:"Logged. Hold onto that.", th:'บันทึกแล้ว เก็บความรู้สึกดี ๆ นี้ไว้กับตัวเองนะ' }
-  };
+  function renderMood(){
+    const selected = document.querySelector('.mood-btn.picked .lbl');
+    moodMsg.textContent = selected
+      ? (introLang === 'th' ? 'เลือก “' + selected.textContent + '” แล้ว ตัวอย่างนี้ไม่บันทึกข้อมูล' : 'You chose “' + selected.textContent + '”. This demo saves nothing.')
+      : (introLang === 'th' ? 'เลือกอารมณ์เพื่อลองใช้' : 'Choose a mood to try it out.');
+  }
   moodBtns.forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      moodBtns.forEach(b=>b.classList.remove('picked'));
-      btn.classList.add('picked');
-      moodMsg.textContent = moodReplies[btn.dataset.mood][introLang];
+      moodBtns.forEach(b=>{
+        b.classList.toggle('picked', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderMood();
     });
   });
 
@@ -2043,45 +2228,45 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   const breatheToggle = document.getElementById('breatheToggle');
   const langMiniBtns = document.querySelectorAll('.lang-mini button');
   let breatheLang = 'en';
-  let breatheRunning = false;
-  let breatheChain = [];
+  const phases = ['inhale','hold','exhale','rest'];
+  let phase = -1;
+  let breathTimer;
   const breatheStrings = {
-    en: { inhale:'Inhale', hold:'Hold', exhale:'Exhale', ready:"Press start when you're ready.", start:'Start breathing', stop:'Stop' },
-    th: { inhale:'หายใจเข้า', hold:'กลั้น', exhale:'หายใจออก', ready:'กดเริ่มเมื่อพร้อม', start:'เริ่มหายใจ', stop:'หยุด' }
+    en: { idle:'Start', inhale:'Inhale', hold:'Hold', exhale:'Exhale', rest:'Hold', ready:"Press start when you're ready.", start:'Start breathing', stop:'Stop' },
+    th: { idle:'เริ่ม', inhale:'หายใจเข้า', hold:'กลั้น', exhale:'หายใจออก', rest:'พัก', ready:'กดเริ่มเมื่อพร้อม', start:'เริ่มหายใจ', stop:'หยุด' }
   };
-  langMiniBtns.forEach(b=>{
-    b.addEventListener('click', ()=>{
-      langMiniBtns.forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-      breatheLang = b.dataset.lang;
-      if(!breatheRunning){ breatheLabel.textContent = breatheStrings[breatheLang].ready; }
-      breatheToggle.textContent = breatheRunning ? breatheStrings[breatheLang].stop : breatheStrings[breatheLang].start;
-    });
-  });
-  function clearBreatheChain(){ breatheChain.forEach(id=>clearTimeout(id)); breatheChain = []; }
-  function breatheCycle(){
-    if(!breatheRunning) return;
+  function renderBreath(){
     const s = breatheStrings[breatheLang];
-    breatheCore.className = 'breathe-core inhale';
-    breathePhase.textContent = s.inhale; breatheLabel.textContent = s.inhale + '…';
-    breatheChain.push(setTimeout(()=>{
-      if(!breatheRunning) return;
-      breatheCore.className = 'breathe-core hold';
-      breathePhase.textContent = s.hold; breatheLabel.textContent = s.hold + '…';
-      breatheChain.push(setTimeout(()=>{
-        if(!breatheRunning) return;
-        breatheCore.className = 'breathe-core exhale';
-        breathePhase.textContent = s.exhale; breatheLabel.textContent = s.exhale + '…';
-        breatheChain.push(setTimeout(breatheCycle, 4000));
-      }, 4000));
-    }, 4000));
+    const current = phases[phase] || 'idle';
+    breatheCore.className = 'breathe-core ' + current;
+    breathePhase.textContent = s[current];
+    breatheLabel.textContent = phase < 0 ? s.ready : s[current] + '…';
+    breatheToggle.textContent = phase < 0 ? s.start : s.stop;
+    langMiniBtns.forEach(b=>{
+      b.classList.toggle('active', b.dataset.lang === breatheLang);
+      b.setAttribute('aria-pressed',String(b.dataset.lang === breatheLang));
+    });
+  }
+  langMiniBtns.forEach(b=>b.addEventListener('click', ()=>{
+    breatheLang = b.dataset.lang;
+    renderBreath();
+  }));
+  function stopBreath(){
+    clearInterval(breathTimer);
+    phase = -1;
+    renderBreath();
   }
   breatheToggle.addEventListener('click', ()=>{
-    breatheRunning = !breatheRunning;
-    const s = breatheStrings[breatheLang];
-    breatheToggle.textContent = breatheRunning ? s.stop : s.start;
-    if(breatheRunning){ breatheCycle(); }
-    else { clearBreatheChain(); breatheCore.className = 'breathe-core'; breathePhase.textContent = 'Start'; breatheLabel.textContent = s.ready; }
+    if(phase >= 0) return stopBreath();
+    phase = 0;
+    renderBreath();
+    breathTimer = setInterval(()=>{
+      phase = (phase + 1) % phases.length;
+      renderBreath();
+    }, 4000);
+  });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden && phase >= 0) stopBreath();
   });
 
   /* ---------- Grounding ---------- */
@@ -2204,11 +2389,17 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     channels[name].gain.gain.setTargetAtTime(val01 * 0.5, actx.currentTime, 0.15);
   }
   const mixerPlay = document.getElementById('mixerPlay');
+  function renderMixer(){
+    mixerPlay.setAttribute('aria-label', introLang === 'th'
+      ? (mixerPlaying ? 'หยุดเสียงชั่วคราว' : 'เล่นเสียงบรรยากาศ')
+      : (mixerPlaying ? 'Pause ambient mix' : 'Play ambient mix'));
+  }
   mixerPlay.addEventListener('click', ()=>{
     ensureAudio();
     if(!actx) return;
     if(actx.state === 'suspended') actx.resume();
     mixerPlaying = !mixerPlaying;
+    renderMixer();
     if(mixerPlaying){
       mixerPlay.textContent = '❚❚';
       master.gain.setTargetAtTime(0.9, actx.currentTime, 0.1);
@@ -2236,14 +2427,17 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   document.getElementById('presetRainy').addEventListener('click', ()=>applyPreset({rain:70, ocean:0, wind:25}));
   document.getElementById('presetZen').addEventListener('click', ()=>applyPreset({rain:0, ocean:75, wind:15}));
   document.getElementById('presetOff').addEventListener('click', ()=>{
-    applyPreset({rain:0, ocean:0, wind:0});
+    for(const name of ['Rain','Ocean','Wind']){
+      document.getElementById('ch'+name).value = 0;
+      setChannel(name.toLowerCase(),0);
+    }
     if(mixerPlaying) mixerPlay.click();
   });
 
   /* ---------- Community feed (ambient loop) ---------- */
   const feed = document.getElementById('feed');
   const samplePosts = [
-    { badge:{en:'Anonymous',th:'นิรนาม'}, time:{en:'2h ago',th:'2 ชม.ที่แล้ว'}, text:{en:"Midterms have me so anxious lately. Ran through the grounding exercise before my exam today and it actually helped.", th:'ช่วงสอบกลางภาคทำให้ฉันกังวลมากช่วงนี้ ลองทำ grounding ก่อนสอบวันนี้ และมันช่วยได้จริง ๆ'}, tools:{en:['Grounding'],th:['Grounding']} },
+    { badge:{en:'Anonymous',th:'นิรนาม'}, time:{en:'2h ago',th:'2 ชม.ที่แล้ว'}, text:{en:"Midterms have me so anxious lately. Ran through the grounding exercise before my exam today and it actually helped.", th:'ช่วงสอบกลางภาคทำให้ฉันกังวลมากช่วงนี้ ลองฝึกอยู่กับปัจจุบัน ก่อนสอบวันนี้ และมันช่วยได้จริง ๆ'}, tools:{en:['Grounding'],th:['ฝึกอยู่กับปัจจุบัน']} },
     { badge:{en:'Anonymous',th:'นิรนาม'}, time:{en:'5h ago',th:'5 ชม.ที่แล้ว'}, text:{en:"First time posting here. Just needed somewhere to say today was hard without explaining it to anyone.", th:'นี่เป็นครั้งแรกที่โพสต์ที่นี่ แค่อยากมีที่ให้บอกว่าวันนี้มันหนัก โดยไม่ต้องอธิบายให้ใครฟัง'}, tools:{en:[],th:[]} },
     { badge:{en:'Anonymous',th:'นิรนาม'}, time:{en:'1d ago',th:'1 วันที่แล้ว'}, text:{en:"The rain sounds have been on repeat while I study. Small thing but it helps.", th:'เปิดเสียงฝนวนไปตอนอ่านหนังสือ เรื่องเล็ก ๆ แต่ช่วยได้จริง'}, tools:{en:['Sounds'],th:['เสียง']} },
     { badge:{en:'Anonymous',th:'นิรนาม'}, time:{en:'just now',th:'เมื่อสักครู่นี้'}, text:{en:"Checked in feeling low today. Writing it here somehow makes it feel more okay.", th:'วันนี้เช็กอินแล้วรู้สึกค่อนข้างแย่ พอเขียนไว้ตรงนี้กลับรู้สึกโอเคขึ้นนิดหนึ่ง'}, tools:{en:['Breathe'],th:['หายใจ']} },
@@ -2255,10 +2449,10 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
     el.innerHTML = `<div class="post-meta"><span class="post-badge">${p.badge[introLang]}</span><span class="post-time">${p.time[introLang]}</span></div><div class="post-text">${p.text[introLang]}</div>` + (p.tools[introLang].length ? `<div class="post-tools">${p.tools[introLang].map(t=>`<span>${t}</span>`).join('')}</div>` : '');
     return el;
   }
-  if(feed.children.length === 0) samplePosts.slice(0,3).forEach(p=>feed.appendChild(renderPost(p)));
   let feedIdx = 3;
   if(!reduceMotion){
     setInterval(()=>{
+      if(document.hidden || !feed.getClientRects().length) return;
       const p = samplePosts[feedIdx % samplePosts.length];
       feedIdx++;
       const el = renderPost(p);
@@ -2274,13 +2468,16 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       const wasOpen = item.classList.contains('open');
       document.querySelectorAll('.acc-item').forEach(i=>i.classList.remove('open'));
       if(!wasOpen) item.classList.add('open');
+      document.querySelectorAll('.acc-head').forEach(button=>{
+        button.setAttribute('aria-expanded', String(button.parentElement.classList.contains('open')));
+      });
     });
   });
 
   /* ---------- History chart draw-in ---------- */
   const chartLine = document.getElementById('chartLine');
   const chartDots = document.querySelectorAll('.chart-dot');
-  if('IntersectionObserver' in window){
+  if('IntersectionObserver' in window && !reduceMotion){
     const chartIo = new IntersectionObserver((entries)=>{
       entries.forEach(en=>{
         if(en.isIntersecting){
@@ -2289,7 +2486,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
           chartIo.disconnect();
         }
       });
-    }, { threshold:0.4 });
+    }, { threshold:0 });
     chartIo.observe(chartLine);
   } else {
     chartLine.classList.add('drawn'); chartDots.forEach(d=>d.classList.add('drawn'));
@@ -2309,8 +2506,6 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   // Apply the saved standalone language only after every interactive subsystem is ready.
   applyStaticLanguage(introLang);
   translateDynamicUI();
-  samplePosts.slice(0,3).forEach(()=>{});
-  if(feed.children.length === 0){ samplePosts.slice(0,3).forEach(p=>feed.appendChild(renderPost(p))); }
 
 })();
 </script>

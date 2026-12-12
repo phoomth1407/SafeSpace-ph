@@ -124,7 +124,7 @@ function AssessmentSession({ draftRef }) {
       setAgeInput(String(user.age));
     }
   }, [isAuthenticated, user?.age]);
-  const [nationality, setNationality] = useState(() => draft?.nationality ?? (lang === "en" ? "" : "thai"));
+  const [nationality, setNationality] = useState(() => draft?.nationality ?? "");
   const [mascotMessage, setMascotMessage] = useState(null);
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(acceptedInTab);
   const [sensitiveConsent, setSensitiveConsent] = useState(acceptedInTab);
@@ -132,7 +132,6 @@ function AssessmentSession({ draftRef }) {
   const assessmentPolicyKey = user?.id ? `safespace_assessment_policy_accepted:${user.id}` : null;
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyAcceptanceLoading, setPolicyAcceptanceLoading] = useState(true);
-  const [policyScrolledToEnd, setPolicyScrolledToEnd] = useState(false);
 
   useLayoutEffect(() => {
     if (step === "intro" || !sensitiveConsent) return;
@@ -267,7 +266,6 @@ function AssessmentSession({ draftRef }) {
     if (!sensitiveConsent) {
       setError(lang === "en" ? "Please review the policy and provide explicit consent before submitting." : "โปรดอ่านนโยบายและให้ความยินยอมโดยชัดแจ้งก่อนส่งแบบประเมิน");
       setStep("intro");
-      setPolicyScrolledToEnd(false);
       setPolicyOpen(true);
       return;
     }
@@ -406,12 +404,10 @@ function AssessmentSession({ draftRef }) {
       : needsBirthDate
         ? ageFromBirthDate(birthDateInput)
         : Number(ageInput);
-    const canOpenPolicy = effectiveAge >= 13 && effectiveAge <= 120 && (lang !== "en" || nationality);
+    const canOpenPolicy = Number.isInteger(effectiveAge) && effectiveAge >= 13 && effectiveAge <= 120 && Boolean(nationality);
     const latestEligibleBirthDate = new Date();
     latestEligibleBirthDate.setFullYear(latestEligibleBirthDate.getFullYear() - 13);
     const belowMinimumAge = (isAuthenticated && user?.birth_date && effectiveAge < 13) || (needsBirthDate && birthDateInput && effectiveAge < 13) || (!isAuthenticated && ageInput && effectiveAge < 13);
-const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_POLICY_TH;
-    const policyTitle = lang === "en" ? "SafeSpace Assessment Policy" : "นโยบายการประเมินของ SafeSpace";
 
     return (
       <div className="max-w-md mx-auto flex flex-col items-center justify-center min-h-[60vh]">
@@ -431,8 +427,8 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
           )}
           {!isAuthenticated && (
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-200">{t("assess.intro.ageLabel")}</label>
-              <input type="number" min="13" max="120" value={ageInput} onChange={(e) => { setAgeInput(e.target.value); setError(null); }} placeholder={t("assess.intro.agePlaceholder")} className="w-full text-sm text-slate-200 p-3 rounded-xl bg-slate-800/60 border border-slate-700 focus:outline-none focus:border-slate-600 placeholder:text-slate-500" />
+              <label htmlFor="assessment-age" className="text-sm font-medium text-slate-200">{t("assess.intro.ageLabel")}</label>
+              <input id="assessment-age" type="number" min="13" max="120" value={ageInput} onChange={(e) => { setAgeInput(e.target.value); setError(null); }} placeholder={t("assess.intro.agePlaceholder")} className="w-full text-sm text-slate-200 p-3 rounded-xl bg-slate-800/60 border border-slate-700 focus:outline-none focus:border-slate-600 placeholder:text-slate-500" />
             </div>
           )}
           {isAuthenticated && user?.birth_date && (
@@ -440,21 +436,19 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
           )}
           {belowMinimumAge && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">{lang === "en" ? "You must be at least 13 years old to use the assessment." : "คุณต้องมีอายุอย่างน้อย 13 ปีจึงจะใช้แบบประเมินได้"}</p>}
 
-          {lang === "en" && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-200">{t("assess.intro.natTitle")}</label>
-              <div className="grid grid-cols-1 gap-2">
-                <button onClick={() => setNationality("thai")} className={"w-full text-left text-sm px-4 py-3 rounded-xl border transition-all " + (nationality === "thai" ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium" : "border-slate-800 text-slate-300 hover:border-slate-700")}>{t("assess.intro.natThai")}</button>
-                <button onClick={() => setNationality("foreigner")} className={"w-full text-left text-sm px-4 py-3 rounded-xl border transition-all " + (nationality === "foreigner" ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium" : "border-slate-800 text-slate-300 hover:border-slate-700")}>{t("assess.intro.natForeigner")}</button>
-              </div>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-slate-200">{t("assess.intro.natTitle")}</legend>
+            <div className="grid grid-cols-1 gap-2">
+              <button aria-pressed={nationality === "thai"} onClick={() => setNationality("thai")} className={"w-full text-left text-sm px-4 py-3 rounded-xl border transition-all " + (nationality === "thai" ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium" : "border-slate-800 text-slate-300 hover:border-slate-700")}>{t("assess.intro.natThai")}</button>
+              <button aria-pressed={nationality === "foreigner"} onClick={() => setNationality("foreigner")} className={"w-full text-left text-sm px-4 py-3 rounded-xl border transition-all " + (nationality === "foreigner" ? "border-rose-400/60 bg-rose-500/10 text-slate-100 font-medium" : "border-slate-800 text-slate-300 hover:border-slate-700")}>{t("assess.intro.natForeigner")}</button>
             </div>
-          )}
+          </fieldset>
 
           {guestMode && !isAuthenticated && (
             <label className="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-200 cursor-pointer">
-              <input type="checkbox" checked={shareRiskScore} onChange={(e) => setShareRiskScore(e.target.checked)} className="mt-1 accent-rose-400" />
+              <input type="checkbox" aria-labelledby="guest-score-sharing" checked={shareRiskScore} onChange={(e) => setShareRiskScore(e.target.checked)} className="mt-1 accent-rose-400" />
               <span>
-                <strong>{lang === "en" ? "Optionally share my risk score with SafeSpace" : "อนุญาตให้ SafeSpace เก็บคะแนนความเสี่ยง (ไม่บังคับ)"}</strong>
+                <strong id="guest-score-sharing">{lang === "en" ? "Optionally share my risk score with SafeSpace" : "อนุญาตให้ SafeSpace เก็บคะแนนความเสี่ยง (ไม่บังคับ)"}</strong>
                 <span className="block mt-1 text-xs leading-relaxed text-slate-400">{lang === "en" ? "If selected, your risk score, risk level, language, date, a random claim-token hash and (if claimed) your account ID are saved. Your answers, name and contact details are not included. You will not see guest history while logged out; if you later sign in on this browser, the score can be added to your account history. SafeSpace administrators can view shared scores." : "หากเลือก ระบบจะบันทึกคะแนน ระดับความเสี่ยง ภาษา วันที่ ค่าแฮชของรหัสเชื่อมโยงแบบสุ่ม และรหัสบัญชีเมื่อเชื่อมโยงแล้ว โดยไม่บันทึกคำตอบ ชื่อ หรือข้อมูลติดต่อ คุณจะไม่เห็นประวัติขณะเป็นผู้เยี่ยมชม แต่หากเข้าสู่ระบบภายหลังจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี และผู้ดูแล SafeSpace สามารถดูคะแนนที่แบ่งปันได้"}</span>
               </span>
             </label>
@@ -473,7 +467,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
                   : t("assess.intro.ageRequired"));
                 return;
               }
-              if (lang === "en" && !nationality) { setError(t("assess.intro.ageRequired")); return; }
+              if (!nationality) return;
               if (needsBirthDate) {
                 if (!birthDateInput) { setError(lang === "en" ? "Enter your date of birth to continue." : "กรุณากรอกวันเดือนปีเกิดเพื่อดำเนินการต่อ"); return; }
                 setSavingBirthDate(true);
@@ -488,7 +482,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
                 setSavingBirthDate(false);
               }
               setError(null);
-              if (!privacyAcknowledged) { setPolicyScrolledToEnd(false); setPolicyOpen(true); return; }
+              if (!privacyAcknowledged) { setPolicyOpen(true); return; }
               setStep("chapter");
             }}
             disabled={!canOpenPolicy || policyAcceptanceLoading || savingBirthDate}
@@ -534,7 +528,7 @@ const activePolicySections = lang === "en" ? ASSESSMENT_POLICY_EN : ASSESSMENT_P
             }
             setSensitiveConsent(true); setPrivacyAcknowledged(true); setPolicyOpen(false); setError(null);
           }}
-          onDecline={() => { setPolicyOpen(false); setPolicyScrolledToEnd(false); }}
+          onDecline={() => { setPolicyOpen(false); }}
         />
       </div>
     );

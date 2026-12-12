@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabaseClient";
+import { supabase, updateRecoveredPassword } from "@/lib/supabaseClient";
 import { computeAssessmentResult } from "@/lib/assessmentScoring";
 
 // Compatibility adapter: existing pages keep the Base44-style API while the
@@ -73,7 +73,7 @@ export function clearCachedPrivateAssessments(ids = [], ownerId = null) {
   }
 }
 
-async function validatePasswordBeforeSignup(password) {
+async function validateNewPassword(password) {
   if (typeof password !== "string" || password.length < 12) {
     throw new Error("Password must be at least 12 characters long.");
   }
@@ -578,13 +578,23 @@ const auth = {
     if (user) await claimPendingGuestScores();
     return user;
   },
+  async resetPasswordRequest(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + window.location.pathname,
+    });
+    if (error) throw error;
+  },
+  async resetPassword({ newPassword }) {
+    await validateNewPassword(newPassword);
+    await updateRecoveredPassword(newPassword);
+  },
   async loginViaEmailPassword(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
     return data;
   },
   async register({ email, password, age, shareRiskScore, username, birthDate }) {
-    await validatePasswordBeforeSignup(password);
+    await validateNewPassword(password);
     if (!Number.isInteger(age) || age < 13 || age > 120) {
       throw new Error("A valid age of 13 or older is required.");
     }

@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("safespace:booted", "1");
-    localStorage.setItem("safespace_lang", "en");
+    localStorage.setItem("safespace_lang", window.location.hash === "#/missing" ? "th" : "en");
   });
 });
 
@@ -69,4 +69,27 @@ test("refreshing a signed-in session keeps an open Toolkit form", async ({ page,
   await page.getByRole("button", { name: "Save goal" }).click();
   await expect(page.getByText("Take a short break", { exact: true })).toBeVisible();
   expect(profileReads).toBe(initialReads);
+});
+
+test("a missing page links back through the app router in Thai", async ({ page }) => {
+  await page.goto("/#/missing");
+  await expect(page.getByRole("heading", { name: "ไม่พบหน้านี้" })).toBeVisible();
+  const home = page.getByRole("link", { name: "หน้าแรก" });
+  await expect(home).toHaveAttribute("href", "#/");
+  await home.click();
+  await expect(page.locator(".home-page")).toBeVisible();
+});
+
+test("language selection and theme still work without local storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage unavailable", "SecurityError"); },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /English/ }).click();
+  await page.getByRole("button", { name: "เข้าใช้งาน" }).click();
+  await expect(page.locator(".home-page")).toBeVisible();
+  await page.getByTitle("Toggle theme").first().click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
 });

@@ -147,3 +147,56 @@ test("an unconfirmed login can reopen email verification and resend the confirma
   await expect(page.getByRole("status")).toContainText("Check your inbox");
   expect(calls.resend).toMatchObject([{ email, type: "signup" }]);
 });
+
+test("password recovery sends a request and processes a temporary session without signing in", async ({ page }) => {
+  const requests = [];
+  const changes = [];
+  let passwordChecks = 0;
+  await page.route("**/api.pwnedpasswords.com/range/**", (route) => {
+    passwordChecks++;
+    return route.fulfill({ body: "", contentType: "text/plain" });
+  });
+  await page.route("https://*.supabase.co/**", (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/recover")) {
+      requests.push([request.postDataJSON().email, url.searchParams.get("redirect_to")]);
+      return route.fulfill(requests.length === 1 ? { status: 429, json: { msg: "Try later" } } : { json: {} });
+    }
+    if (url.pathname.endsWith("/auth/v1/user")) {
+      if (request.method() === "PUT") changes.push(request.postDataJSON().password);
+      return route.fulfill({ json: user });
+    }
+    return route.abort();
+  });
+  await page.goto("/#/forgot-password");
+  await page.getByLabel("Email address").fill(email);
+  const send = page.getByRole("button", { name: "Send reset link" });
+  await send.click();
+  await expect(page.getByRole("alert")).toContainText("try again later");
+  await send.click();
+  await expect(page.getByText(/If an account exists/)).toBeVisible();
+  const base = page.url().split("#")[0];
+  expect(requests).toEqual([[email, base], [email, base]]);
+
+  // The email opens a new document. Supabase consumes the fragment before HashRouter starts.
+  await page.goto("about:blank");
+  await page.goto(base + "#access_token=test-access-token&refresh_token=test-refresh-token&expires_in=3600&token_type=bearer&type=recovery");
+  await expect(page).toHaveURL(/#\/reset-password$/);
+  await page.locator("#password").fill(password);
+  await page.locator("#confirm").fill("different");
+  const reset = page.getByRole("button", { name: "Reset password" });
+  await reset.click();
+  await expect(page.getByRole("alert")).toContainText("Passwords do not match");
+  expect(changes).toHaveLength(0);
+  await page.locator("#confirm").fill(password);
+  await reset.click();
+  await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
+  expect(changes).toEqual([password]);
+  expect(passwordChecks).toBe(1);
+  expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.endsWith("-auth-token") || key === "safespace-recovery"))).toBe(false);
+  await page.getByRole("link", { name: "Back to log in" }).click();
+  await expect(page).toHaveURL(/#\/login$/);
+  await page.goto("/#/reset-password?token=invalid");
+  await expect(page.getByRole("heading", { name: "Invalid reset link" })).toBeVisible();
+});
