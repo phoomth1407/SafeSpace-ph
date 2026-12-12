@@ -1,3 +1,4 @@
+import { deviceVersion, GUEST_SCORE_CLAIM_KEY, PRIVATE_ASSESSMENT_CACHE } from "@/lib/devicePrivacy";
 import { supabase, updateRecoveredPassword } from "@/lib/supabaseClient";
 import { computeAssessmentResult } from "@/lib/assessmentScoring";
 
@@ -26,8 +27,8 @@ function calculateAgeFromBirthDate(value) {
   return today.getFullYear() - year - (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day) ? 1 : 0);
 }
 
-const PRIVATE_ASSESSMENT_CACHE = "safespace_private_assessment_results_v1";
-function cachePrivateAssessment(result) {
+function cachePrivateAssessment(result, version) {
+  if (version !== deviceVersion()) return;
   if (!result?.id || typeof window === "undefined") return;
   try {
     const existing = JSON.parse(window.localStorage.getItem(PRIVATE_ASSESSMENT_CACHE) || "{}");
@@ -299,7 +300,7 @@ const entities = {
   User: entity("User"),
 };
 
-async function localScreeningAssessment(payload, { isGuest = false } = {}) {
+async function localScreeningAssessment(payload, { isGuest = false, version = deviceVersion() } = {}) {
   const result = computeAssessmentResult(payload.answers || [], payload.language || "th");
   const authUser = isGuest ? null : await currentAuthUser();
   const row = {
@@ -331,12 +332,12 @@ async function localScreeningAssessment(payload, { isGuest = false } = {}) {
     .single();
   if (error) throw error;
   const fullResult = { ...privateResult, ...data, is_guest: false };
-  cachePrivateAssessment(fullResult);
+  cachePrivateAssessment(fullResult, version);
   return fullResult;
 }
 
-const GUEST_SCORE_CLAIM_KEY = "safespace_guest_score_claim_token_v1";
 async function claimPendingGuestScores() {
+  const version = deviceVersion();
   const authUser = await currentAuthUser();
   if (!authUser || typeof window === "undefined") return;
   let tokens = [];
@@ -348,11 +349,13 @@ async function claimPendingGuestScores() {
   for (const token of [...new Set(tokens)]) {
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const tokenHash = Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const { data, error } = await supabase.rpc("claim_guest_score", { p_token_hash: tokenHash });
+    if (version !== deviceVersion()) return;
+    const { error } = await supabase.rpc("claim_guest_score", { p_token_hash: tokenHash });
     if (error) { remaining.push(token); continue; }
     // A false result means the one-time token was already claimed or is invalid.
   }
   try {
+    if (version !== deviceVersion()) return;
     if (remaining.length) window.localStorage.setItem(GUEST_SCORE_CLAIM_KEY, JSON.stringify(remaining));
     else window.localStorage.removeItem(GUEST_SCORE_CLAIM_KEY);
   } catch {}
@@ -416,13 +419,14 @@ const invoke = async (name, payload = {}) => {
     return { data: { success: true } };
   }
   if (name === "saveGuestScore") {
+    const version = deviceVersion();
     const token = payload.claim_token;
     if (!/^[A-Za-z0-9_-]{40,100}$/.test(token || "")) return { data: { error: "invalid_claim_token" } };
     const { data, error } = await supabase.functions.invoke("save-guest-score", {
       body: { risk_score: payload.risk_score, risk_level: payload.risk_level, language: payload.language, claim_token: token },
     });
     if (error) throw error;
-    if (data?.saved === true) {
+    if (data?.saved === true && version === deviceVersion()) {
       try {
         const stored = JSON.parse(window.localStorage.getItem(GUEST_SCORE_CLAIM_KEY) || "[]");
         const tokens = Array.isArray(stored) ? stored : [];
@@ -432,6 +436,7 @@ const invoke = async (name, payload = {}) => {
     return { data: data || {} };
   }
   if (name === "analyzeAssessment") {
+    const version = deviceVersion();
     const authUser = await currentAuthUser();
     if (!authUser) return { data: await localScreeningAssessment(payload, { isGuest: true }) };
 
@@ -452,7 +457,7 @@ const invoke = async (name, payload = {}) => {
         age: payload.age,
         nationality: payload.nationality,
         is_guest: false,
-      });
+      }, version);
 
       if (data.analysis_source === "fallback") {
         const offline = computeAssessmentResult(payload.answers || [], payload.language || "th");
@@ -465,7 +470,7 @@ const invoke = async (name, payload = {}) => {
           is_guest: false,
           analysis_source: "offline-model",
         };
-        cachePrivateAssessment(privateResult);
+        cachePrivateAssessment(privateResult, version);
         return { data: privateResult };
       }
 
@@ -488,7 +493,7 @@ const invoke = async (name, payload = {}) => {
     } catch (error) {
       // All remote AI providers unavailable/exhausted: use the local classical
       // screening model so the assessment still produces a usable result.
-      const fallback = await localScreeningAssessment(payload, { isGuest: false });
+      const fallback = await localScreeningAssessment(payload, { isGuest: false, version });
       return {
         data: {
           ...fallback,

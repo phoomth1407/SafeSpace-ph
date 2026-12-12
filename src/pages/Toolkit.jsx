@@ -1,10 +1,10 @@
+import { GOAL_KEY } from "@/lib/devicePrivacy";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, Compass, Headphones, Pin, Play, Plus, Sprout, Target, Wind, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 
 const PIN_KEY = "safespace_toolkit_pins_v1";
-const GOAL_KEY = "safespace_gentle_goal_v1";
 const VALID_TOOLS = ["breathing", "grounding", "thought", "sounds"];
 const TONE_CLASSES = {
   sky: "bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300",

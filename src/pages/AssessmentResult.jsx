@@ -1,3 +1,4 @@
+import { readGuestResult } from "@/lib/devicePrivacy";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
@@ -26,9 +27,8 @@ export default function AssessmentResult() {
     setError(null);
     setResult(null);
     const fetchResult = async () => {
-      // Guest mode: result from location.state
-      if (!id && location.state?.result) {
-        setResult(location.state.result);
+      if (!id && location.state?.resultKey) {
+        setResult(readGuestResult(location.state.resultKey));
         setLoading(false);
         return;
       }

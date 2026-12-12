@@ -1,3 +1,4 @@
+import { sampleMobileFrames } from "@/lib/mobileFrames";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { isMobileDevice } from "@/lib/desktopMode";
 
@@ -57,7 +58,7 @@ function readAdvancedGraphics() {
 
 export function getRecommendedGraphicsQuality({ isMobile = false, prefersReducedMotion = false, cores = null, memory = null } = {}) {
   if (prefersReducedMotion || (isMobile && ((cores != null && cores <= 6) || (memory != null && memory <= 4))) || (cores != null && cores <= 4) || (memory != null && memory <= 4)) return "low";
-  if ((isMobile && cores >= 8 && memory >= 8) || (!isMobile && cores >= 12 && memory >= 8)) return "ultra";
+  if (!isMobile && cores >= 12 && memory >= 8) return "ultra";
   if (!isMobile && cores >= 8 && memory >= 8) return "high";
   return "balanced";
 }
@@ -89,6 +90,12 @@ export function getRecommendedAdvancedGraphics(profile = detectDeviceProfile()) 
     trails: capability >= 0.46,
     palette: capability >= 0.78 ? "cosmic" : "aurora",
   };
+  if (mobile) {
+    // Keep automatic physics within the budget of the chosen preset.
+    const budget = QUALITY_PRESETS[quality];
+    for (const key of ["particleCount", "canvasScale", "glow"]) values[key] = Math.min(values[key], budget[key]);
+    values.trails = false;
+  }
   if (reducedMotion) {
     values.trails = false;
     values.turbulence *= 0.55;
@@ -107,12 +114,27 @@ function readPreference() {
   }
 }
 
-export function PerformanceSettingsProvider({ children }) {
+export function PerformanceSettingsProvider({ children, booted = true }) {
   const [quality, setQuality] = useState(readPreference);
   const [advancedGraphics, setAdvancedGraphicsState] = useState(readAdvancedGraphics);
   const [profile, setProfile] = useState(detectDeviceProfile);
-  const recommendedQuality = profile.quality;
-  const recommendedAdvancedGraphics = useMemo(() => getRecommendedAdvancedGraphics(profile), [profile]);
+  const [samples, setSamples] = useState({});
+  const [constrained, setConstrained] = useState(false);
+  const mobileAuto = quality === "auto" && profile.mobile;
+  const recommendedQuality = profile.mobile && constrained ? "low" : profile.quality;
+  const recommendedAdvancedGraphics = useMemo(
+    () => getRecommendedAdvancedGraphics({ ...profile, quality: recommendedQuality }),
+    [profile, recommendedQuality]
+  );
+
+  useEffect(() => {
+    if (!booted || !mobileAuto || profile.reducedMotion) return;
+    let strained = 0;
+    return sampleMobileFrames((activity, sample) => {
+      setSamples(current => ({ ...current, [activity]: sample }));
+      if (sample.strained && ++strained >= 2) setConstrained(true);
+    });
+  }, [booted, mobileAuto, profile.reducedMotion]);
   const activeAdvancedGraphics = quality === "auto"
     ? recommendedAdvancedGraphics
     : quality === "custom"
@@ -141,22 +163,24 @@ export function PerformanceSettingsProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.graphicsQuality = activeQuality;
     document.documentElement.dataset.graphicsMode = quality;
+    document.documentElement.toggleAttribute("data-mobile-auto", mobileAuto);
     try {
       localStorage.setItem(STORAGE_KEY, quality);
       localStorage.setItem(ADVANCED_STORAGE_KEY, JSON.stringify(advancedGraphics));
     } catch { /* Keep the current values active for this session if storage is unavailable. */ }
-  }, [activeQuality, advancedGraphics, quality]);
+  }, [activeQuality, advancedGraphics, quality, mobileAuto]);
 
   const value = useMemo(() => ({
     quality,
     setQuality,
+    samples,
     activeQuality,
     recommendedQuality,
     advancedGraphics,
     setAdvancedGraphics,
     activeAdvancedGraphics,
     recommendedAdvancedGraphics,
-  }), [quality, activeQuality, recommendedQuality, advancedGraphics, activeAdvancedGraphics, recommendedAdvancedGraphics]);
+  }), [quality, samples, activeQuality, recommendedQuality, advancedGraphics, activeAdvancedGraphics, recommendedAdvancedGraphics]);
   return <PerformanceSettingsContext.Provider value={value}>{children}</PerformanceSettingsContext.Provider>;
 }
 

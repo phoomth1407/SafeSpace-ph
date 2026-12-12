@@ -1,0 +1,28 @@
+# Mobile frame timing
+
+## Checking a phone
+
+Select Auto in Settings. Visit Home, pause there, scroll through the page, then open Toolkit and return to Settings. Graphics & performance shows recent timing for the background, scrolling and navigation. A dash means no sample has finished. Reduced motion turns off the sampler. No samples leave the page or survive a reload.
+
+The readings estimate browser animation callbacks per second. The p95 value is the frame interval that 95% of sampled intervals were at or below. Smaller intervals usually feel smoother. This measurement cannot identify GPU bottlenecks or guarantee a display refresh rate.
+
+Mobile Auto starts at Balanced or Low and caps particle count, canvas scale, trails and glow. It removes expensive blur layers and keeps the gradient. It samples up to two 1.5-second windows per activity. A sample is slow if the rate drops below 45 fps and at least 20% of intervals exceed 25 ms. Two slow samples reduce Auto to Low for the visit. This preserves manual settings, ignores a single long frame, and avoids switching back and forth. Hidden tabs stop sampling.
+
+## Synthetic comparison on 12 December 2026
+
+The baseline was main at `3b0a4f5`. The test used headless Chromium 158 on Linux with a 360 × 780 CSS pixel touch viewport, 2× pixel ratio, 4× CPU throttling, eight reported cores and an 8 GB memory hint. Network calls outside the local preview were blocked. The test skipped the opening animation and used English. A physical Galaxy A24 was unavailable. Results depend on the host, GPU and background load.
+
+Each cell is the median number of animation frame callbacks in a two-second window over three runs. Navigation followed Home → Toolkit → Settings → Home. Each run used a fresh browser context.
+
+| Setting | Home at rest | Scrolling | Navigation |
+| --- | ---: | ---: | ---: |
+| Previous Auto (Ultra) | 96 | 111 | 97 |
+| Previous manual Balanced | 94 | 110 | 95 |
+| Previous manual Low | 121 | 121 | 113 |
+| Updated mobile Auto | 120 | 119 | 112 |
+
+The median p95 interval under Auto fell from 33 ms to 17 ms in each activity. Balanced alone produced little improvement, so mobile Auto also disables moving blurred layers and the full-page transition blur. The desktop presets are unchanged.
+
+## Reproducing the comparison
+
+Run `npm run build` and `npm run preview -- --host 127.0.0.1`. From another shell, run `node scripts/benchmark-mobile.mjs auto balanced low`. The script uses Playwright Chromium or the executable specified in `CHROMIUM_PATH`. For a baseline, run the same script against the baseline's preview server on port 4173. Keep hardware, browser version, display parameters and background load consistent between runs.

@@ -1,3 +1,4 @@
+import DevicePrivacy from "@/components/DevicePrivacy";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
@@ -13,10 +14,10 @@ import { appClient } from "@/api/appClient";
 const QUALITY_OPTIONS = ["auto", "low", "balanced", "high", "ultra", "custom"];
 const localDateString = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export default function SharingPreferences() {
+export default function SharingPreferences({ onClear }) {
   const { isAuthenticated, user, checkUserAuth } = useAuth();
   const { lang } = useTranslation();
-  const { quality, setQuality, activeQuality, recommendedQuality, recommendedAdvancedGraphics } = usePerformanceSettings();
+  const { quality, setQuality, samples, activeQuality, recommendedQuality, recommendedAdvancedGraphics } = usePerformanceSettings();
   const navigate = useNavigate();
   const en = lang === "en";
   const todayString = localDateString();
@@ -202,6 +203,8 @@ export default function SharingPreferences() {
       <div><p className="text-xs uppercase tracking-wider text-violet-500 font-semibold">SafeSpace</p><h1 className="text-2xl font-bold text-slate-900 dark:text-white">{en ? "Settings" : "ตั้งค่า"}</h1></div>
     </header>
 
+    <DevicePrivacy onClear={onClear} />
+
     {profileConfirm && createPortal(<div role="presentation" className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/55 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingProfile) setProfileConfirm(null); }}>
       <section role="alertdialog" aria-modal="true" aria-labelledby="profile-confirm-title" aria-describedby="profile-confirm-description" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-violet-200 bg-white shadow-2xl shadow-violet-950/20 dark:border-violet-400/20 dark:bg-slate-900">
         <div className="bg-gradient-to-br from-violet-100 via-indigo-50 to-sky-50 p-6 dark:from-violet-500/15 dark:via-indigo-500/10 dark:to-slate-900 sm:p-7">
@@ -248,6 +251,23 @@ export default function SharingPreferences() {
         })}
       </div>
       <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Sparkles className="w-4 h-4" />{en ? `Active rendering base: ${optionLabels[activeQuality]}` : `พื้นฐานการเรนเดอร์ที่ใช้อยู่: ${optionLabels[activeQuality]}`}</p>
+      {mobileDevice && quality === "auto" && (
+        <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <h3 className="font-semibold">{en ? "Frame timing on this device" : "การแสดงผลบนอุปกรณ์นี้"}</h3>
+          <p className="my-2 text-xs leading-relaxed">{en
+            ? "Auto samples browser frames during this visit and reduces effects if several samples are slow. Scroll and switch pages to see estimates. Timing stays on this device."
+            : "โหมดอัตโนมัติจะสุ่มวัดเฟรมในเบราว์เซอร์และลดเอฟเฟกต์เมื่อพบว่าช้าหลายครั้ง ลองเลื่อนและเปลี่ยนหน้าเพื่อดูค่าประมาณ ข้อมูลนี้อยู่ในเครื่องเฉพาะครั้งนี้"}</p>
+          <dl className="space-y-1">
+            {Object.entries(en ? { background: "Background", scroll: "Scrolling", transition: "Page changes" }
+              : { background: "พื้นหลัง", scroll: "การเลื่อน", transition: "เปลี่ยนหน้า" }).map(([key, label]) => (
+              <div key={key} className="flex flex-wrap justify-between gap-1">
+                <dt>{label}</dt>
+                <dd className="tabular-nums">{samples[key] ? `${samples[key].fps} fps · p95 ${samples[key].p95} ms` : "—"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </section>
 
     {mobileDevice && <section className="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900/80 md:p-8" aria-labelledby="desktop-mode-title">

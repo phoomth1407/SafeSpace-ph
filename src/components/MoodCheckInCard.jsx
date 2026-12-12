@@ -1,3 +1,4 @@
+import { MOOD_HISTORY_KEY as HISTORY_KEY } from "@/lib/devicePrivacy";
 import React, { useEffect, useMemo, useState } from "react";
 import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { supabase } from "@/lib/supabaseClient";
@@ -23,7 +24,6 @@ const DAY_LABELS = {
   en: ["M", "T", "W", "T", "F", "S", "S"],
 };
 
-const HISTORY_KEY = "safespace_mood_history";
 const localDay = (date) => format(date, "yyyy-MM-dd");
 
 function readGuestHistory(todayStr) {

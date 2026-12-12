@@ -177,3 +177,11 @@
   .veil__inner{opacity:1;transform:none}
   .ring__mark svg,.veil__label,.veil__name{opacity:1;transform:none;animation:none}
 }
+
+/* Avoid a viewport-sized blur on every route change in mobile Auto. */
+:root[data-mobile-auto] .veil {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition-duration: .16s;
+}
+:root[data-mobile-auto][data-graphics-quality="low"] .veil { display: none; }

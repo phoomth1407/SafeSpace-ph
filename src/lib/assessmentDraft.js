@@ -1,8 +1,13 @@
-const STORAGE_KEY = "safespace_assessment_draft_v1";
+import { DRAFT_KEY as STORAGE_KEY, deviceVersion } from "@/lib/devicePrivacy";
 
 function readStoredDraft() {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+    const entry = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+    if (entry && (entry.version ?? "") !== deviceVersion()) {
+      sessionStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return entry;
   } catch {
     return null;
   }
@@ -29,7 +34,7 @@ export function createAssessmentDraft(userId) {
     get current() { return current; },
     set current(draft) {
       current = draft;
-      if (draft) writeStoredDraft({ userId, draft });
+      if (draft) writeStoredDraft({ userId, draft, version: deviceVersion() });
       else if (readStoredDraft()?.userId === userId) writeStoredDraft(null);
     },
   };
