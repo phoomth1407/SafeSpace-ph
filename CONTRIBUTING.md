@@ -67,7 +67,7 @@ Keep in mind:
 - The Edge Function checks the JWT before saving.
 - AI requests are validated and rate-limited.
 - OpenAI is the primary provider when configured, with Gemini and local fallback behavior where supported.
-- Guest results are kept in browser navigation state instead of being attached to an account.
+- Guest results use a tab-scoped display record. Keep answers and result details out of navigation state.
 - The assessment is a screening/support feature, not a medical diagnosis.
 
 If you change what is collected, stored, or sent to an AI provider, also check [docs/AI.md](docs/AI.md) and [docs/ASSESSMENT_POLICY.md](docs/ASSESSMENT_POLICY.md).
@@ -133,3 +133,10 @@ Please also keep the Thai/English experience, accessibility, mobile behavior, an
 Do not commit real user wellbeing answers, reports, passwords, API keys, or other private data while testing. Use test accounts and fake data instead.
 
 Thanks for helping improve the project.
+
+
+## Editing the bilingual About page
+
+Use a stable key in `public/about-i18n.js` with both `en` and `th`. Keep the English fallback in `public/about.html` synchronized. Use `data-i18n="section.key"` for plain text, an `<!--i18n:section.key-->` marker immediately before a text fragment next to inline markup, and `data-i18n-aria-label` or `data-i18n-placeholder` for accessible attributes. Keep the key when the wording changes. Demo strings and metadata live in the same module.
+
+Run `npm test` to check types, fallback text, keys and placeholders. The About browser tests cover switching languages during active demos.

@@ -31,7 +31,9 @@ import ScenicBackdrop from "@/components/ScenicBackdrop";
 import { useTranslation } from "@/lib/i18n";
 
 function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
+  /** @type {React.SVGProps<SVGSVGElement>} */
   const common = { className, viewBox: "0 0 48 48", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true" };
+  /** @type {React.SVGAttributes<SVGElement>} */
   const stroke = { stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
   if (variant === "wind") return <svg {...common}><path d="M6 17h19c4.6 0 7-2.1 7-5.2 0-2.8-2.2-4.8-5-4.8-2.4 0-4.3 1.3-5.1 3.2" {...stroke}/><path d="M6 24h29c4.5 0 7 2 7 5.2 0 2.9-2.2 5-5 5-2.4 0-4.4-1.4-5.1-3.4" {...stroke}/><path d="M6 31h13" {...stroke}/><path d="M34 12.5c1.4 1 2.1 2.4 2.1 4.2" {...stroke} opacity=".45"/><circle cx="39" cy="10" r="2.2" fill="currentColor" opacity=".18"/></svg>;
   if (variant === "leaf") return <svg {...common}><path d="M24 40V17" {...stroke}/><path d="M24 25C17 24 12 19.5 12 12c7.4.1 12 4.1 12 11" fill="currentColor" opacity=".13"/><path d="M24 25C17 24 12 19.5 12 12c7.4.1 12 4.1 12 11Z" {...stroke}/><path d="M24 31c1.5-7 6.5-11 13-10.5-.7 7.3-5.1 11.3-13 12" fill="currentColor" opacity=".13"/><path d="M24 31c1.5-7 6.5-11 13-10.5-.7 7.3-5.1 11.3-13 12Z" {...stroke}/><path d="M17 40h14" {...stroke} opacity=".5"/></svg>;

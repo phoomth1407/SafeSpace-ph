@@ -1,3 +1,4 @@
+import { watchDeviceClear } from "@/lib/devicePrivacy";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -190,12 +191,14 @@ const AppGate = () => {
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, user } = useAuth();
-  const assessmentDraft = useMemo(() => createAssessmentDraft(user?.id ?? null), [user?.id]);
+  const [reset, setReset] = useState(0);
+  useEffect(() => watchDeviceClear(() => setReset(n => n + 1)), []);
+  const assessmentDraft = useMemo(() => createAssessmentDraft(user?.id ?? null), [user?.id, reset]);
   if (isLoadingAuth) return <RouteLoading />;
 
   return (
     <Suspense fallback={<RouteLoading />}>
-      <Routes>
+      <Routes key={reset}>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/assessment" element={<Assessment draftRef={assessmentDraft} />} />
@@ -205,7 +208,7 @@ const AuthenticatedApp = () => {
           <Route path="/contact-admin" element={<ContactAdmin />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/history" element={<History />} />
-          <Route path="/settings" element={<SharingPreferences />} />
+          <Route path="/settings" element={<SharingPreferences onClear={() => { assessmentDraft.current = null; }} />} />
           <Route path="/settings/graphics" element={<AdvancedGraphicsSettings />} />
           <Route path="/toolkit" element={<Toolkit />} />
           <Route path="/sharing-preferences" element={<Navigate to="/settings" replace />} />
@@ -245,7 +248,7 @@ export default function App() {
       {!booted && <Preloader onComplete={handleBootComplete} />}
       <LanguageProvider>
       <ThemeProvider>
-      <PerformanceSettingsProvider>
+      <PerformanceSettingsProvider booted={booted}>
         <AuthProvider>
           <QueryClientProvider client={queryClientInstance}>
             <Router>

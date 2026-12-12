@@ -36,7 +36,8 @@ for (const [name, flags, message] of [
   test("guest sharing status is " + name, async ({ page }) => {
     await page.addInitScript(flags => {
       const result = { risk_level: "high", risk_score: 55, ...flags };
-      history.replaceState({ usr: { result, isGuest: true } }, "");
+      sessionStorage.setItem("safespace_tab_result_v1", JSON.stringify({ key: "test", result, version: "" }));
+      history.replaceState({ usr: { resultKey: "test", isGuest: true } }, "");
     }, flags);
     await page.goto("/#/result");
     await expect(page.locator(".result-guest")).toContainText(message);

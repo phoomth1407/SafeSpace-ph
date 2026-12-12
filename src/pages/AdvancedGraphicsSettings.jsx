@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { DEFAULT_ADVANCED_GRAPHICS, usePerformanceSettings } from "@/lib/performanceSettings";
 
-function RangeSetting({ label, value, min, max, step, display, onChange, help }) {
+function RangeSetting({ label, value, min, max, step, display, onChange, help = "" }) {
   return <label className="block rounded-2xl border border-slate-200/80 bg-white/70 p-4 dark:border-slate-700/80 dark:bg-slate-950/30">
     <span className="flex items-start justify-between gap-3">
       <span>

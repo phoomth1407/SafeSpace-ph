@@ -8,11 +8,12 @@
     "build": "vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -p ./jsconfig.json",
+    "typecheck": "tsc -p ./jsconfig.json --noEmit",
     "preview": "vite preview",
+    "pretest": "npm run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint:a11y": "eslint \"src/**/*.{js,jsx}\"",
+    "lint:a11y": "eslint --max-warnings=0 \"src/**/*.{js,jsx}\"",
     "test:e2e": "playwright test"
   },
   "dependencies": {

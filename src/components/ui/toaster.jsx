@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/i18n";
 import { useToast } from "@/components/ui/use-toast";
 import {
   Toast,
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/toast";
 
 export function Toaster() {
+  const { lang } = useTranslation();
   const { toasts } = useToast();
 
   return (
@@ -23,7 +25,7 @@ export function Toaster() {
               )}
             </div>
             {action}
-            <ToastClose />
+            <ToastClose aria-label={lang === "th" ? "ปิดการแจ้งเตือน" : "Dismiss notification"} />
           </Toast>
         );
       })}

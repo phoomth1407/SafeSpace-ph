@@ -1,3 +1,4 @@
+import { deviceVersion, rememberGuestResult } from "@/lib/devicePrivacy";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -273,6 +274,7 @@ function AssessmentSession({ draftRef }) {
     setLoading(true);
     setError(null);
     const submittedDraft = draftRef.current;
+    const version = deviceVersion();
     try {
       const answersArray = assessmentCategories.flatMap((item, categoryIndex) =>
         (item.questions[lang] || item.questions.th).map((entry, questionIndex) => ({
@@ -290,6 +292,7 @@ function AssessmentSession({ draftRef }) {
         sensitive_data_consent: true,
         consent_version: ASSESSMENT_POLICY_VERSION,
       });
+      if (version !== deviceVersion()) return;
       const result = res.data;
       if (result?.error) {
         setError(result.error);
@@ -310,9 +313,10 @@ function AssessmentSession({ draftRef }) {
           }
         }
       }
+      if (version !== deviceVersion()) return;
       if (draftRef.current === submittedDraft || active.current) draftRef.current = null;
       if (!active.current) return;
-      if (result.is_guest) navigate("/result", { state: { result, isGuest: true } });
+      if (result.is_guest) navigate("/result", { state: { resultKey: rememberGuestResult(result), isGuest: true } });
       else navigate(`/result/${result.id}`);
     } catch (err) {
       const msg =

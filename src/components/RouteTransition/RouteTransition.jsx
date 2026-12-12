@@ -131,7 +131,7 @@ export default function RouteTransition() {
             </div>
           </div>
           <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
-            <p className="veil__label">Opening</p>
+            <p className="veil__label">{lang === "th" ? "กำลังเปิด" : "Opening"}</p>
             <p className="veil__name" ref={nameRef}>Home</p>
           </div>
         </div>

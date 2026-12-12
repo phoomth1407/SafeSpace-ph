@@ -9,11 +9,17 @@ Frontend reviewed on 12 December 2026. The last documented Supabase inventory is
 - Breathing, grounding, worry-release, and browser-generated ambient sound.
 - Thai/English, light/dark themes, reduced motion, and performance settings.
 
+## Shared devices and graphics
+
+- In Settings, guests and account holders can choose **Clear my data on this device**. The confirmation covers everyone using the same browser profile. It removes cached assessment details, drafts, guest results, pending guest score links, guest moods and weekly goals. Open SafeSpace tabs reset their local views. Sign out separately on a shared device.
+- Account history, previously shared scores, sign-in, preferences, pins, mixes and uploaded audio remain. Clear site data through the browser to remove other browser storage.
+- Mobile Auto shows recent background, scrolling and page-change frame timing in Settings. See [mobile measurements](MOBILE_PERFORMANCE.md).
+
 ## Assessment and history
 - General wellbeing assessment with age context, policy acknowledgement, and sensitive-data consent.
 - Signed-in assessments require a saved private birthdate; server-side logic checks eligibility from that profile.
 - Both interface languages ask for nationality. Unfinished drafts can resume in the same tab after reload.
-- Guest results stay in browser navigation state. Optional sharing sends the score, level, language and a random claim token. The server records the date and token hash for later claiming. The result screen distinguishes private, confirmed and unconfirmed shares.
+- The latest guest result can survive a reload in tab session storage. Browser history contains only a random reference. Optional sharing sends the score, level, language and a random claim token. The server records the date and token hash for later claiming. The result screen distinguishes private, confirmed and unconfirmed shares.
 - Signed-in users can review scores in History and delete records. Full wellbeing result details use a browser-local cache.
 - A separate authenticated PHQ-9-style screening flow.
 - Admin sharing is an opt-in for risk score and risk level; answers and written responses are excluded.

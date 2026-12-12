@@ -107,7 +107,7 @@ export default function ProfileCompletionDialog() {
     }
   };
 
-  return createPortal(<div className="fixed inset-0 z-[130] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/65 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setDismissed(true); }}>
+  return createPortal(<div role="presentation" className="fixed inset-0 z-[130] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/65 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setDismissed(true); }}>
     <section role="dialog" aria-modal="true" aria-labelledby="profile-welcome-title" aria-describedby="profile-welcome-description" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-violet-200 bg-white shadow-2xl shadow-violet-950/30 dark:border-violet-400/20 dark:bg-slate-900">
       <div className="bg-gradient-to-br from-violet-100 via-indigo-50 to-sky-50 p-6 dark:from-violet-500/15 dark:via-indigo-500/10 dark:to-slate-900 sm:p-8">
         <div className="flex items-start gap-4">

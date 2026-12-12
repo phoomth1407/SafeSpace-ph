@@ -1,9 +1,10 @@
+import { deviceVersion, GUEST_SCORE_CLAIM_KEY, PRIVATE_ASSESSMENT_CACHE } from "@/lib/devicePrivacy";
 import { supabase, updateRecoveredPassword } from "@/lib/supabaseClient";
 import { computeAssessmentResult } from "@/lib/assessmentScoring";
 
 // Compatibility adapter: existing pages keep the Base44-style API while the
 // actual data, auth, and server functions run through Supabase.
-const tableFor = (name) => ({
+const tables = {
   Assessment: "assessments",
   GuestAssessment: "guest_assessments",
   CommunityPost: "community_posts",
@@ -12,7 +13,8 @@ const tableFor = (name) => ({
   Report: "reports",
   ContactRequest: "contact_requests",
   User: "users",
-}[name] || name);
+};
+const tableFor = (name) => tables[name] || name;
 
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -25,8 +27,8 @@ function calculateAgeFromBirthDate(value) {
   return today.getFullYear() - year - (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day) ? 1 : 0);
 }
 
-const PRIVATE_ASSESSMENT_CACHE = "safespace_private_assessment_results_v1";
-function cachePrivateAssessment(result) {
+function cachePrivateAssessment(result, version) {
+  if (version !== deviceVersion()) return;
   if (!result?.id || typeof window === "undefined") return;
   try {
     const existing = JSON.parse(window.localStorage.getItem(PRIVATE_ASSESSMENT_CACHE) || "{}");
@@ -203,36 +205,37 @@ const currentAppUser = async () => {
   };
 };
 
+function selectEntity(table) {
+  const source = supabase.from(table);
+  if (table === "assessments") {
+    return source.select("id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language");
+  }
+  if (table === "guest_assessments") {
+    return source.select("id,created_date,updated_date,risk_level,risk_score,language");
+  }
+  return source.select("*");
+}
+
 const entity = (name) => {
   const table = tableFor(name);
   return {
     async list(order = "-created_date", limit = 50) {
       if (table === "assessments") await claimPendingGuestScores();
       const field = order.replace(/^-/, "");
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      let query = supabase.from(table).select(columns);
+      let query = selectEntity(table);
       query = query.order(field, { ascending: !order.startsWith("-") });
       const { data, error } = await query.limit(limit);
       if (error) throw error;
       if (table === "assessments") {
         const { data: shared, error: sharedError } = await supabase.rpc("get_my_guest_score_shares");
         if (sharedError) throw sharedError;
-        return [...(data || []), ...(shared || []).map((item) => ({ ...item, created_date: item.created_at, screening_type: "wellbeing", analysis_source: "guest-shared", ai_summary: "Guest-shared risk score", is_shared_guest_score: true }))].sort((a,b) => new Date(b.created_date)-new Date(a.created_date)).slice(0,limit);
+        return [...(data || []), ...(shared || []).map((item) => ({ ...item, created_date: item.created_at, screening_type: "wellbeing", analysis_source: "guest-shared", ai_summary: "Guest-shared risk score", is_shared_guest_score: true }))].sort((a,b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime()).slice(0,limit);
       }
       return data || [];
     },
     async filter(filters = {}, order = "created_date", limit = 100) {
       const field = order.replace(/^-/, "");
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      let query = supabase.from(table).select(columns);
+      let query = selectEntity(table);
       for (const [key, value] of Object.entries(filters)) query = query.eq(key, value);
       query = query.order(field, { ascending: !order.startsWith("-") });
       const { data, error } = await query.limit(limit);
@@ -240,12 +243,7 @@ const entity = (name) => {
       return data || [];
     },
     async get(id) {
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      const { data, error } = await supabase.from(table).select(columns).eq("id", id).maybeSingle();
+      const { data, error } = await selectEntity(table).eq("id", id).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       const privateResult = table === "assessments" ? getCachedPrivateAssessment(id) : null;
@@ -291,9 +289,18 @@ const entity = (name) => {
   };
 };
 
-const entities = new Proxy({}, { get: (_, name) => entity(name) });
+const entities = {
+  Assessment: entity("Assessment"),
+  GuestAssessment: entity("GuestAssessment"),
+  CommunityPost: entity("CommunityPost"),
+  CommunityComment: entity("CommunityComment"),
+  EmergencyResource: entity("EmergencyResource"),
+  Report: entity("Report"),
+  ContactRequest: entity("ContactRequest"),
+  User: entity("User"),
+};
 
-async function localScreeningAssessment(payload, { isGuest = false } = {}) {
+async function localScreeningAssessment(payload, { isGuest = false, version = deviceVersion() } = {}) {
   const result = computeAssessmentResult(payload.answers || [], payload.language || "th");
   const authUser = isGuest ? null : await currentAuthUser();
   const row = {
@@ -325,12 +332,12 @@ async function localScreeningAssessment(payload, { isGuest = false } = {}) {
     .single();
   if (error) throw error;
   const fullResult = { ...privateResult, ...data, is_guest: false };
-  cachePrivateAssessment(fullResult);
+  cachePrivateAssessment(fullResult, version);
   return fullResult;
 }
 
-const GUEST_SCORE_CLAIM_KEY = "safespace_guest_score_claim_token_v1";
 async function claimPendingGuestScores() {
+  const version = deviceVersion();
   const authUser = await currentAuthUser();
   if (!authUser || typeof window === "undefined") return;
   let tokens = [];
@@ -342,11 +349,13 @@ async function claimPendingGuestScores() {
   for (const token of [...new Set(tokens)]) {
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const tokenHash = Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const { data, error } = await supabase.rpc("claim_guest_score", { p_token_hash: tokenHash });
+    if (version !== deviceVersion()) return;
+    const { error } = await supabase.rpc("claim_guest_score", { p_token_hash: tokenHash });
     if (error) { remaining.push(token); continue; }
     // A false result means the one-time token was already claimed or is invalid.
   }
   try {
+    if (version !== deviceVersion()) return;
     if (remaining.length) window.localStorage.setItem(GUEST_SCORE_CLAIM_KEY, JSON.stringify(remaining));
     else window.localStorage.removeItem(GUEST_SCORE_CLAIM_KEY);
   } catch {}
@@ -410,13 +419,14 @@ const invoke = async (name, payload = {}) => {
     return { data: { success: true } };
   }
   if (name === "saveGuestScore") {
+    const version = deviceVersion();
     const token = payload.claim_token;
     if (!/^[A-Za-z0-9_-]{40,100}$/.test(token || "")) return { data: { error: "invalid_claim_token" } };
     const { data, error } = await supabase.functions.invoke("save-guest-score", {
       body: { risk_score: payload.risk_score, risk_level: payload.risk_level, language: payload.language, claim_token: token },
     });
     if (error) throw error;
-    if (data?.saved === true) {
+    if (data?.saved === true && version === deviceVersion()) {
       try {
         const stored = JSON.parse(window.localStorage.getItem(GUEST_SCORE_CLAIM_KEY) || "[]");
         const tokens = Array.isArray(stored) ? stored : [];
@@ -426,6 +436,7 @@ const invoke = async (name, payload = {}) => {
     return { data: data || {} };
   }
   if (name === "analyzeAssessment") {
+    const version = deviceVersion();
     const authUser = await currentAuthUser();
     if (!authUser) return { data: await localScreeningAssessment(payload, { isGuest: true }) };
 
@@ -446,7 +457,7 @@ const invoke = async (name, payload = {}) => {
         age: payload.age,
         nationality: payload.nationality,
         is_guest: false,
-      });
+      }, version);
 
       if (data.analysis_source === "fallback") {
         const offline = computeAssessmentResult(payload.answers || [], payload.language || "th");
@@ -459,7 +470,7 @@ const invoke = async (name, payload = {}) => {
           is_guest: false,
           analysis_source: "offline-model",
         };
-        cachePrivateAssessment(privateResult);
+        cachePrivateAssessment(privateResult, version);
         return { data: privateResult };
       }
 
@@ -482,7 +493,7 @@ const invoke = async (name, payload = {}) => {
     } catch (error) {
       // All remote AI providers unavailable/exhausted: use the local classical
       // screening model so the assessment still produces a usable result.
-      const fallback = await localScreeningAssessment(payload, { isGuest: false });
+      const fallback = await localScreeningAssessment(payload, { isGuest: false, version });
       return {
         data: {
           ...fallback,
@@ -645,6 +656,11 @@ const auth = {
   redirectToLogin(returnTo = "/") {
     window.location.hash = `/login?returnTo=${encodeURIComponent(returnTo)}`;
   },
+  /**
+   * @param {import("@supabase/supabase-js").Provider} [provider]
+   * @param {string} [returnTo]
+   * @param {number} [age]
+   */
   async loginWithProvider(provider = "google", returnTo = "/", age) {
     try {
       if (age !== undefined && (!Number.isInteger(age) || age < 13 || age > 120)) throw new Error("A valid age of 13 or older is required.");

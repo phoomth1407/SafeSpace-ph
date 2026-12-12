@@ -1149,3 +1149,16 @@ body.ss-fx{background:rgb(var(--ss-bg));color:rgb(var(--ss-ink));-webkit-font-sm
     radial-gradient(circle at 88% 18%,rgb(139 92 246/.07),transparent 32%),
     linear-gradient(150deg,#172033 0%,#1b2336 52%,#17212f 100%);
 }
+
+/* Mobile Auto keeps the gradient backdrop without moving or blurring
+   multiple full-screen layers. Explicit presets retain their own effects. */
+:root[data-mobile-auto] :is(.ss-orb,.ss-grain,.visual-orb,.floating-orb-mobile),
+:root[data-mobile-auto] .ss-backdrop::before {
+  display: none;
+  animation: none;
+}
+:root[data-mobile-auto] .ss-surface,
+:root[data-mobile-auto] .page-shell [class*='backdrop-blur-'] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

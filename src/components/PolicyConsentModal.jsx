@@ -10,7 +10,7 @@ export default function PolicyConsentModal({
   requiredConsents = [],
   onAccept,
   onDecline,
-  onReadFull,
+  onReadFull = null,
 }) {
   const [checks, setChecks] = useState({});
   const [fullOpen, setFullOpen] = useState(false);

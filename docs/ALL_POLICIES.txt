@@ -27,7 +27,7 @@ Depending on the features you use, your account may be associated with authentic
 
 ### 6. Assessment and Wellbeing Data
 
-Assessment answers, age, nationality, screening results, risk-related values, generated summaries, recommendations, and related history can contain sensitive wellbeing information. Signed-in users can have assessment records associated with their account. Guest assessment is also available; the current documented frontend guest flow keeps the result in browser navigation state, while the backend contains an administrator-controlled guest-assessment data model. Guest use must not be described as complete internet anonymity. Assessment information is not ordinary public Community content.
+Assessment answers, age, nationality, screening results, risk-related values, generated summaries, recommendations, and related history can contain sensitive wellbeing information. Signed-in users can have assessment records associated with their account. Guest assessment is also available; the current documented frontend guest flow keeps the latest result in tab session storage, while the backend contains an administrator-controlled guest-assessment data model. Guest use must not be described as complete internet anonymity. Assessment information is not ordinary public Community content.
 
 ### 7. AI-Assisted Processing and Cross-Border Processing
 

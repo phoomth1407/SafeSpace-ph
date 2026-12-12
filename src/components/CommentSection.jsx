@@ -21,7 +21,7 @@ export default function CommentSection({ post, user, isAdmin, canModerateComment
     try {
       const data = await appClient.entities.CommunityComment.filter({ post_id: post.id }, "created_date", 100);
       setComments(data);
-    } catch (err) {
+    } catch {
       setComments([]);
     } finally {
       setLoading(false);
@@ -68,7 +68,7 @@ export default function CommentSection({ post, user, isAdmin, canModerateComment
     try {
       await appClient.entities.CommunityComment.delete(commentId);
       setComments(comments.filter((c) => c.id !== commentId));
-    } catch (err) {
+    } catch {
       alert(t("community.deleteCommentError"));
     }
   };
@@ -82,7 +82,7 @@ export default function CommentSection({ post, user, isAdmin, canModerateComment
     }
   };
 
-  const orderedComments = [...comments].sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || new Date(a.created_date) - new Date(b.created_date));
+  const orderedComments = [...comments].sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || new Date(a.created_date).getTime() - new Date(b.created_date).getTime());
 
   return (
     <div className="space-y-2">

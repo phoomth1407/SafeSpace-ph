@@ -1,5 +1,12 @@
 # SafeSpace — Changelog
 
+## 2026-12-12 — Shared devices, mobile graphics and bilingual copy
+
+- Added a confirmed local wellbeing data reset to Settings, including cross-tab invalidation.
+- Updated mobile Auto to measure frame timing locally and reduce rendering work during scrolling and route changes.
+- Moved the About page into a keyed English and Thai catalog with coverage tests.
+- Fixed the preloader sound toggle. Added type checking before tests and a zero-warning limit for accessibility lint.
+
 ## 2026-12-12 — Account recovery, guest results and project introduction
 
 - Connected both password recovery forms to Supabase and kept recovery separate from existing sign-ins.

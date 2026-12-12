@@ -1043,7 +1043,7 @@ const translations = {
   },
 };
 
-const LanguageContext = createContext();
+const LanguageContext = createContext(null);
 
 export const LanguageProvider = ({ children }) => {
   const [lang, setLangState] = useState(() => {

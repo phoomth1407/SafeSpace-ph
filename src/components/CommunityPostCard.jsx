@@ -21,7 +21,7 @@ function useIsPhone() {
   return isPhone;
 }
 
-function CommunityPostCard({ post, isAdmin, canBanUsers, canModerateComments, canPinPosts, isOwner, user, onDelete, onTogglePin, isAnnouncement, focused, onFocus, onCommentIntent }) {
+function CommunityPostCard({ post, isAdmin, canBanUsers, canModerateComments, canPinPosts, isOwner, user, onDelete, onTogglePin, isAnnouncement = false, focused = false, onFocus = null, onCommentIntent = null }) {
   const { t, lang } = useTranslation();
   const isPhone = useIsPhone();
   const Card = isPhone ? "div" : motion.div;
@@ -88,7 +88,7 @@ function CommunityPostCard({ post, isAdmin, canBanUsers, canModerateComments, ca
       setBumps(data.bumps);
       setHearted(data.hearted);
       setBumped(data.bumped);
-    } catch (err) {
+    } catch {
       // ignore
     } finally {
       setInteracting(null);
