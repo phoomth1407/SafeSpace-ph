@@ -21,6 +21,10 @@ export default function AssessmentResult() {
   const [worryOpen, setWorryOpen] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    setResult(null);
     const fetchResult = async () => {
       // Guest mode: result from location.state
       if (!id && location.state?.result) {
@@ -36,14 +40,15 @@ export default function AssessmentResult() {
       // Logged-in: fetch from database
       try {
         const data = await appClient.entities.Assessment.get(id);
-        setResult(data);
-      } catch (err) {
-        setError(t("result.notfound"));
+        if (active) setResult(data);
+      } catch {
+        if (active) setError(t("result.notfound"));
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchResult();
+    return () => { active = false; };
   }, [id, location.state]);
 
   if (loading) {
@@ -257,7 +262,7 @@ export default function AssessmentResult() {
             <a href="tel:1323" className="flex-1 bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-200 text-sm font-semibold px-4 py-2.5 rounded-xl text-center hover:bg-red-500/30 transition-colors border border-red-500/30">
               {t("result.emergency.call1")}
             </a>
-            <a href="tel:1667" className="flex-1 bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-200 text-sm font-semibold px-4 py-2.5 rounded-xl text-center hover:bg-red-200 dark:hover:bg-red-500/30 transition-colors border border-red-200 dark:border-red-500/30">
+            <a href="tel:1387" className="flex-1 bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-200 text-sm font-semibold px-4 py-2.5 rounded-xl text-center hover:bg-red-200 dark:hover:bg-red-500/30 transition-colors border border-red-200 dark:border-red-500/30">
               {t("result.emergency.call2")}
             </a>
           </div>
@@ -269,7 +274,8 @@ export default function AssessmentResult() {
         <div className="result-guest bg-sky-50 dark:bg-sky-500/10 rounded-2xl p-5 border border-sky-200 dark:border-sky-500/20 text-center">
           <p className="text-sm text-sky-700 dark:text-sky-200 mb-3">
             <AlertTriangle className="w-4 h-4 inline mr-1" />
-            {t("result.guest.prompt")}
+            {t(result.share_save_failed ? "result.guest.failed"
+              : result.shared_for_history ? "result.guest.shared" : "result.guest.prompt")}
           </p>
           <div className="flex gap-2 justify-center">
             <Link to="/register" className="bg-slate-100 text-slate-900 text-sm font-semibold px-4 py-2 rounded-full hover:bg-white transition-colors">

@@ -1,11 +1,19 @@
+# SafeSpace — Changelog
+
+## 2026-12-12 — Account recovery, guest results and project introduction
+
+- Connected both password recovery forms to Supabase and kept recovery separate from existing sign-ins.
+- Fixed startup with restricted storage and GitHub Pages navigation from missing routes.
+- Corrected guest sharing feedback, nationality selection, and built-in support listings.
+- Updated the bilingual About page, mobile layouts, interactive demos and browser tests.
+- Updated the assessment function source to point to the support contacts in the app. Supabase deployment is separate.
+
 ## 2026-11-18 — Current app and documentation refresh
 
 - Reconciled README, feature, architecture, data model, AI, RLS, environment, deployment, and Edge Function notes with repository `main` and the connected Supabase project.
 - Documented private birthdates, profile completion, opt-in score sharing, guest score-only sharing, and distinct wellbeing/PHQ-9 storage paths.
 - Refreshed the bilingual standalone project introduction.
 - No app code, database schema, or Edge Function was changed.
-
-# SafeSpace — Changelog
 
 ## 2026-10-01 — Assessment consent metadata and access controls
 

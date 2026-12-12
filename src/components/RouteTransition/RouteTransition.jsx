@@ -10,6 +10,8 @@ const LABELS = {
   "/community": { en: "Community", th: "ชุมชน" },
   "/resources": { en: "Resources", th: "แหล่งช่วยเหลือ" },
   "/history": { en: "History", th: "ประวัติ" },
+  "/settings": { en: "Settings", th: "การตั้งค่า" },
+  "/settings/graphics": { en: "Graphics settings", th: "การตั้งค่ากราฟิก" },
   "/toolkit": { en: "Toolkit", th: "ชุดเครื่องมือ" },
   "/contact-admin": { en: "Contact", th: "ติดต่อผู้ดูแล" },
   "/admin": { en: "Admin", th: "ผู้ดูแลระบบ" },

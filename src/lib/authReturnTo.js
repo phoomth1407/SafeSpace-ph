@@ -3,8 +3,8 @@ export function safeReturnTo() {
   const hashQuery = window.location.hash.includes("?")
     ? window.location.hash.slice(window.location.hash.indexOf("?") + 1)
     : "";
-  const params = new URLSearchParams(window.location.search || hashQuery);
-  const raw = params.get("returnTo");
+  const raw = new URLSearchParams(hashQuery).get("returnTo")
+    ?? new URLSearchParams(window.location.search).get("returnTo");
   if (!raw) return "/";
   try {
     const url = new URL(raw, window.location.origin);

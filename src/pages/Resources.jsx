@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, ExternalLink, Heart, HeartHandshake, Loader2, Phone } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, ExternalLink, Heart, HeartHandshake, Phone } from "lucide-react";
 import { appClient } from "@/api/appClient";
 import ResourceCard from "@/components/ResourceCard";
 import { useTranslation } from "@/lib/i18n";
@@ -8,17 +8,17 @@ import { useTranslation } from "@/lib/i18n";
 const defaultHotlines = {
   th: [
     { id: "hotline-1323", phone: "1323", icon: "phone", name: "สายด่วนสุขภาพจิต 1323", description: "กรมสุขภาพจิต ให้คำปรึกษาปัญหาสุขภาพจิตและความเครียด ฟรีตลอด 24 ชั่วโมง", available_hours: "24 ชั่วโมง", category: "mental" },
-    { id: "hotline-1667", phone: "1667", icon: "phone", name: "สายด่วนเด็กและเยาวชน 1667", description: "ให้คำปรึกษาปัญหาเด็กและเยาวชน การถูกกลั่นแกล้ง ความรุนแรงในครอบครัว และปัญหาจิตใจ", available_hours: "24 ชั่วโมง", category: "youth" },
-    { id: "hotline-1300", phone: "1300", icon: "phone", name: "สายด่วนผู้สูงอายุ 1300", description: "ให้คำปรึกษาและช่วยเหลือผู้สูงอายุ ปัญหาสุขภาพกาย สุขภาพใจ และการถูกทอดทิ้ง", available_hours: "24 ชั่วโมง", category: "general" },
-    { id: "hotline-1663", phone: "1663", icon: "phone", name: "สายด่วนเอดส์ 1663", description: "ให้คำปรึกษาเรื่องเอดส์ โรคติดต่อทางเพศสัมพันธ์ และการตรวจเลือด", available_hours: "จันทร์-ศุกร์ 8.00-20.00 น.", category: "general" },
-    { id: "hotline-1506", phone: "1506", icon: "phone", name: "สายด่วนกองทุนประกันสังคม 1506", description: "ตอบคำถามเรื่องประกันสังคม สิทธิการรักษาพยาบาล และเงินชดเชย", available_hours: "จันทร์-ศุกร์ 8.30-16.30 น.", category: "general" },
+    { id: "hotline-1387", phone: "1387", icon: "phone", name: "สายเด็ก 1387", description: "ให้คำปรึกษาปัญหาเด็กและเยาวชน การถูกกลั่นแกล้ง ความรุนแรงในครอบครัว และปัญหาจิตใจ", available_hours: "24 ชั่วโมง", category: "youth" },
+    { id: "hotline-1300", phone: "1300", icon: "phone", name: "ศูนย์ช่วยเหลือสังคม 1300", description: "แจ้งปัญหาสังคมและขอความช่วยเหลือสำหรับเด็ก ครอบครัว ผู้สูงอายุ และผู้ที่เดือดร้อน", available_hours: "24 ชั่วโมง", category: "general" },
+    { id: "hotline-1663", phone: "1663", icon: "phone", name: "สายด่วนเอดส์ 1663", description: "ให้คำปรึกษาเรื่องเอดส์ โรคติดต่อทางเพศสัมพันธ์ และการตรวจเลือด", available_hours: "ทุกวัน 9.00-21.00 น.", category: "general" },
+    { id: "hotline-1506", phone: "1506", icon: "phone", name: "สายด่วนกองทุนประกันสังคม 1506", description: "ตอบคำถามเรื่องประกันสังคม สิทธิการรักษาพยาบาล และเงินชดเชย", available_hours: "24 ชั่วโมง", category: "general" },
   ],
   en: [
     { id: "hotline-1323", phone: "1323", icon: "phone", name: "Mental Health Hotline 1323", description: "Thailand Department of Mental Health support for mental health concerns and stress, free 24/7", available_hours: "24 hours", category: "mental" },
-    { id: "hotline-1667", phone: "1667", icon: "phone", name: "Child & Youth Hotline 1667", description: "Support for children and young people facing bullying, family violence, and emotional concerns", available_hours: "24 hours", category: "youth" },
-    { id: "hotline-1300", phone: "1300", icon: "phone", name: "Elderly Support Hotline 1300", description: "Support for older adults with physical health, mental health, and neglect concerns", available_hours: "24 hours", category: "general" },
-    { id: "hotline-1663", phone: "1663", icon: "phone", name: "HIV / Sexual Health Hotline 1663", description: "Information and counseling about HIV, sexually transmitted infections, and testing", available_hours: "Mon-Fri 8:00-20:00", category: "general" },
-    { id: "hotline-1506", phone: "1506", icon: "phone", name: "Social Security Hotline 1506", description: "Questions about social security, healthcare rights, and compensation", available_hours: "Mon-Fri 8:30-16:30", category: "general" },
+    { id: "hotline-1387", phone: "1387", icon: "phone", name: "Childline Thailand 1387", description: "Support for children and young people facing bullying, family violence, and emotional concerns", available_hours: "24 hours", category: "youth" },
+    { id: "hotline-1300", phone: "1300", icon: "phone", name: "Social Assistance Center 1300", description: "Report social problems or request support for children, families, older adults and other people in need", available_hours: "24 hours", category: "general" },
+    { id: "hotline-1663", phone: "1663", icon: "phone", name: "HIV / Sexual Health Hotline 1663", description: "Information and counseling about HIV, sexually transmitted infections, and testing", available_hours: "Daily 09:00-21:00", category: "general" },
+    { id: "hotline-1506", phone: "1506", icon: "phone", name: "Social Security Hotline 1506", description: "Questions about social security, healthcare rights, and compensation", available_hours: "24 hours", category: "general" },
   ],
 };
 
@@ -41,32 +41,30 @@ const selfCareLinks = {
 
 export default function Resources() {
   const { t, lang } = useTranslation();
+  const defaults = defaultHotlines[lang] || defaultHotlines.th;
   const [resources, setResources] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [params, setParams] = useSearchParams();
   const reading = params.get("section") === "reading";
 
   useEffect(() => {
-    const load = async () => {
-      setLoadError(false);
-      setLoading(true);
-      try {
-        const data = await appClient.entities.EmergencyResource.list();
-        setResources(data.length ? data : (defaultHotlines[lang] || defaultHotlines.th));
-      } catch {
-        setResources(defaultHotlines[lang] || defaultHotlines.th);
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-      }
-    };
+    let active = true;
+    setLoadError(false);
+    appClient.entities.EmergencyResource.list().then(data => {
+      if (active) setResources(data);
+    }).catch(() => {
+      if (active) setLoadError(true);
+    });
+    return () => { active = false; };
+  }, [attempt]);
 
-    load();
-    const retry = () => load();
-    window.addEventListener("safespace:resources-retry", retry);
-    return () => window.removeEventListener("safespace:resources-retry", retry);
-  }, [lang]);
+  // Keep verified, translated entries available while remote listings load.
+  // Older resource rows may still contain the previous child contact.
+  const additionalResources = resources.filter(resource =>
+    !defaults.some(item => item.phone === String(resource.phone).trim()) &&
+    !(String(resource.phone).trim() === "1667" && ["child", "youth"].includes(resource.category))
+  );
 
   const links = selfCareLinks[lang] || selfCareLinks.th;
 
@@ -141,17 +139,13 @@ export default function Resources() {
                 </p>
               </div>
             </div>
-            {loading ? (
-              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-slate-400 animate-spin" /></div>
-            ) : (
-              <div className="space-y-3">
-                {resources.map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
-              </div>
-            )}
-            {loadError && !loading && (
+            <div className="space-y-3">
+              {[...defaults, ...additionalResources].map(resource => <ResourceCard key={resource.id} resource={resource} />)}
+            </div>
+            {loadError && (
               <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
                 {t("resources.loadError")}{" "}
-                <button type="button" onClick={() => window.dispatchEvent(new Event("safespace:resources-retry"))} className="font-semibold underline underline-offset-2">
+                <button type="button" onClick={() => setAttempt(value => value + 1)} className="font-semibold underline underline-offset-2">
                   {t("resources.retry")}
                 </button>
               </div>

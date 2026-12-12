@@ -1,9 +1,10 @@
 # SafeSpace Features
 
-Last reviewed: 18 November 2026 against repository `main` and connected Supabase metadata.
+Frontend reviewed on 12 December 2026. The last documented Supabase inventory is from 18 November 2026.
 
 ## Home and self-care
-- Daily mood check-in saved to a signed-in user's account.
+- Seven mood choices, an optional factor, a weekly view and a streak. Guests save check-ins in the browser. Signed-in users save them to their account.
+- Toolkit pins, weekly goals, saved sound mixes and an optional custom audio track use device storage.
 - Wellbeing assessment, screening, resource, and saved-tool shortcuts.
 - Breathing, grounding, worry-release, and browser-generated ambient sound.
 - Thai/English, light/dark themes, reduced motion, and performance settings.
@@ -11,7 +12,8 @@ Last reviewed: 18 November 2026 against repository `main` and connected Supabase
 ## Assessment and history
 - General wellbeing assessment with age context, policy acknowledgement, and sensitive-data consent.
 - Signed-in assessments require a saved private birthdate; server-side logic checks eligibility from that profile.
-- Guest assessment results display in the browser. Guests may separately share only score and risk level for later claiming.
+- Both interface languages ask for nationality. Unfinished drafts can resume in the same tab after reload.
+- Guest results stay in browser navigation state. Optional sharing sends the score, level, language and a random claim token. The server records the date and token hash for later claiming. The result screen distinguishes private, confirmed and unconfirmed shares.
 - Signed-in users can review scores in History and delete records. Full wellbeing result details use a browser-local cache.
 - A separate authenticated PHQ-9-style screening flow.
 - Admin sharing is an opt-in for risk score and risk level; answers and written responses are excluded.
@@ -21,7 +23,8 @@ Last reviewed: 18 November 2026 against repository `main` and connected Supabase
 - Username or anonymous author label; incomplete profiles default to anonymous.
 - Reactions, bumping, search/filter, reports, moderation, pinning, and Realtime updates.
 - Controlled database-side post creation and rolling limits.
-- Hotline/emergency-contact information and self-care reading links.
+- Post translations start on request. The app uses a ready browser translator when available. Otherwise it sends the post text to MyMemory.
+- The Resources page shows built-in contacts during loading and network failures. Server entries add other contacts. Reference sources include [Childline Thailand](https://www.childlinethailand.org/), [Thai Red Cross](https://th.aidsid.or.th/consulting-service/) and the [Social Security Office](https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/b951cd564ed045490bd54c51be999131.pdf).
 
 ## Accounts and app shell
 - Email/password and Google sign-in; reset/verification flows where configured.
