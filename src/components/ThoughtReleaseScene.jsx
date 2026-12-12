@@ -172,8 +172,7 @@ function makeTextParticles(text, width, height, ritual, quality, graphics) {
         : `hsl(${145 + Math.random() * 185} 88% ${72 + Math.random() * 20}%)`,
     index,
   }));
-  particles.textCanvas = stamp;
-  return particles;
+  return Object.assign(particles, { textCanvas: stamp });
 }
 
 function drawRidges(context, width, height, y, amplitude, frequency, phase, color) {

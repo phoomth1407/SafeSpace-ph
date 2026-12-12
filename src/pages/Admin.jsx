@@ -96,7 +96,7 @@ export default function Admin() {
   const [resolvingContact, setResolvingContact] = useState(null);
   const [testerAccess, setTesterAccess] = useState([]);
   const [testerTarget, setTesterTarget] = useState(null);
-  const [testerDraft, setTesterDraft] = useState(emptyTesterPermissions);
+  const [testerDraft, setTesterDraft] = useState({ ...emptyTesterPermissions, enabled: false });
   const [savingTester, setSavingTester] = useState(false);
   const [testerError, setTesterError] = useState("");
 
@@ -170,7 +170,7 @@ export default function Admin() {
         await appClient.functions.invoke("manageBan", { target_id: u.id, banned: true, banned_until: bannedUntil });
         setUsers(users.map((x) => (x.id === u.id ? { ...x, banned: true, banned_until: bannedUntil } : x)));
       }
-    } catch (err) {
+    } catch {
       alert(t("admin.banFail"));
     } finally {
       setBanning(null);
@@ -203,7 +203,7 @@ export default function Admin() {
     try {
       await appClient.entities.CommunityPost.delete(id);
       setPosts(posts.filter((p) => p.id !== id));
-    } catch (err) {
+    } catch {
       alert(t("admin.deleteFail"));
     } finally {
       setDeleting(null);
@@ -298,7 +298,7 @@ export default function Admin() {
     }
   });
   const latestAssessments = Object.values(latestByUser).sort(
-    (a, b) => new Date(b.created_date) - new Date(a.created_date)
+    (a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime()
   );
 
   // Age groups are server-classified from the assessment's exact age.

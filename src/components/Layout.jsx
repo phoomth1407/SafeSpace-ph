@@ -56,12 +56,12 @@ export default function Layout() {
     if (!mobileDevice) return undefined;
     const viewport = document.querySelector('meta[name="viewport"]');
     if (!viewport) return undefined;
-    viewport.content = desktopMode ? "width=1024, initial-scale=1.0" : "width=device-width, initial-scale=1.0";
+    viewport.setAttribute("content", desktopMode ? "width=1024, initial-scale=1.0" : "width=device-width, initial-scale=1.0");
   }, [desktopMode, mobileDevice]);
 
   useEffect(() => () => {
     const viewport = document.querySelector('meta[name="viewport"]');
-    if (viewport) viewport.content = "width=device-width, initial-scale=1.0";
+    viewport?.setAttribute("content", "width=device-width, initial-scale=1.0");
   }, []);
 
   const navItems = [

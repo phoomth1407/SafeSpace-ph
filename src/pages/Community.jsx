@@ -56,8 +56,8 @@ export default function Community() {
       return;
     }
     setPolicyAcceptanceLoading(true);
-    supabase.from("user_policy_acceptances").select("policy_version")
-      .eq("user_id", user.id).eq("policy_key", "community").maybeSingle()
+    Promise.resolve(supabase.from("user_policy_acceptances").select("policy_version")
+      .eq("user_id", user.id).eq("policy_key", "community").maybeSingle())
       .then(({ data, error: readError }) => {
         if (!active) return;
         setPolicyAccepted(!readError && data?.policy_version === COMMUNITY_POLICY_VERSION);
@@ -129,7 +129,7 @@ export default function Community() {
     try {
       const data = await appClient.entities.CommunityPost.list("-created_date", 50);
       setPosts(data);
-    } catch (err) {
+    } catch {
       setError(t("community.error"));
     } finally {
       setLoading(false);
@@ -183,7 +183,7 @@ export default function Community() {
       await appClient.entities.CommunityPost.delete(id);
       setPosts(posts.filter((p) => p.id !== id));
       if (focusedPostId === id) setFocusedPostId(null);
-    } catch (err) {
+    } catch {
       alert(t("community.deletePostError"));
     }
   };
@@ -231,7 +231,7 @@ export default function Community() {
       setCategory("other");
       setShowForm(false);
       await loadPosts();
-    } catch (err) {
+    } catch {
       setError(t("community.error"));
     } finally {
       setSubmitting(false);
@@ -252,7 +252,7 @@ export default function Community() {
       setContent("");
       setShowAnnounce(false);
       await loadPosts();
-    } catch (err) {
+    } catch {
       setError(t("community.error"));
     } finally {
       setSubmitting(false);
@@ -267,11 +267,13 @@ export default function Community() {
   const sortedPosts = [...filteredPosts].sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || (
     sortMode === "trending"
       ? ((b.hearts || 0) + (b.bumps || 0)) - ((a.hearts || 0) + (a.bumps || 0))
-      : new Date(b.created_date) - new Date(a.created_date)
+      : new Date(b.created_date).getTime() - new Date(a.created_date).getTime()
   ));
 
   const WellnessIcon = ({ type, className = "h-5 w-5" }) => {
+    /** @type {React.SVGProps<SVGSVGElement>} */
     const common = { className, viewBox: "0 0 48 48", fill: "none", xmlns: "http://www.w3.org/2000/svg", "aria-hidden": "true" };
+    /** @type {React.SVGAttributes<SVGElement>} */
     const stroke = { stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
     if (type === "breath") return <svg {...common}><path d="M7 18h20c5 0 7-2.4 7-5.5 0-3-2.4-5.5-5.5-5.5-2.7 0-4.7 1.5-5.5 3.7" {...stroke}/><path d="M7 26h28c4.5 0 7 2.1 7 5.2 0 3-2.3 5.3-5.4 5.3-2.5 0-4.5-1.4-5.3-3.5" {...stroke}/><path d="M7 34h14" {...stroke}/><circle cx="38" cy="11" r="2" fill="currentColor" opacity=".2"/></svg>;
     if (type === "ground") return <svg {...common}><path d="M24 39V18" {...stroke}/><path d="M24 25c-7-1-11-5.3-11-12 7.3.2 11.5 4 11.5 10.5" fill="currentColor" opacity=".12"/><path d="M24 25c-7-1-11-5.3-11-12 7.3.2 11.5 4 11.5 10.5" {...stroke}/><path d="M24 31c1.5-7 6-10.8 13-10.5-.7 7.2-5 11-13 12" fill="currentColor" opacity=".12"/><path d="M24 31c1.5-7 6-10.8 13-10.5-.7 7.2-5 11-13 12" {...stroke}/><path d="M15 39h18" {...stroke} opacity=".45"/></svg>;

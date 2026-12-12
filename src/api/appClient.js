@@ -3,7 +3,7 @@ import { computeAssessmentResult } from "@/lib/assessmentScoring";
 
 // Compatibility adapter: existing pages keep the Base44-style API while the
 // actual data, auth, and server functions run through Supabase.
-const tableFor = (name) => ({
+const tables = {
   Assessment: "assessments",
   GuestAssessment: "guest_assessments",
   CommunityPost: "community_posts",
@@ -12,7 +12,8 @@ const tableFor = (name) => ({
   Report: "reports",
   ContactRequest: "contact_requests",
   User: "users",
-}[name] || name);
+};
+const tableFor = (name) => tables[name] || name;
 
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -203,36 +204,37 @@ const currentAppUser = async () => {
   };
 };
 
+function selectEntity(table) {
+  const source = supabase.from(table);
+  if (table === "assessments") {
+    return source.select("id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language");
+  }
+  if (table === "guest_assessments") {
+    return source.select("id,created_date,updated_date,risk_level,risk_score,language");
+  }
+  return source.select("*");
+}
+
 const entity = (name) => {
   const table = tableFor(name);
   return {
     async list(order = "-created_date", limit = 50) {
       if (table === "assessments") await claimPendingGuestScores();
       const field = order.replace(/^-/, "");
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      let query = supabase.from(table).select(columns);
+      let query = selectEntity(table);
       query = query.order(field, { ascending: !order.startsWith("-") });
       const { data, error } = await query.limit(limit);
       if (error) throw error;
       if (table === "assessments") {
         const { data: shared, error: sharedError } = await supabase.rpc("get_my_guest_score_shares");
         if (sharedError) throw sharedError;
-        return [...(data || []), ...(shared || []).map((item) => ({ ...item, created_date: item.created_at, screening_type: "wellbeing", analysis_source: "guest-shared", ai_summary: "Guest-shared risk score", is_shared_guest_score: true }))].sort((a,b) => new Date(b.created_date)-new Date(a.created_date)).slice(0,limit);
+        return [...(data || []), ...(shared || []).map((item) => ({ ...item, created_date: item.created_at, screening_type: "wellbeing", analysis_source: "guest-shared", ai_summary: "Guest-shared risk score", is_shared_guest_score: true }))].sort((a,b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime()).slice(0,limit);
       }
       return data || [];
     },
     async filter(filters = {}, order = "created_date", limit = 100) {
       const field = order.replace(/^-/, "");
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      let query = supabase.from(table).select(columns);
+      let query = selectEntity(table);
       for (const [key, value] of Object.entries(filters)) query = query.eq(key, value);
       query = query.order(field, { ascending: !order.startsWith("-") });
       const { data, error } = await query.limit(limit);
@@ -240,12 +242,7 @@ const entity = (name) => {
       return data || [];
     },
     async get(id) {
-      const columns = table === "assessments"
-        ? "id,created_date,updated_date,created_by_id,risk_level,risk_score,screening_type,analysis_source,language"
-        : table === "guest_assessments"
-          ? "id,created_date,updated_date,risk_level,risk_score,language"
-          : "*";
-      const { data, error } = await supabase.from(table).select(columns).eq("id", id).maybeSingle();
+      const { data, error } = await selectEntity(table).eq("id", id).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       const privateResult = table === "assessments" ? getCachedPrivateAssessment(id) : null;
@@ -291,7 +288,16 @@ const entity = (name) => {
   };
 };
 
-const entities = new Proxy({}, { get: (_, name) => entity(name) });
+const entities = {
+  Assessment: entity("Assessment"),
+  GuestAssessment: entity("GuestAssessment"),
+  CommunityPost: entity("CommunityPost"),
+  CommunityComment: entity("CommunityComment"),
+  EmergencyResource: entity("EmergencyResource"),
+  Report: entity("Report"),
+  ContactRequest: entity("ContactRequest"),
+  User: entity("User"),
+};
 
 async function localScreeningAssessment(payload, { isGuest = false } = {}) {
   const result = computeAssessmentResult(payload.answers || [], payload.language || "th");
@@ -645,6 +651,11 @@ const auth = {
   redirectToLogin(returnTo = "/") {
     window.location.hash = `/login?returnTo=${encodeURIComponent(returnTo)}`;
   },
+  /**
+   * @param {import("@supabase/supabase-js").Provider} [provider]
+   * @param {string} [returnTo]
+   * @param {number} [age]
+   */
   async loginWithProvider(provider = "google", returnTo = "/", age) {
     try {
       if (age !== undefined && (!Number.isInteger(age) || age < 13 || age > 120)) throw new Error("A valid age of 13 or older is required.");

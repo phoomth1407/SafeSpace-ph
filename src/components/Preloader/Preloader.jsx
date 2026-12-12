@@ -19,6 +19,7 @@ export default function Preloader({ onComplete }) {
   const shieldRef = useRef(null);
   const cursorRef = useRef(null);
   const ringRef = useRef(null);
+  const enableSoundRef = useRef(null);
   const soundOnRef = useRef(false);
   const startedRef = useRef(false);
   const [gone, setGone] = useState(false);
@@ -304,14 +305,14 @@ export default function Preloader({ onComplete }) {
       o.stop(now + .52);
     }
 
-    function enableSound() {
+    enableSoundRef.current = () => {
       soundOnRef.current = true;
       setSoundOn(true);
       const ctx = getAudioContext();
       if (!ctx) return;
       playTone(440, .12, "sine", .075);
       playTone(660, .16, "sine", .065, .08);
-    }
+    };
 
     function exit() {
       playWhoosh();
@@ -457,12 +458,13 @@ export default function Preloader({ onComplete }) {
         className={`sound-toggle${soundOn ? "" : " off"}`}
         onClick={(e) => {
           e.stopPropagation();
-          if (!soundOnRef.current) enableSound();
+          if (!soundOnRef.current) enableSoundRef.current?.();
           else {
             soundOnRef.current = false;
             setSoundOn(false);
           }
         }}
+        aria-pressed={soundOn}
         aria-label="Toggle sound"
         type="button"
       >

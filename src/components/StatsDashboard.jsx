@@ -45,7 +45,7 @@ function TrendBadge({ value, positive, label }) {
   );
 }
 
-function ChartTooltip({ active, payload, label, isLight, suffix = "" }) {
+function ChartTooltip({ active = false, payload = [], label = "", isLight, suffix = "" }) {
   if (!active || !payload?.length) return null;
 
   const value = Number(payload[0].value);

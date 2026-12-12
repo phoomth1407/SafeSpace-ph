@@ -26,7 +26,7 @@ export default function History() {
       try {
         const data = await appClient.entities.Assessment.list("-created_date", 20);
         setAssessments(data);
-      } catch (err) {
+      } catch {
         setAssessments([]);
         setLoadError(true);
       } finally { setLoading(false); }
@@ -47,7 +47,7 @@ export default function History() {
       await appClient.entities.Assessment.delete(deleteTarget.id);
       setAssessments((current) => current.filter((item) => item.id !== deleteTarget.id));
       setDeleteTarget(null);
-    } catch (err) { setDeleteError(true); }
+    } catch { setDeleteError(true); }
     finally { setDeletingId(null); }
   };
 
@@ -84,7 +84,7 @@ export default function History() {
     );
   }
 
-  const trendData = [...assessments].sort((a, b) => new Date(a.created_date) - new Date(b.created_date)).map((a) => ({
+  const trendData = [...assessments].sort((a, b) => new Date(a.created_date).getTime() - new Date(b.created_date).getTime()).map((a) => ({
     score: a.risk_score || 0,
     date: new Date(a.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short" }),
     risk: a.risk_level,
@@ -172,7 +172,7 @@ export default function History() {
                           contentStyle={{ borderRadius: 14, border: "1px solid rgba(148,163,184,.18)", background: "rgba(15,23,42,.94)", fontSize: 12, color: "#e2e8f0", boxShadow: "0 18px 45px rgba(2,6,23,.35)" }}
                           formatter={(value) => [value + "/100", lang === "en" ? "Condition score" : "คะแนนสภาวะ"]}
                         />
-                        <Area type="natural" dataKey="score" stroke="#7dd3fc" strokeWidth={3} fill="url(#historyScoreGradient)" dot={{ r: 3, strokeWidth: 2, fill: "#0f172a", stroke: "#7dd3fc" }} activeDot={{ r: 5, strokeWidth: 2 }} isAnimationActive="auto" animationDuration={1300} animationBegin={120} animationEasing="ease-out" />
+                        <Area type="natural" dataKey="score" stroke="#7dd3fc" strokeWidth={3} fill="url(#historyScoreGradient)" dot={{ r: 3, strokeWidth: 2, fill: "#0f172a", stroke: "#7dd3fc" }} activeDot={{ r: 5, strokeWidth: 2 }} animationDuration={1300} animationBegin={120} animationEasing="ease-out" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>

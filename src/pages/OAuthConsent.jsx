@@ -36,6 +36,7 @@ export default function OAuthConsent() {
         // bearer token) so the server can list the granted tools for a
         // signed-in user — the same auth the approve/deny call sends; without
         // it the display request is anonymous and shows no tools.
+        /** @type {Record<string, string>} */
         const infoHeaders = {};
         if (appParams.token) infoHeaders.Authorization = "Bearer " + appParams.token;
         const res = await fetch(
@@ -73,7 +74,7 @@ export default function OAuthConsent() {
           return;
         }
         setInfo(data);
-      } catch (e) {
+      } catch {
         setError("Could not load this authorization request. Please try again.");
       } finally {
         if (!redirecting) setChecking(false);
@@ -114,7 +115,7 @@ export default function OAuthConsent() {
         // Show a terminal reconnect state, not an impossible "try again".
         if ([400, 403, 404, 409].includes(res.status)) {
           let detail = "";
-          try { detail = (await res.json()).detail; } catch (_) { /* keep default */ }
+          try { detail = (await res.json()).detail; } catch { /* keep default */ }
           setReconnect(detail || "This authorization can no longer be completed. Reconnect from your AI client to try again.");
           setSubmitting(false);
           return;
