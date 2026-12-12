@@ -14,6 +14,7 @@ async function prepare(page, lang = "en") {
 
 test("device clear requires confirmation, removes only wellbeing keys and resets other tabs", async ({ page, context }) => {
   await prepare(page);
+  await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/#/settings");
   const action = page.getByRole("button", { name: "Clear my data on this device" });
   await expect(action).toBeVisible();

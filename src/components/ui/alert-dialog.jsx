@@ -29,12 +29,12 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 
 const AlertDialogContent = React.forwardRef(
   /**
-   * @param {React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>} props
+   * @param {React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & { overlayClassName?: string }} props
    * @param {React.ForwardedRef<React.ElementRef<typeof AlertDialogPrimitive.Content>>} ref
    */
-  ({ className, ...props }, ref) => (
+  ({ className, overlayClassName, ...props }, ref) => (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay className={overlayClassName} />
       <AlertDialogPrimitive.Content
         ref={ref}
         className={cn(

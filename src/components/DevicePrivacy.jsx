@@ -31,17 +31,17 @@ export default function DevicePrivacy({ onClear }) {
         <AlertDialogTrigger className="min-h-11 rounded-xl border border-violet-300 px-4 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 dark:text-violet-200 dark:hover:bg-violet-950">
           {en ? "Clear my data on this device" : "ล้างข้อมูลของฉันในอุปกรณ์นี้"}
         </AlertDialogTrigger>
-        <AlertDialogContent className="z-[150] max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+        <AlertDialogContent overlayClassName="z-[140] bg-slate-950/45 backdrop-blur-sm" className="z-[150] max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>{en ? "Clear local wellbeing data?" : "ล้างข้อมูลสุขภาวะในเบราว์เซอร์นี้หรือไม่"}</AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed text-slate-600 dark:text-slate-300">
-              {en ? "This permanently removes local results, drafts, guest moods and goals for everyone using this browser profile. Unclaimed guest scores can no longer be linked to an account here. You’ll stay signed in. Account data and scores already shared are unchanged."
-                : "ระบบจะลบผลประเมิน แบบประเมินที่ทำค้างไว้ อารมณ์ของผู้เยี่ยมชม และเป้าหมายในเครื่องของทุกคนที่ใช้โปรไฟล์เบราว์เซอร์นี้อย่างถาวร คะแนนผู้เยี่ยมชมที่ยังไม่ได้เชื่อมกับบัญชีจะเชื่อมภายหลังไม่ได้ คุณจะยังอยู่ในระบบ ข้อมูลในบัญชีและคะแนนที่แชร์ไปแล้วจะไม่เปลี่ยนแปลง"}
+              {en ? "This permanently removes local results, drafts, guest moods and goals for everyone using this browser profile. Unclaimed guest scores can no longer be linked to an account here. Account data, sign-in status and previously shared scores stay unchanged."
+                : "ระบบจะลบผลประเมิน แบบประเมินที่ทำค้างไว้ อารมณ์ของผู้เยี่ยมชม และเป้าหมายในเครื่องของทุกคนที่ใช้โปรไฟล์เบราว์เซอร์นี้อย่างถาวร คะแนนผู้เยี่ยมชมที่ยังไม่ได้เชื่อมกับบัญชีจะเชื่อมภายหลังไม่ได้ ข้อมูลในบัญชี สถานะการเข้าสู่ระบบ และคะแนนที่แชร์ไปแล้วจะไม่เปลี่ยนแปลง"}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{en ? "Cancel" : "ยกเลิก"}</AlertDialogCancel>
-            <AlertDialogAction className="bg-rose-700 text-white hover:bg-rose-800" onClick={clear}>
+            <AlertDialogCancel className="min-h-11">{en ? "Cancel" : "ยกเลิก"}</AlertDialogCancel>
+            <AlertDialogAction className="min-h-11 bg-rose-700 text-white hover:bg-rose-800" onClick={clear}>
               {en ? "Clear local data" : "ยืนยันการล้างข้อมูล"}
             </AlertDialogAction>
           </AlertDialogFooter>
