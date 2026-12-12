@@ -1,3 +1,4 @@
+import FrameTiming from "@/components/FrameTiming";
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
@@ -48,6 +49,8 @@ export default function AdvancedGraphicsSettings() {
         <button type="button" onClick={() => setQuality("auto")} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-violet-300 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300"><Sparkles className="h-3.5 w-3.5" />{en ? "Switch back to Auto" : "กลับไปโหมดอัตโนมัติ"}</button>
       </div>
     </header>
+
+    <FrameTiming />
 
     <section className="rounded-3xl border border-slate-200/80 bg-white/80 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900/65 md:p-6" aria-labelledby="particle-physics-title">
       <div className="mb-4"><h2 id="particle-physics-title" className="text-lg font-bold text-slate-900 dark:text-white">{en ? "Particle physics & feel" : "ฟิสิกส์และสัมผัสของอนุภาค"}</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{en ? "Tune how the dots scatter, drift, and settle." : "ปรับการแตกกระจาย ล่องลอย และค่อย ๆ สงบนิ่งของจุดแสง"}</p></div>

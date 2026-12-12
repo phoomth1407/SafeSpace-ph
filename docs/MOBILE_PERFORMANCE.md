@@ -1,8 +1,10 @@
-# Mobile frame timing
+# Frame timing on desktop and mobile
 
-## Checking a phone
+## Checking your device
 
-Select Auto in Settings. Visit Home, pause there, scroll through the page, then open Toolkit and return to Settings. Graphics & performance shows recent timing for the background, scrolling and navigation. A dash means no sample has finished. Reduced motion turns off the sampler. No samples leave the page or survive a reload.
+Open **Settings → Graphics & performance → Frame timing on this device** or **Advanced graphics**. All graphics modes support measurement. Stay still for a few seconds, scroll, then visit another page and return. **Measure again** clears the previous readings and starts a fresh round. Changing presets or active custom controls also restarts sampling.
+
+Mobile Auto begins after startup. Other modes start when you visit either settings page and keep measuring across navigation. The sampler pauses when the tab is hidden or reduced motion is on. Samples stay in memory and disappear on reload. Only mobile Auto can adjust effects based on timings.
 
 The readings estimate browser animation callbacks per second. The p95 value is the frame interval that 95% of sampled intervals were at or below. Smaller intervals usually feel smoother. This measurement cannot identify GPU bottlenecks or guarantee a display refresh rate.
 

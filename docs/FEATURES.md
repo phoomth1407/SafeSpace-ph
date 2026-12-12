@@ -11,9 +11,9 @@ Frontend reviewed on 12 December 2026. The last documented Supabase inventory is
 
 ## Shared devices and graphics
 
-- In Settings, guests and account holders can choose **Clear my data on this device**. The confirmation covers everyone using the same browser profile. It removes cached assessment details, drafts, guest results, pending guest score links, guest moods and weekly goals. Open SafeSpace tabs reset their local views. Sign out separately on a shared device.
+- At the bottom of Settings, guests and account holders can choose **Clear my data on this device**. The confirmation covers everyone using the same browser profile. It removes cached assessment details, drafts, guest results, pending guest score links, guest moods and weekly goals. Open SafeSpace tabs reset their local views. Sign out separately on a shared device.
 - Account history, previously shared scores, sign-in, preferences, pins, mixes and uploaded audio remain. Clear site data through the browser to remove other browser storage.
-- Mobile Auto shows recent background, scrolling and page-change frame timing in Settings. See [mobile measurements](MOBILE_PERFORMANCE.md).
+- Graphics & performance and Advanced graphics show browser frame timing on desktop and mobile for every graphics mode. Only mobile Auto adjusts effects based on these readings. See [mobile measurements](MOBILE_PERFORMANCE.md).
 
 ## Assessment and history
 - General wellbeing assessment with age context, policy acknowledgement, and sensitive-data consent.

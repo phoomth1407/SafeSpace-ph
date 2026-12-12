@@ -1,5 +1,5 @@
-import { sampleMobileFrames } from "@/lib/mobileFrames";
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { sampleFrames } from "@/lib/mobileFrames";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { isMobileDevice } from "@/lib/desktopMode";
 
 const STORAGE_KEY = "safespace_graphics_quality";
@@ -119,6 +119,10 @@ export function PerformanceSettingsProvider({ children, booted = true }) {
   const [advancedGraphics, setAdvancedGraphicsState] = useState(readAdvancedGraphics);
   const [profile, setProfile] = useState(detectDeviceProfile);
   const [samples, setSamples] = useState({});
+  const [timingRequested, setTimingRequested] = useState(false);
+  const [round, setRound] = useState(0);
+  const startTiming = useCallback(() => setTimingRequested(true), []);
+  const restartTiming = useCallback(() => setRound(current => current + 1), []);
   const [constrained, setConstrained] = useState(false);
   const mobileAuto = quality === "auto" && profile.mobile;
   const recommendedQuality = profile.mobile && constrained ? "low" : profile.quality;
@@ -127,14 +131,19 @@ export function PerformanceSettingsProvider({ children, booted = true }) {
     [profile, recommendedQuality]
   );
 
+  // Keep the bounded sampler alive across navigation so users can return
+  // to Settings to read page-change timings. Only mobile Auto may adapt.
+  const timingEnabled = booted && (mobileAuto || timingRequested) && !profile.reducedMotion;
+  const customSettings = quality === "custom" ? advancedGraphics : null;
   useEffect(() => {
-    if (!booted || !mobileAuto || profile.reducedMotion) return;
+    setSamples({});
+    if (!timingEnabled) return;
     let strained = 0;
-    return sampleMobileFrames((activity, sample) => {
+    return sampleFrames((activity, sample) => {
       setSamples(current => ({ ...current, [activity]: sample }));
-      if (sample.strained && ++strained >= 2) setConstrained(true);
+      if (mobileAuto && sample.strained && ++strained >= 2) setConstrained(true);
     });
-  }, [booted, mobileAuto, profile.reducedMotion]);
+  }, [timingEnabled, mobileAuto, quality, customSettings, recommendedQuality, round]);
   const activeAdvancedGraphics = quality === "auto"
     ? recommendedAdvancedGraphics
     : quality === "custom"
@@ -174,13 +183,16 @@ export function PerformanceSettingsProvider({ children, booted = true }) {
     quality,
     setQuality,
     samples,
+    startTiming,
+    restartTiming,
+    reducedMotion: profile.reducedMotion,
     activeQuality,
     recommendedQuality,
     advancedGraphics,
     setAdvancedGraphics,
     activeAdvancedGraphics,
     recommendedAdvancedGraphics,
-  }), [quality, samples, activeQuality, recommendedQuality, advancedGraphics, activeAdvancedGraphics, recommendedAdvancedGraphics]);
+  }), [quality, samples, startTiming, restartTiming, profile.reducedMotion, activeQuality, recommendedQuality, advancedGraphics, activeAdvancedGraphics, recommendedAdvancedGraphics]);
   return <PerformanceSettingsContext.Provider value={value}>{children}</PerformanceSettingsContext.Provider>;
 }
 

@@ -1,3 +1,4 @@
+import FrameTiming from "@/components/FrameTiming";
 import DevicePrivacy from "@/components/DevicePrivacy";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,7 +18,7 @@ const localDateString = (date = new Date()) => `${date.getFullYear()}-${String(d
 export default function SharingPreferences({ onClear }) {
   const { isAuthenticated, user, checkUserAuth } = useAuth();
   const { lang } = useTranslation();
-  const { quality, setQuality, samples, activeQuality, recommendedQuality, recommendedAdvancedGraphics } = usePerformanceSettings();
+  const { quality, setQuality, activeQuality, recommendedQuality, recommendedAdvancedGraphics } = usePerformanceSettings();
   const navigate = useNavigate();
   const en = lang === "en";
   const todayString = localDateString();
@@ -203,8 +204,6 @@ export default function SharingPreferences({ onClear }) {
       <div><p className="text-xs uppercase tracking-wider text-violet-500 font-semibold">SafeSpace</p><h1 className="text-2xl font-bold text-slate-900 dark:text-white">{en ? "Settings" : "ตั้งค่า"}</h1></div>
     </header>
 
-    <DevicePrivacy onClear={onClear} />
-
     {profileConfirm && createPortal(<div role="presentation" className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/55 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingProfile) setProfileConfirm(null); }}>
       <section role="alertdialog" aria-modal="true" aria-labelledby="profile-confirm-title" aria-describedby="profile-confirm-description" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-violet-200 bg-white shadow-2xl shadow-violet-950/20 dark:border-violet-400/20 dark:bg-slate-900">
         <div className="bg-gradient-to-br from-violet-100 via-indigo-50 to-sky-50 p-6 dark:from-violet-500/15 dark:via-indigo-500/10 dark:to-slate-900 sm:p-7">
@@ -251,23 +250,7 @@ export default function SharingPreferences({ onClear }) {
         })}
       </div>
       <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Sparkles className="w-4 h-4" />{en ? `Active rendering base: ${optionLabels[activeQuality]}` : `พื้นฐานการเรนเดอร์ที่ใช้อยู่: ${optionLabels[activeQuality]}`}</p>
-      {mobileDevice && quality === "auto" && (
-        <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-          <h3 className="font-semibold">{en ? "Frame timing on this device" : "การแสดงผลบนอุปกรณ์นี้"}</h3>
-          <p className="my-2 text-xs leading-relaxed">{en
-            ? "Auto samples browser frames during this visit and reduces effects if several samples are slow. Scroll and switch pages to see estimates. Timing stays on this device."
-            : "โหมดอัตโนมัติจะสุ่มวัดเฟรมในเบราว์เซอร์และลดเอฟเฟกต์เมื่อพบว่าช้าหลายครั้ง ลองเลื่อนและเปลี่ยนหน้าเพื่อดูค่าประมาณ ข้อมูลนี้อยู่ในเครื่องเฉพาะครั้งนี้"}</p>
-          <dl className="space-y-1">
-            {Object.entries(en ? { background: "Background", scroll: "Scrolling", transition: "Page changes" }
-              : { background: "พื้นหลัง", scroll: "การเลื่อน", transition: "เปลี่ยนหน้า" }).map(([key, label]) => (
-              <div key={key} className="flex flex-wrap justify-between gap-1">
-                <dt>{label}</dt>
-                <dd className="tabular-nums">{samples[key] ? `${samples[key].fps} fps · p95 ${samples[key].p95} ms` : "—"}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
+      <FrameTiming />
     </section>
 
     {mobileDevice && <section className="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900/80 md:p-8" aria-labelledby="desktop-mode-title">
@@ -310,6 +293,8 @@ export default function SharingPreferences({ onClear }) {
       </div>
       {!isAuthenticated ? <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 text-sm text-slate-600 dark:text-slate-300">{en ? "Sign in to delete your account data." : "เข้าสู่ระบบเพื่อลบข้อมูลบัญชีของคุณ"} <Link className="font-semibold text-violet-600 dark:text-violet-300 underline underline-offset-2" to="/login?returnTo=/settings">{en ? "Sign in" : "เข้าสู่ระบบ"}</Link></div> : <button type="button" onClick={() => { setDeleteConfirmation(""); setDeleteError(""); setShowDeleteDialog(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-800 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20"> <Trash2 className="h-4 w-4" />{en ? "Delete account and data" : "ลบบัญชีและข้อมูล"}</button>}
     </section>
+
+    <DevicePrivacy onClear={onClear} />
 
     {showDeleteDialog && isAuthenticated && createPortal(<div role="presentation" className="fixed inset-0 z-[120] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/65 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingAccount) setShowDeleteDialog(false); }}>
       <section role="alertdialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-description delete-account-caveat" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-rose-200 bg-white p-6 shadow-2xl dark:border-rose-500/30 dark:bg-slate-900 sm:p-8">

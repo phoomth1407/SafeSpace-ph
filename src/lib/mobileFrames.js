@@ -9,7 +9,9 @@ export function summarizeFrames(gaps) {
   return { fps, p95, strained: fps < 45 && slow >= gaps.length * 0.2 };
 }
 
-export function sampleMobileFrames(onSample) {
+export const PAGE_CHANGE_EVENT = "safespace:page-change";
+
+export function sampleFrames(onSample) {
   let request = 0;
   let timer = 0;
   let activity;
@@ -55,14 +57,14 @@ export function sampleMobileFrames(onSample) {
     if (!document.hidden) scheduleBackground();
   }
   window.addEventListener("scroll", scroll, { passive: true });
-  window.addEventListener("hashchange", transition);
+  window.addEventListener(PAGE_CHANGE_EVENT, transition);
   document.addEventListener("visibilitychange", visibility);
   scheduleBackground();
   return () => {
     window.clearTimeout(timer);
     cancelAnimationFrame(request);
     window.removeEventListener("scroll", scroll);
-    window.removeEventListener("hashchange", transition);
+    window.removeEventListener(PAGE_CHANGE_EVENT, transition);
     document.removeEventListener("visibilitychange", visibility);
   };
 }
