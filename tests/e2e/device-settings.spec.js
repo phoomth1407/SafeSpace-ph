@@ -111,3 +111,43 @@ test("the opening sound can be switched on and off without throwing", async ({ p
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   expect(errors).toEqual([]);
 });
+
+test("desktop Advanced shows fresh frame timing across Settings links and keeps privacy last", async ({ page }) => {
+  await prepare(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("safespace_graphics_quality", "custom");
+    localStorage.setItem("safespace_advanced_graphics_v1", JSON.stringify({ baseQuality: "ultra" }));
+  });
+  await page.goto("/#/settings");
+  const panel = page.getByRole("region", { name: "Frame timing on this device" });
+  const reading = /\d+ fps · p95 \d+ ms/;
+  const row = label => panel.getByText(label, { exact: true }).locator("..").locator("dd");
+  await expect(page.getByRole("radio", { name: /^Advanced/ })).toHaveAttribute("aria-checked", "true");
+  await expect(panel).toBeVisible();
+  await expect(row("Background")).toHaveText(reading);
+  await page.evaluate(() => window.scrollTo(0, 480));
+  await expect(row("Scrolling")).toHaveText(reading);
+  await page.getByRole("radio", { name: /^Advanced/ }).click();
+  await expect(page.getByRole("heading", { name: "Advanced graphics" })).toBeVisible();
+  await expect(row("Page changes")).toHaveText(reading);
+  await panel.getByRole("button", { name: "Measure again" }).click();
+  await expect(row("Page changes")).toHaveText("Open another page");
+  await page.getByRole("link", { name: "Back to Settings" }).click();
+  await expect(row("Page changes")).toHaveText(reading);
+  await expect(page.locator("html")).toHaveAttribute("data-graphics-quality", "ultra");
+  const privacy = page.getByRole("heading", { name: "Shared-device privacy" });
+  await expect(privacy).toBeVisible();
+  expect(await privacy.evaluate(el => el.closest("section").nextElementSibling === null)).toBe(true);
+});
+
+test("Thai frame timing explains paused readings when reduced motion is on", async ({ page }) => {
+  await prepare(page, "th");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/#/settings");
+  const panel = page.getByRole("region", { name: "เวลาแสดงผลต่อเฟรมบนอุปกรณ์นี้" });
+  await expect(panel).toContainText("หยุดวัดชั่วคราว");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(panel.getByRole("button", { name: "วัดอีกครั้ง" })).toBeVisible();
+  expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(360);
+});

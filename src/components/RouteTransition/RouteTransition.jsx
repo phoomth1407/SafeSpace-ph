@@ -1,3 +1,4 @@
+import { PAGE_CHANGE_EVENT } from "@/lib/mobileFrames";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "@/lib/i18n";
@@ -34,29 +35,25 @@ export default function RouteTransition() {
   const { pathname } = useLocation();
   const { lang } = useTranslation();
   const veilRef = useRef(null);
-  const nameRef = useRef(null);
   const ringRef = useRef(null);
   const barRef = useRef(null);
   const fillRef = useRef(null);
-  const first = useRef(true);
+  const previousPath = useRef(pathname);
   const timers = useRef([]);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return undefined;
-    }
+    if (previousPath.current === pathname) return undefined;
+    previousPath.current = pathname;
+    // Router links use pushState, which does not emit a native hashchange.
+    window.dispatchEvent(new Event(PAGE_CHANGE_EVENT));
 
     const veil = veilRef.current;
     const ring = ringRef.current;
     const bar = barRef.current;
     const fill = fillRef.current;
-    const name = nameRef.current;
-    if (!veil || !ring || !bar || !fill || !name) return undefined;
+    if (!veil || !ring || !bar || !fill) return undefined;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const destination = getRouteName(pathname, lang);
-    name.textContent = destination;
 
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
@@ -106,7 +103,7 @@ export default function RouteTransition() {
       timers.current.forEach(window.clearTimeout);
       timers.current = [];
     };
-  }, [pathname, lang]);
+  }, [pathname]);
 
   return (
     <>
@@ -132,7 +129,7 @@ export default function RouteTransition() {
           </div>
           <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
             <p className="veil__label">{lang === "th" ? "กำลังเปิด" : "Opening"}</p>
-            <p className="veil__name" ref={nameRef}>Home</p>
+            <p className="veil__name">{getRouteName(pathname, lang)}</p>
           </div>
         </div>
       </div>
