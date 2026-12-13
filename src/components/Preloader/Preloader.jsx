@@ -78,8 +78,8 @@ function Dawn() {
   );
 }
 
-// Chimes are synthesised only after a user gesture. Closing the context
-// also cancels scheduled notes when the intro is skipped or muted.
+// Schedule once on the audio clock. If autoplay is blocked, the clock
+// waits at the first note until the browser accepts a user gesture.
 function startChime() {
   const audio = new AudioContext();
   void audio.resume().catch(() => {});
@@ -103,8 +103,7 @@ export default function Preloader({ onComplete }) {
   const thai = lang === "th";
   const { activeQuality, reducedMotion } = usePerformanceSettings();
   const dialog = useRef(null);
-  const sound = useRef(null);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [soundUnavailable, setSoundUnavailable] = useState(false);
   const duration = activeQuality === "low" ? 3400 : 4800;
 
@@ -125,18 +124,31 @@ export default function Preloader({ onComplete }) {
     return () => window.clearTimeout(timeout);
   }, [onComplete, duration]);
 
-  useEffect(() => () => { void sound.current?.close(); }, []);
+  useEffect(() => {
+    const intro = dialog.current;
+    if (!soundOn || reducedMotion || !intro?.open) return;
 
-  function toggleSound() {
-    if (sound.current) {
-      void sound.current.close();
-      sound.current = null;
-    } else {
-      try { sound.current = startChime(); }
-      catch { setSoundUnavailable(true); }
+    let audio;
+    try {
+      audio = startChime();
+    } catch {
+      setSoundUnavailable(true);
+      return;
     }
-    setSoundOn(Boolean(sound.current));
-  }
+
+    function resume(event) {
+      if (audio.state !== "suspended" || event.key === "Escape" || event.target.closest("button")) return;
+      void audio.resume().catch(() => {});
+    }
+
+    intro.addEventListener("click", resume);
+    intro.addEventListener("keydown", resume);
+    return () => {
+      intro.removeEventListener("click", resume);
+      intro.removeEventListener("keydown", resume);
+      void audio.close().catch(() => {});
+    };
+  }, [soundOn, reducedMotion]);
 
   if (reducedMotion) return null;
   return (
@@ -159,7 +171,7 @@ export default function Preloader({ onComplete }) {
           {thai ? "ข้าม" : "Skip"} <SkipForward size={15} aria-hidden="true" />
         </button>
         {!soundUnavailable && (
-          <button type="button" onClick={toggleSound} aria-pressed={soundOn}
+          <button type="button" onClick={() => setSoundOn(on => !on)} aria-pressed={soundOn}
             aria-label={thai ? "เปิดหรือปิดเสียง" : "Toggle sound"}>
             {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>

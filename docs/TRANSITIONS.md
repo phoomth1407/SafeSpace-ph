@@ -9,7 +9,7 @@ SafeSpace currently has two separate transition systems. They should not be trea
 On the first visit in a tab, `src/components/Preloader/Preloader.jsx` plays a 4.8-second sunrise over a mountain lake. Two light trails meet at the heart of the SafeSpace mark. The app starts underneath the intro. The animation runs on its own timeline and makes no estimate of network progress.
 
 - **Skip** or **Escape** dismisses the intro immediately. The native dialog keeps keyboard focus inside while it plays.
-- Sound starts muted. Enabling sound plays a short Web Audio chime. Closing or muting the intro stops it.
+- The opening chime is on by default. If the browser blocks autoplay, tap the scene or press a key during the intro to start it. Muting, skipping or closing the intro stops the chime.
 - Low graphics uses a shorter 3.4-second reveal with fixed landscape layers. Reduced motion bypasses the intro.
 - `Preloader.css` selects the portrait or landscape WebP pair in `public/intro/` and animates each layer independently. Both layers share a waterline at 73.2% of the viewport height. A gradient stays visible if the images are unavailable.
 - `src/App.jsx` stores `safespace:booted=1` in session storage after completion or dismissal. Open the URL in a fresh browser tab to review the sequence.
