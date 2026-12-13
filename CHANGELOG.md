@@ -1,5 +1,9 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Opening animation
+
+- Replaced the rolling counter with a skippable lake sunrise and animated SafeSpace emblem. Added portrait artwork, Thai copy, an optional chime and a reduced-motion bypass.
+
 ## 2026-12-13 — Keyboard navigation
 
 - Added Quick jump in English and Thai, a skip-to-content button and keyboard navigation for the page links and language picker.
