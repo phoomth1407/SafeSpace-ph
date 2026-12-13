@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
-import { ArrowRight, ClipboardList, Mail, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, ClipboardList, Languages, Mail, Search, SlidersHorizontal, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "@/lib/i18n";
 
@@ -20,6 +20,7 @@ export default function QuickNavigation({ links, focusContent }) {
     ...links,
     { to: "/assessment", icon: ClipboardList, label: en ? "Assessment" : "แบบประเมิน" },
     { to: "/settings/graphics", icon: SlidersHorizontal, label: en ? "Advanced graphics" : "กราฟิกขั้นสูง" },
+    { to: "/language", icon: Languages, label: en ? "Choose language" : "เลือกภาษา" },
     { to: "/contact-admin", icon: Mail, label: en ? "Contact Admin" : "ติดต่อผู้ดูแล" },
   ];
 

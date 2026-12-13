@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Language selection and Set a thought down
+
+- Matched the language screen to the sunrise opening. Reopen it from Quick jump or `#/language` even after choosing a language.
+- Added four illustrated scenes with interactive particles that drift in wind, float on water, plant flowers or gather into a heart. Playback includes pause, replay, skip and a still alternative for reduced motion.
+
 ## 2026-12-14 — Opening animation
 
 - Replaced the rolling counter with a skippable lake sunrise and animated SafeSpace emblem. Added portrait artwork, Thai copy, an optional chime and a reduced-motion bypass.

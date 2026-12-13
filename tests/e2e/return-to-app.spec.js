@@ -88,8 +88,19 @@ test("language selection and theme still work without local storage", async ({ p
   });
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
-  await page.getByRole("button", { name: "เข้าใช้งาน" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator(".home-page")).toBeVisible();
   await page.getByTitle("Toggle theme").first().click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("a returning visitor can reopen the language screen and switch to Thai", async ({ page }) => {
+  await page.goto("/#/language");
+  await expect(page.getByRole("button", { name: /English/ })).toHaveAttribute("aria-pressed", "true");
+  const thai = page.getByRole("button", { name: /ภาษาไทย/ });
+  await thai.press("Enter");
+  await expect(thai).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "เข้าใช้งาน", exact: true }).click();
+  await expect(page.locator(".home-page")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("safespace_lang"))).toBe("th");
 });
