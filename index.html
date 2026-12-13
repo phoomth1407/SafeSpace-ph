@@ -11,9 +11,33 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' https://api.pwnedpasswords.com https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.mymemory.translated.net; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
     <link rel="manifest" href="%BASE_URL%manifest.json" />
     <title>SafeSpace</title>
+    <style>
+      #ss-start {
+        display: grid; place-content: center; justify-items: center; gap: .75rem;
+        min-height: 100vh; min-height: 100dvh; padding-inline: 1rem; box-sizing: border-box;
+        color: #243357; background: radial-gradient(ellipse at 50% 70%, #fff1e4, #e3ebff);
+        font: 16px/1.6 system-ui, sans-serif; text-align: center;
+      }
+      #ss-start strong { font-size: 1.55rem; }
+      #ss-start a { color: #fff; background: #503ca0; border-radius: 2rem; padding: .65rem 1.3rem; }
+      #ss-start:not(.failed) a { animation: ss-show-retry 0s 8s backwards; }
+      @keyframes ss-show-retry { from { visibility: hidden; } }
+      @media (prefers-color-scheme: dark) {
+        #ss-start { color: #eef3ff; background: radial-gradient(ellipse at 50% 70%, #2c3461, #0a1120); }
+      }
+    </style>
+    <script defer src="/startup.js"></script>
   </head>
   <body class="ss-fx">
-    <div id="root"></div>
+    <div id="root">
+      <div id="ss-start">
+        <img src="%BASE_URL%icons/safespace-icon.svg" width="56" height="56" alt="" />
+        <strong>SafeSpace</strong>
+        <p role="status">Opening SafeSpace…<br /><span lang="th">กำลังเปิด SafeSpace…</span></p>
+        <a href="?ss_retry=manual">Try again / <span lang="th">ลองอีกครั้ง</span></a>
+        <noscript>Enable JavaScript to open SafeSpace. / โปรดเปิดใช้งาน JavaScript</noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
