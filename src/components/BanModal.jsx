@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -54,7 +55,8 @@ export default function BanModal({ userId, onClose }) {
           onClick={onClose}
           className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 overflow-y-auto"
         >
-          <motion.div
+          <ModalFocus onEscape={banning ? null : onClose}>
+          <motion.div role="dialog" aria-modal="true" aria-label={t("ban.title")}
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
@@ -63,7 +65,7 @@ export default function BanModal({ userId, onClose }) {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-foreground">{t("ban.title")}</h3>
-              <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+              <button aria-label={lang === "en" ? "Close" : "ปิด"} onClick={onClose} className="text-muted-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -156,6 +158,7 @@ export default function BanModal({ userId, onClose }) {
               <p className="text-sm text-muted-foreground text-center py-4">{t("ban.notFound")}</p>
             )}
           </motion.div>
+          </ModalFocus>
         </motion.div>
       )}
     </AnimatePresence>,

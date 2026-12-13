@@ -699,3 +699,54 @@
     scroll-behavior: auto;
   }
 }
+
+/* Keep focused controls clear of the fixed header and phone navigation. */
+html { scroll-padding-block: 5rem 2rem; }
+:root :is(.site-header, .sound-player, .desktop-sidebar, .mobile-nav, .page-shell, footer, [role="dialog"], [role="alertdialog"])
+  :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 2px;
+}
+:root.dark :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline-color: #7dd3fc;
+}
+:root [role="dialog"] [role="region"][tabindex="0"]:focus-visible { outline-offset: -4px; }
+.page-shell:focus { outline: none; }
+.page-shell:focus-visible { outline: 3px solid #0ea5e9; outline-offset: -4px; }
+.skip-content {
+  position: fixed;
+  z-index: 390;
+  top: .5rem;
+  left: .75rem;
+  padding: .75rem 1rem;
+  background: #312e81;
+  border-radius: .75rem;
+  color: white;
+  transform: translateY(-160%);
+}
+.skip-content:focus { transform: none; }
+.quick-jump { min-height: 36px; padding: 0 .75rem; margin-left: 1rem; }
+@media (max-width: 1023px) {
+  .quick-jump { width: 36px; padding: 0; margin: 0; }
+  .desktop-centered-nav.nav-rail {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    flex: 0 1 auto;
+    margin-inline: auto;
+    overflow-x: auto;
+    justify-content: safe center;
+  }
+  .desktop-centered-nav .nav-link { font-size: 0; gap: 0; padding-inline: .6rem; }
+  .desktop-centered-nav .nav-link:focus-visible { outline-offset: -3px; }
+}
+@media (max-width: 767px) {
+  html { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 429px) {
+  .desktop-header-brand > span { display: none; }
+}
+@media (max-width: 360px) {
+  .site-header-inner { gap: 2px !important; }
+  .header-actions :is(button, a) { min-width: 32px !important; }
+}

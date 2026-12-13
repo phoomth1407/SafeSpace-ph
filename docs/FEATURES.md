@@ -9,6 +9,12 @@ Frontend reviewed on 12 December 2026. The last documented Supabase inventory is
 - Breathing, grounding, worry-release, and browser-generated ambient sound.
 - Thai/English, light/dark themes, reduced motion, and performance settings.
 
+## Keyboard navigation
+
+- Press **Ctrl+K** (**⌘K** on Mac) or choose the search icon in the app header. Type a page name, use **↑** and **↓** to select it and press **Enter** to open it. **Esc** dismisses Quick jump. The shortcut stays inactive in text fields and open dialogs.
+- Press **Tab** at the top of a page and **Enter** to skip to the main content. **Tab** and **Shift+Tab** move forward and back through controls.
+- In the main navigation, use the arrow keys, **Home** or **End** to focus a link and **Enter** to follow it. Use **Page Down** and **Page Up** to scroll focused policy text.
+
 ## Shared devices and graphics
 
 - At the bottom of Settings, guests and account holders can choose **Clear my data on this device**. The confirmation covers everyone using the same browser profile. It removes cached assessment details, drafts, guest results, pending guest score links, guest moods and weekly goals. Open SafeSpace tabs reset their local views. Sign out separately on a shared device.

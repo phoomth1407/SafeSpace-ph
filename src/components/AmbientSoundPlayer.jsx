@@ -196,6 +196,17 @@ export default function AmbientSoundPlayer() {
   const { t, lang } = useTranslation();
   const en = lang === "en";
   const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const closeButton = useRef(null);
+  const returnFocus = useRef(null);
+  const closePlayer = () => {
+    setOpen(false);
+    (returnFocus.current?.isConnected ? returnFocus.current : trigger.current)?.focus();
+    returnFocus.current = null;
+  };
+  useEffect(() => {
+    if (open) closeButton.current?.focus({ preventScroll: true });
+  }, [open]);
   const [playing, setPlaying] = useState(false);
   const [master, setMaster] = useState(0.6);
   const [timer, setTimer] = useState(0);
@@ -273,7 +284,10 @@ export default function AmbientSoundPlayer() {
   }, [volumes, master]);
 
   useEffect(() => {
-    const openPlayer = () => setOpen(true);
+    const openPlayer = () => {
+      if (document.activeElement instanceof HTMLElement) returnFocus.current = document.activeElement;
+      setOpen(true);
+    };
     window.addEventListener("safespace:open-sounds", openPlayer);
     return () => window.removeEventListener("safespace:open-sounds", openPlayer);
   }, []);
@@ -381,9 +395,13 @@ export default function AmbientSoundPlayer() {
   };
 
   return (
-    <>
+    <div className="sound-player" role="group" aria-label={t("sound.title")} onKeyDown={event => {
+      if (open && event.key === "Escape" && !event.nativeEvent.isComposing) closePlayer();
+    }}>
       <button
-        onClick={() => setOpen((v) => !v)}
+        ref={trigger}
+        aria-expanded={open}
+        onClick={() => open ? closePlayer() : setOpen(true)}
         aria-label={t("sound.title")}
         className="fixed right-4 bottom-20 md:bottom-6 z-[120] w-12 h-12 rounded-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center hover:scale-105 transition-transform"
       >
@@ -396,7 +414,7 @@ export default function AmbientSoundPlayer() {
             <div>
               <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("sound.title")}</h3>
             </div>
-            <button onClick={() => setOpen(false)} className="text-slate-500"><X className="w-4 h-4" /></button>
+            <button ref={closeButton} aria-label={en ? "Close sounds" : "ปิดหน้าต่างเสียง"} onClick={closePlayer} className="text-slate-500"><X className="w-4 h-4" /></button>
           </div>
 
           <div className="grid grid-cols-2 gap-2 mb-3">
@@ -475,6 +493,6 @@ export default function AmbientSoundPlayer() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

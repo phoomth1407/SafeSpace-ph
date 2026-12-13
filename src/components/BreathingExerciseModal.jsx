@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useMotionValue, useReducedMotion } from "framer-motion";
@@ -127,7 +128,8 @@ export default function BreathingExerciseModal({ open, onClose }) {
   const phase = phases[phaseIndex];
   return createPortal(
     <div className="wellness-modal-root fixed inset-0 z-[100] flex h-[100dvh] w-screen items-stretch justify-stretch overflow-hidden p-0">
-      <button aria-label={t("breath.close")} onClick={onClose} className="wellness-modal-backdrop absolute inset-0" />
+      <button aria-label={t("breath.close")} onClick={onClose} tabIndex={-1} className="wellness-modal-backdrop absolute inset-0" />
+      <ModalFocus onEscape={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="breath-modal-title" className="relative z-10 flex h-full w-full flex-col overflow-y-auto bg-[radial-gradient(ellipse_at_15%_15%,rgba(186,230,253,.75),transparent_38%),radial-gradient(ellipse_at_85%_80%,rgba(221,214,254,.8),transparent_40%),linear-gradient(145deg,#f8fbff,#f4f0ff_55%,#fff7f8)] px-5 py-5 text-slate-900 dark:bg-[radial-gradient(ellipse_at_15%_15%,rgba(14,116,144,.22),transparent_38%),radial-gradient(ellipse_at_85%_80%,rgba(91,33,182,.25),transparent_40%),linear-gradient(145deg,#081322,#11132d_55%,#1c1027)] dark:text-white sm:px-8 sm:py-7">
         <button type="button" aria-label={t("breath.close")} onClick={onClose} className="absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/70 text-slate-600 shadow-sm transition hover:bg-white dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800">
           <X className="h-5 w-5" />
@@ -177,6 +179,7 @@ export default function BreathingExerciseModal({ open, onClose }) {
           </section>
         </main>
       </div>
+      </ModalFocus>
     </div>,
     document.body
   );

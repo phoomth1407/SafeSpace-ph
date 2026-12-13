@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import QuickNavigation from "@/components/QuickNavigation";
+import { LanguagePicker, moveInNavigation } from "@/components/KeyboardNavigation";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
-import { Home, Users, Phone, History as HistoryIcon, Settings, Pin, LogIn, UserPlus, LogOut, Shield, Globe, Sun, Moon } from "lucide-react";
+import { Home, Users, Phone, History as HistoryIcon, Settings, Pin, LogIn, UserPlus, LogOut, Shield, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/AuthContext";
 import { useTranslation } from "@/lib/i18n";
@@ -19,14 +21,22 @@ export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, logout, user } = useAuth();
-  const { t, lang, setLang } = useTranslation();
+  const { t, lang } = useTranslation();
   const { theme, toggle } = useTheme();
   const [desktopMode, setDesktopMode] = useState(readDesktopMode);
   const [mobileDevice] = useState(isMobileDevice);
   const isAdmin = user?.role === "admin";
   const isStaff = isAdmin || user?.role === "tester";
   const pageTheme = location.pathname === "/" ? "ss-page-home" : location.pathname === "/history" ? "ss-page-history" : location.pathname === "/community" ? "ss-page-social" : location.pathname === "/resources" ? "ss-page-resources" : location.pathname === "/assessment" ? "ss-page-assessment" : location.pathname.startsWith("/result") ? "ss-page-result" : location.pathname === "/admin" ? "ss-page-admin" : "ss-page-default";
-  const [langOpen, setLangOpen] = useState(false);
+  const main = useRef(null);
+  const previousPath = useRef(location.pathname);
+  useEffect(() => {
+    if (previousPath.current === location.pathname) return;
+    previousPath.current = location.pathname;
+    if (!document.querySelector('[aria-modal="true"], [role="dialog"], [role="alertdialog"]')) {
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [location.pathname]);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [readerPolicy, setReaderPolicy] = useState(null);
   const policyDocuments = {
@@ -72,6 +82,16 @@ export default function Layout() {
     { to: "/settings", label: lang === "en" ? "Settings" : "ตั้งค่า", icon: Settings }
   ];
 
+  const navLabel = lang === "en" ? "Main navigation" : "เมนูหลัก";
+  const toolkit = { to: "/toolkit", label: lang === "en" ? "Toolkit" : "ชุดเครื่องมือ", icon: Pin };
+  const staff = { to: "/admin", label: user?.role === "tester" ? (lang === "en" ? "Tester dashboard" : "แดชบอร์ดผู้ทดสอบ") : t("nav.admin"), icon: Shield };
+  const destinations = [...navItems, ...(isStaff ? [staff] : []), toolkit];
+  const current = to => location.pathname === to || (to === "/settings" && location.pathname === "/settings/graphics");
+  const skipToContent = () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    main.current?.focus({ preventScroll: true });
+  };
+
   const handleLogout = () => {
     logout();
     navigate("/");
@@ -79,55 +99,49 @@ export default function Layout() {
 
   return (
     <div className={cn("min-h-screen relative overflow-x-clip", theme === "light" && "theme-light", pageTheme)}>
+      <button type="button" className="skip-content" onClick={skipToContent}>
+        {lang === "en" ? "Skip to main content" : "ข้ามไปยังเนื้อหาหลัก"}
+      </button>
       <BreathingBackdrop />
       <header className="site-header sticky top-0 z-40">
         <div className="site-header-inner w-full max-w-none mx-0 px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-2 min-w-0">
-          <Link to="/" className="brand-lockup flex items-center gap-2.5 desktop-header-brand">
+          <Link to="/" aria-label="SafeSpace" className="brand-lockup flex items-center gap-2.5 desktop-header-brand">
             <img src={`${import.meta.env.BASE_URL}icons/safespace-icon.svg`} alt="SafeSpace" className="w-9 h-9 rounded-2xl object-cover ring-1 ring-white/15 shadow-lg" />
             <span className="font-semibold tracking-tight text-slate-100 text-sm">SafeSpace<span className="text-rose-500">.</span></span>
           </Link>
 
+          <QuickNavigation links={destinations} focusContent={skipToContent} />
+
           <div className="header-main flex items-center gap-2 min-w-0 flex-1">
-            <nav className="hidden md:flex lg:hidden items-center gap-1 nav-rail desktop-centered-nav min-w-0 flex-1 justify-center">
+            <nav aria-label={navLabel} onKeyDown={moveInNavigation} className="hidden md:flex lg:hidden items-center gap-1 nav-rail desktop-centered-nav min-w-0 flex-1 justify-center">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const active = location.pathname === item.to;
+                const active = current(item.to);
                 return (
-                  <Link key={item.to} to={item.to} className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all", active ? "nav-link-active" : "text-slate-400 hover:text-slate-100")}>
+                  <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} title={item.label} className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all", active ? "nav-link-active" : "text-slate-400 hover:text-slate-100")}>
                     <Icon className="w-4 h-4" />
                     {item.label}
                   </Link>
                 );
               })}
-              <Link to="/toolkit" className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all", location.pathname === "/toolkit" ? "nav-link-active" : "text-slate-400 hover:text-slate-100")}><Pin className="w-4 h-4" />{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</Link>
+              <Link to="/toolkit" aria-current={current("/toolkit") ? "page" : undefined} title={toolkit.label} className={cn("nav-link flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm transition-all", location.pathname === "/toolkit" ? "nav-link-active" : "text-slate-400 hover:text-slate-100")}><Pin className="w-4 h-4" />{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</Link>
             </nav>
           </div>
 
           <div className="header-actions flex items-center justify-end gap-1.5 flex-shrink-0 ml-auto">
-              <Link to="/settings" aria-label={lang === "en" ? "Settings" : "ตั้งค่า"} title={lang === "en" ? "Settings" : "ตั้งค่า"} className="mobile-settings-link lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
+              <Link to="/settings" aria-current={current("/settings") ? "page" : undefined} aria-label={lang === "en" ? "Settings" : "ตั้งค่า"} title={lang === "en" ? "Settings" : "ตั้งค่า"} className="mobile-settings-link md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
                 <Settings className="w-4 h-4" />
               </Link>
-              <button onClick={toggle} title={t("theme.toggle")} className="flex items-center gap-1 text-xs text-slate-400 px-2.5 py-1.5 rounded-full hover:bg-slate-800 hover:text-slate-200 transition-colors">
+              <button onClick={toggle} aria-label={t("theme.toggle")} title={t("theme.toggle")} className="flex items-center gap-1 text-xs text-slate-400 px-2.5 py-1.5 rounded-full hover:bg-slate-800 hover:text-slate-200 transition-colors">
                 {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
 
-              <div className="relative">
-                <button onClick={() => setLangOpen(!langOpen)} className="flex items-center gap-1 text-xs text-slate-400 px-2.5 py-1.5 rounded-full hover:bg-slate-800 hover:text-slate-200 transition-colors">
-                  <Globe className="w-3.5 h-3.5" />
-                  {lang === "en" ? "EN" : "ไทย"}
-                </button>
-                {langOpen && (
-                  <div className="absolute right-0 mt-1 w-28 bg-slate-900 border border-slate-800 rounded-xl shadow-xl py-1 z-50">
-                    <button onClick={() => { setLang("th"); setLangOpen(false); }} className={cn("w-full text-left px-3 py-1.5 text-xs hover:bg-slate-800", lang === "th" ? "text-rose-300" : "text-slate-300")}>ภาษาไทย</button>
-                    <button onClick={() => { setLang("en"); setLangOpen(false); }} className={cn("w-full text-left px-3 py-1.5 text-xs hover:bg-slate-800", lang === "en" ? "text-rose-300" : "text-slate-300")}>English</button>
-                  </div>
-                )}
-              </div>
+              <LanguagePicker />
 
               {isAuthenticated ? (
                 <div className="flex items-center gap-2 ml-1 pl-2 border-l border-slate-800">
                   {isStaff && (
-                    <Link to="/admin" className={cn("admin-nav-link flex items-center gap-1 text-xs px-3 py-1.5 rounded-full transition-colors", location.pathname === "/admin" ? "bg-slate-100 text-slate-900" : "text-slate-400 hover:bg-slate-800 hover:text-slate-200")}>
+                    <Link to="/admin" aria-label={staff.label} aria-current={current("/admin") ? "page" : undefined} className={cn("admin-nav-link flex items-center gap-1 text-xs px-3 py-1.5 rounded-full transition-colors", location.pathname === "/admin" ? "bg-slate-100 text-slate-900" : "text-slate-400 hover:bg-slate-800 hover:text-slate-200")}>
                       <Shield className="w-3.5 h-3.5" /><span className="hidden sm:inline">{user?.role === "tester" ? (lang === "en" ? "Tester" : "ผู้ทดสอบ") : t("nav.admin")}</span>
                     </Link>
                   )}
@@ -144,23 +158,34 @@ export default function Layout() {
         </div>
       </header>
 
-      <aside className="desktop-sidebar hidden lg:flex fixed left-0 top-16 bottom-0 z-30 w-60 flex-col border-r border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-slate-950/70 backdrop-blur-xl px-3 py-5" aria-label={lang === "en" ? "Main navigation" : "เมนูหลัก"}>
+      <aside className="desktop-sidebar hidden lg:flex fixed left-0 top-16 bottom-0 z-30 w-60 overflow-y-auto flex-col border-r border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-slate-950/70 backdrop-blur-xl px-3 py-5" aria-label={lang === "en" ? "Main navigation" : "เมนูหลัก"}>
         <p className="px-3 pb-3 text-[10px] uppercase tracking-[.18em] font-semibold text-slate-400">{lang === "en" ? "Navigate" : "เมนู"}</p>
-        <nav className="flex flex-col gap-1">
+        <nav aria-label={navLabel} onKeyDown={moveInNavigation} className="flex flex-col gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = location.pathname === item.to;
-            return <Link key={item.to} to={item.to} className={cn("nav-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", active ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Icon className="w-[18px] h-[18px]" />{item.label}</Link>;
+            const active = current(item.to);
+            return <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} title={item.label} className={cn("nav-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", active ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Icon className="w-[18px] h-[18px]" />{item.label}</Link>;
           })}
-          {isStaff && <Link to="/admin" className={cn("flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", location.pathname === "/admin" ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Shield className="w-[18px] h-[18px]" />{user?.role === "tester" ? (lang === "en" ? "Tester dashboard" : "แดชบอร์ดผู้ทดสอบ") : t("nav.admin")}</Link>}
-          <Link to="/toolkit" className={cn("flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", location.pathname === "/toolkit" ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Pin className="w-[18px] h-[18px]" />{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</Link>
+          {isStaff && <Link to="/admin" aria-label={staff.label} aria-current={current("/admin") ? "page" : undefined} className={cn("flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", location.pathname === "/admin" ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Shield className="w-[18px] h-[18px]" />{user?.role === "tester" ? (lang === "en" ? "Tester dashboard" : "แดชบอร์ดผู้ทดสอบ") : t("nav.admin")}</Link>}
+          <Link to="/toolkit" aria-current={current("/toolkit") ? "page" : undefined} title={toolkit.label} className={cn("flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all", location.pathname === "/toolkit" ? "nav-link-active" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-white/5")}><Pin className="w-[18px] h-[18px]" />{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</Link>
         </nav>
         <div className="mt-auto px-3 py-3 text-xs leading-relaxed text-slate-400">{lang === "en" ? "A calm space to care for your mind." : "พื้นที่อ่อนโยนสำหรับดูแลใจ"}</div>
       </aside>
 
+      <nav aria-label={navLabel} onKeyDown={moveInNavigation} className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-40">
+        <div className="flex items-center justify-around h-16">
+          {navItems.filter((item) => item.to !== "/settings").map((item) => {
+            const Icon = item.icon;
+            const active = current(item.to);
+            return <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} title={item.label} className={cn("flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all", active ? "mobile-nav-active" : "text-slate-500")}><Icon className="w-5 h-5" /><span className="text-[10px] font-medium">{item.label}</span></Link>;
+          })}
+          <Link to="/toolkit" aria-current={current("/toolkit") ? "page" : undefined} title={toolkit.label} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 rounded-xl transition-all", location.pathname === "/toolkit" ? "mobile-nav-active" : "text-slate-500")}><Pin className="w-5 h-5" /><span className="max-w-full truncate text-[10px] font-medium">{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</span></Link>
+        </div>
+      </nav>
+
       <AmbientSoundPlayer />
 
-      <main className="page-shell w-full px-4 py-8 md:py-10 pb-24 md:pb-10 lg:ml-[15rem] lg:w-[calc(100%-15rem)]">
+      <main ref={main} tabIndex={-1} aria-label={destinations.find(item => current(item.to))?.label || (lang === "en" ? "Main content" : "เนื้อหาหลัก")} className="page-shell w-full px-4 py-8 md:py-10 pb-24 md:pb-10 lg:ml-[15rem] lg:w-[calc(100%-15rem)]">
         <div className="max-w-6xl mx-auto">
           <Outlet />
         </div>
@@ -228,16 +253,7 @@ export default function Layout() {
         onClose={() => setPolicyOpen(false)}
       />
 
-      <nav className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-40">
-        <div className="flex items-center justify-around h-16">
-          {navItems.filter((item) => item.to !== "/settings").map((item) => {
-            const Icon = item.icon;
-            const active = location.pathname === item.to;
-            return <Link key={item.to} to={item.to} className={cn("flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all", active ? "mobile-nav-active" : "text-slate-500")}><Icon className="w-5 h-5" /><span className="text-[10px] font-medium">{item.label}</span></Link>;
-          })}
-          <Link to="/toolkit" className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 rounded-xl transition-all", location.pathname === "/toolkit" ? "mobile-nav-active" : "text-slate-500")}><Pin className="w-5 h-5" /><span className="max-w-full truncate text-[10px] font-medium">{lang === "en" ? "Toolkit" : "ชุดเครื่องมือ"}</span></Link>
-        </div>
-      </nav>
+
     </div>
   );
 }

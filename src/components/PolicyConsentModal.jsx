@@ -1,3 +1,4 @@
+import ModalFocus, { PolicyText } from "@/components/ModalFocus";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -44,7 +45,8 @@ export default function PolicyConsentModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/45 backdrop-blur-xl" role="dialog" aria-modal="true">
+    <ModalFocus onEscape={saving ? null : fullOpen ? () => setFullOpen(false) : onDecline}>
+    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/45 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label={title}>
       <div className="w-full max-w-2xl max-h-[88vh] overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-950 shadow-2xl flex flex-col">
         {!fullOpen ? (
           <>
@@ -52,7 +54,7 @@ export default function PolicyConsentModal({
               <div className="text-[10px] uppercase tracking-[0.18em] text-sky-300 mb-1">SafeSpace</div>
               <h2 className="text-xl font-bold text-slate-100">{title}</h2>
             </div>
-            <div className="overflow-y-auto px-5 sm:px-7 py-5 text-sm leading-7 text-slate-300">
+            <PolicyText lang={lang} className="overflow-y-auto px-5 sm:px-7 py-5 text-sm leading-7 text-slate-300">
               {popupContent}
               {requiredConsents.map((item) => (
                 <label key={item.id} className="flex items-start gap-3 mt-4 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3 cursor-pointer">
@@ -66,7 +68,7 @@ export default function PolicyConsentModal({
                 </label>
               ))}
               {saveError && <p role="alert" className="mt-3 text-sm text-rose-300">{saveError}</p>}
-            </div>
+            </PolicyText>
             <div className="px-5 sm:px-7 py-4 border-t border-slate-800 bg-slate-950/95 space-y-3">
               <button type="button" onClick={() => { onReadFull?.(); setFullOpen(true); }} className="text-sm text-sky-300 hover:text-sky-200 underline underline-offset-4">
                 {lang === "en" ? "Read the full policy" : "อ่านนโยบายฉบับเต็ม"}
@@ -89,18 +91,19 @@ export default function PolicyConsentModal({
                 {lang === "en" ? "Back" : "กลับ"}
               </button>
             </div>
-            <div className="overflow-y-auto px-5 sm:px-7 py-5 space-y-5 text-sm leading-7 text-slate-300">
+            <PolicyText lang={lang} className="overflow-y-auto px-5 sm:px-7 py-5 space-y-5 text-sm leading-7 text-slate-300">
               {fullPolicy.map(([heading, body]) => (
                 <section key={heading}>
                   <h3 className="font-semibold text-slate-100 mb-1">{heading}</h3>
                   <p>{body}</p>
                 </section>
               ))}
-            </div>
+            </PolicyText>
           </>
         )}
       </div>
-    </div>,
+    </div>
+    </ModalFocus>,
     document.body
   );
 }

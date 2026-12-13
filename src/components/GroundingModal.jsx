@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -61,7 +62,8 @@ export default function GroundingModal({ open, onClose }) {
 
   return createPortal(
     <div className="wellness-modal-root fixed inset-0 z-[100] flex h-[100dvh] w-screen items-stretch justify-stretch overflow-hidden p-0">
-      <button aria-label={t("ground.close")} onClick={onClose} className="wellness-modal-backdrop absolute inset-0" />
+      <button aria-label={t("ground.close")} onClick={onClose} tabIndex={-1} className="wellness-modal-backdrop absolute inset-0" />
+      <ModalFocus onEscape={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="ground-modal-title" className="relative z-10 flex h-full w-full flex-col overflow-y-auto bg-[radial-gradient(ellipse_at_10%_85%,rgba(167,243,208,.7),transparent_40%),radial-gradient(ellipse_at_90%_10%,rgba(186,230,253,.65),transparent_42%),linear-gradient(145deg,#f7fffb,#effaf5_52%,#f3f8ff)] px-5 py-5 text-slate-900 dark:bg-[radial-gradient(ellipse_at_10%_85%,rgba(16,185,129,.12),transparent_40%),radial-gradient(ellipse_at_90%_10%,rgba(56,189,248,.12),transparent_42%),linear-gradient(145deg,#071b18,#0b1b24_52%,#0e1228)] dark:text-white sm:px-8 sm:py-7">
         <button type="button" aria-label={t("ground.close")} onClick={onClose} className="absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/70 text-slate-600 shadow-sm transition hover:bg-white dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button>
         <header className="mx-auto flex w-full max-w-7xl items-center gap-3 pr-12">
@@ -103,6 +105,7 @@ export default function GroundingModal({ open, onClose }) {
           </section>
         </main>
       </div>
+      </ModalFocus>
     </div>,
     document.body
   );

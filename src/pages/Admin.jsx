@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useState, useEffect } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -876,6 +877,7 @@ export default function Admin() {
       ) : null}
 
       {testerTarget && (
+        <ModalFocus onEscape={() => setTesterTarget(null)}>
         <div className="fixed inset-0 z-[320] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="tester-access-title">
           <section className="w-full max-w-xl rounded-3xl border border-violet-200 bg-white p-5 shadow-2xl dark:border-violet-400/20 dark:bg-slate-900 sm:p-7">
             <div className="flex items-start gap-3">
@@ -901,6 +903,7 @@ export default function Admin() {
             <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setTesterTarget(null)} className="rounded-xl px-4 py-2 text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5">{lang === "en" ? "Cancel" : "ยกเลิก"}</button><button type="button" onClick={saveTesterAccess} disabled={savingTester} className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{savingTester && <Loader2 className="h-4 w-4 animate-spin" />}{lang === "en" ? "Save access" : "บันทึกสิทธิ์"}</button></div>
           </section>
         </div>
+        </ModalFocus>
       )}
     </div>
   );
