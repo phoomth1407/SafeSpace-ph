@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import FrameTiming from "@/components/FrameTiming";
 import DevicePrivacy from "@/components/DevicePrivacy";
 import React, { useEffect, useState } from "react";
@@ -205,6 +206,7 @@ export default function SharingPreferences({ onClear }) {
     </header>
 
     {profileConfirm && createPortal(<div role="presentation" className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/55 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingProfile) setProfileConfirm(null); }}>
+      <ModalFocus>
       <section role="alertdialog" aria-modal="true" aria-labelledby="profile-confirm-title" aria-describedby="profile-confirm-description" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-violet-200 bg-white shadow-2xl shadow-violet-950/20 dark:border-violet-400/20 dark:bg-slate-900">
         <div className="bg-gradient-to-br from-violet-100 via-indigo-50 to-sky-50 p-6 dark:from-violet-500/15 dark:via-indigo-500/10 dark:to-slate-900 sm:p-7">
           <div className="flex items-start gap-4">
@@ -221,6 +223,7 @@ export default function SharingPreferences({ onClear }) {
           </div>
         </div>
       </section>
+      </ModalFocus>
     </div>, document.body)}
 
     <section className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/80 p-6 md:p-8 space-y-5 shadow-sm">
@@ -297,6 +300,7 @@ export default function SharingPreferences({ onClear }) {
     <DevicePrivacy onClear={onClear} />
 
     {showDeleteDialog && isAuthenticated && createPortal(<div role="presentation" className="fixed inset-0 z-[120] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/65 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingAccount) setShowDeleteDialog(false); }}>
+      <ModalFocus>
       <section role="alertdialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-description delete-account-caveat" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-rose-200 bg-white p-6 shadow-2xl dark:border-rose-500/30 dark:bg-slate-900 sm:p-8">
         <div className="flex items-start gap-3">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-rose-100 dark:bg-rose-500/15"><AlertTriangle className="h-5 w-5 text-rose-700 dark:text-rose-300" /></div>
@@ -313,6 +317,7 @@ export default function SharingPreferences({ onClear }) {
           <button type="button" disabled={deletingAccount || deleteConfirmation.trim() !== deletePhrase} onClick={deleteAccount} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500">{deletingAccount ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}{deletingAccount ? (en ? "Deleting…" : "กำลังลบ…") : (en ? "Permanently delete" : "ลบอย่างถาวร")}</button>
         </div>
       </section>
+      </ModalFocus>
     </div>, document.body)}
   </div>;
 }

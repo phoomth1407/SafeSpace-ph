@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, CheckCircle2, Loader2, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
@@ -108,6 +109,7 @@ export default function ProfileCompletionDialog() {
   };
 
   return createPortal(<div role="presentation" className="fixed inset-0 z-[130] grid place-items-center overflow-y-auto overscroll-contain bg-slate-950/65 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setDismissed(true); }}>
+    <ModalFocus>
     <section role="dialog" aria-modal="true" aria-labelledby="profile-welcome-title" aria-describedby="profile-welcome-description" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-violet-200 bg-white shadow-2xl shadow-violet-950/30 dark:border-violet-400/20 dark:bg-slate-900">
       <div className="bg-gradient-to-br from-violet-100 via-indigo-50 to-sky-50 p-6 dark:from-violet-500/15 dark:via-indigo-500/10 dark:to-slate-900 sm:p-8">
         <div className="flex items-start gap-4">
@@ -125,6 +127,7 @@ export default function ProfileCompletionDialog() {
         <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end"><button type="button" disabled={saving} onClick={() => setDismissed(true)} className="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">{en ? "Not now" : "ภายหลัง"}</button><button type="submit" disabled={saving || !preferenceLoaded} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-700/20 transition hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60 dark:bg-violet-600 dark:hover:bg-violet-500">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}{saving ? (en ? "Saving…" : "กำลังบันทึก…") : (en ? "Save and continue" : "บันทึกและดำเนินการต่อ")}</button></div>
       </form>
     </section>
+    </ModalFocus>
   </div>, document.body);
 }
 

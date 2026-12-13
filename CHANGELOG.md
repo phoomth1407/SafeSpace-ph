@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-13 — Keyboard navigation
+
+- Added Quick jump in English and Thai, a skip-to-content button and keyboard navigation for the page links and language picker.
+- Made keyboard focus easier to follow across page changes, dialogs, policy readers and the sound player.
+
 ## 2026-12-12 — Shared devices, mobile graphics and bilingual copy
 
 - Added a confirmed local wellbeing data reset to Settings, including cross-tab invalidation.

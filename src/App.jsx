@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import { watchDeviceClear } from "@/lib/devicePrivacy";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Toaster } from "@/components/ui/toaster";
@@ -83,6 +84,7 @@ const VersionGate = ({ children }) => {
       {children}
 
       {updateAvailable && (
+        <ModalFocus>
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center p-5"
           role="dialog"
@@ -131,6 +133,7 @@ const VersionGate = ({ children }) => {
             </p>
           </div>
         </div>
+        </ModalFocus>
       )}
     </>
   );

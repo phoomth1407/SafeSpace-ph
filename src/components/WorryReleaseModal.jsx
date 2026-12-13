@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -75,11 +76,8 @@ export default function WorryReleaseModal({ open, onClose }) {
     }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (event) => { if (event.key === "Escape") onCloseRef.current?.(); };
-    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
@@ -94,7 +92,8 @@ export default function WorryReleaseModal({ open, onClose }) {
 
   return createPortal(
     <div className="wellness-modal-root fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center p-0">
-      <button type="button" aria-label={copy.close} onClick={closeAndClear} className="wellness-modal-backdrop absolute inset-0" />
+      <button type="button" aria-label={copy.close} onClick={closeAndClear} tabIndex={-1} className="wellness-modal-backdrop absolute inset-0" />
+      <ModalFocus onEscape={closeAndClear}>
       <motion.section
         role="dialog"
         aria-modal="true"
@@ -171,6 +170,7 @@ export default function WorryReleaseModal({ open, onClose }) {
           {step < 2 ? <button type="button" onClick={() => setStep((current) => current + 1)} disabled={step === 1 && !thought.trim()} className="inline-flex items-center gap-2 rounded-full bg-violet-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/20 transition hover:-translate-y-0.5 hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-violet-300 dark:text-violet-950 dark:hover:bg-violet-200">{copy.continue}<ArrowRight className="h-4 w-4" /></button> : <button type="button" onClick={() => setStep(3)} disabled={!thought.trim()} className="inline-flex items-center gap-2 rounded-full bg-violet-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/20 transition hover:-translate-y-0.5 hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-violet-300 dark:text-violet-950 dark:hover:bg-violet-200">{copy.release}<Sparkles className="h-4 w-4" /></button>}
         </footer>}
       </motion.section>
+      </ModalFocus>
     </div>,
     document.body,
   );

@@ -1,3 +1,4 @@
+import ModalFocus from "@/components/ModalFocus";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Send, PenLine, X, Heart, LogIn, Megaphone, Filter, ArrowLeft, Ban, Mail, UsersRound, Search } from "lucide-react";
@@ -519,6 +520,7 @@ export default function Community() {
       )}
 
       {accessModal && (
+        <ModalFocus onEscape={() => setAccessModal(null)}>
         <div className="community-modal-layer" role="dialog" aria-modal="true" aria-labelledby="community-access-title">
           <div className="community-modal-backdrop" />
           <div className="community-modal-card community-access-modal">
@@ -532,9 +534,11 @@ export default function Community() {
             </div>
           </div>
         </div>
+        </ModalFocus>
       )}
 
       {guestInfo && (
+        <ModalFocus onEscape={() => setGuestInfo(null)}>
         <div className="community-modal-layer" role="dialog" aria-modal="true" aria-labelledby="community-guest-title">
           <div className="community-modal-backdrop" />
           <div className="community-modal-card">
@@ -545,6 +549,7 @@ export default function Community() {
             <button onClick={acknowledgeGuestInfo} className="community-primary-button w-full">{t("community.ok")}</button>
           </div>
         </div>
+        </ModalFocus>
       )}
 
       <PolicyConsentModal

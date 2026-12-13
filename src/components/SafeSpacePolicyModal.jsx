@@ -1,3 +1,4 @@
+import ModalFocus, { PolicyText } from "@/components/ModalFocus";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
 import {
@@ -77,7 +78,8 @@ export default function SafeSpacePolicyModal({ open, onAccept, onClose, persistA
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-[24px]" role="dialog" aria-modal="true">
+    <ModalFocus onEscape={fullOpen ? () => setFullOpen(false) : onClose}>
+    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-[24px]" role="dialog" aria-modal="true" aria-label={lang === "en" ? "SafeSpace Policy" : "นโยบาย SafeSpace"}>
       <div className="w-full max-w-2xl max-h-[88vh] overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-950 shadow-2xl flex flex-col">
         {!fullOpen ? (
           <>
@@ -85,7 +87,7 @@ export default function SafeSpacePolicyModal({ open, onAccept, onClose, persistA
               <div className="text-[10px] uppercase tracking-[0.18em] text-sky-300 mb-1">SafeSpace</div>
               <h2 className="text-xl font-bold text-slate-100">{lang === "en" ? "Before you continue" : "ก่อนดำเนินการต่อ"}</h2>
             </div>
-            <div className="overflow-y-auto px-5 sm:px-7 py-5 text-sm leading-7 text-slate-300">
+            <PolicyText lang={lang} className="overflow-y-auto px-5 sm:px-7 py-5 text-sm leading-7 text-slate-300">
               <PopupText lang={lang} />
               {requiresAcceptance && <>
                 <label className="flex items-start gap-3 mt-5 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3 cursor-pointer">
@@ -101,7 +103,7 @@ export default function SafeSpacePolicyModal({ open, onAccept, onClose, persistA
                   <span className="text-xs leading-5 font-medium">{lang === "en" ? "I explicitly consent to SafeSpace processing my wellbeing/assessment data for the wellbeing features I choose to use." : "ฉันให้ความยินยอมโดยชัดแจ้งให้ SafeSpace ประมวลผลข้อมูลสุขภาวะ/แบบประเมินเพื่อให้บริการฟีเจอร์ด้านสุขภาวะที่ฉันเลือกใช้"}</span>
                 </label>
               </>}
-            </div>
+            </PolicyText>
             <div className="px-5 sm:px-7 py-4 border-t border-slate-800 bg-slate-950/95 space-y-3">
               <button type="button" onClick={()=>setFullOpen(true)} className="text-sm text-sky-300 hover:text-sky-200 underline underline-offset-4">{lang === "en" ? "Read the full SafeSpace Policy" : "อ่าน SafeSpace Policy ฉบับเต็ม"}</button>
               <div className="flex gap-2">
@@ -116,15 +118,16 @@ export default function SafeSpacePolicyModal({ open, onAccept, onClose, persistA
               <h2 className="text-lg font-bold text-slate-100">{lang === "en" ? "SafeSpace Policy" : "นโยบาย SafeSpace"}</h2>
               <button type="button" onClick={()=>setFullOpen(false)} className="text-sm text-slate-300 px-3 py-2 rounded-xl border border-slate-700">{lang === "en" ? "Back" : "กลับ"}</button>
             </div>
-            <div className="overflow-y-auto px-5 sm:px-7 py-5 space-y-5 text-sm leading-7 text-slate-300">
+            <PolicyText lang={lang} className="overflow-y-auto px-5 sm:px-7 py-5 space-y-5 text-sm leading-7 text-slate-300">
               <p className="text-xs font-semibold tracking-wide text-sky-300">{lang === "en" ? `Version ${SAFESPACE_POLICY_VERSION} · Last updated: ${SAFESPACE_POLICY_LAST_UPDATED_EN}` : `เวอร์ชัน ${SAFESPACE_POLICY_VERSION} · อัปเดตล่าสุด: ${SAFESPACE_POLICY_LAST_UPDATED_TH}`}</p>
               {full.map(([heading, body]) => <section key={heading}><h3 className="font-semibold text-slate-100 mb-1">{heading}</h3><p className="whitespace-pre-line">{body}</p></section>)}
               <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 text-xs text-slate-400">{lang === "en" ? `Version ${SAFESPACE_POLICY_VERSION} — ${SAFESPACE_POLICY_LAST_UPDATED_EN}` : `เวอร์ชัน ${SAFESPACE_POLICY_VERSION} — ${SAFESPACE_POLICY_LAST_UPDATED_TH}`}</div>
-            </div>
+            </PolicyText>
           </>
         )}
       </div>
     </div>
+    </ModalFocus>
   );
 }
 
