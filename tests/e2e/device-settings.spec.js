@@ -100,15 +100,16 @@ test("mobile Auto measures frames, respects manual Ultra and reduced motion", as
   await expect(root).toHaveAttribute("data-graphics-quality", "low");
 });
 
-test("the opening sound can be switched on and off without throwing", async ({ page }) => {
+test("the opening chime starts enabled and can be muted and re-enabled", async ({ page }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const sound = page.getByRole("button", { name: "Toggle sound" });
-  await sound.click();
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await sound.click();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 

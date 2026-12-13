@@ -48,3 +48,29 @@ test("reduced motion bypasses the intro on the first visit", async ({ page }) =>
   await expect(page.getByRole("button", { name: /English/ })).toBeVisible();
   await expect(page.locator("#preloader")).toHaveCount(0);
 });
+
+test("blocked autoplay resumes the same chime on interaction and stops on Skip", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.chimeEvents = [];
+    window.AudioContext = class extends AudioContext {
+      get state() { return "suspended"; }
+      async resume() { window.chimeEvents.push("resume"); }
+      createOscillator() {
+        window.chimeEvents.push("note");
+        return super.createOscillator();
+      }
+      close() {
+        window.chimeEvents.push("close");
+        return super.close();
+      }
+    };
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const intro = page.getByRole("dialog", { name: "Opening SafeSpace" });
+  await intro.click();
+  await intro.getByRole("button", { name: "Skip" }).click();
+  await expect(intro).toHaveCount(0);
+  expect(await page.evaluate(() => window.chimeEvents)).toEqual([
+    "resume", "note", "note", "note", "note", "note", "resume", "close",
+  ]);
+});
