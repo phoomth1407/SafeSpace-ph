@@ -1,22 +1,18 @@
 # SafeSpace Loading and Navigation Transitions
 
-Last reviewed: 30 September 2026
+Last reviewed: 14 December 2026
 
 SafeSpace currently has two separate transition systems. They should not be treated as one generic loading spinner.
 
 ## 1. Cinematic first-open preloader
 
-Implementation:
+On the first visit in a tab, `src/components/Preloader/Preloader.jsx` plays a 4.8-second sunrise over a mountain lake. Two light trails meet at the heart of the SafeSpace mark. The app starts underneath the intro. The animation runs on its own timeline and makes no estimate of network progress.
 
-- src/components/Preloader/Preloader.jsx
-- src/components/Preloader/Preloader.css
-- wired from src/App.jsx
-
-The preloader runs only when the session does not contain safespace:booted=1. Once it completes, App.jsx stores that value in sessionStorage and renders the normal application.
-
-The animation includes the SafeSpace application icon, title treatment, progress/loading state, ambient visual effects, cursor treatment on supported desktop devices, reduced-motion handling, and optional Web Audio cues. Sound is currently enabled by default in component state, but browser autoplay policies can prevent audio until a user gesture occurs.
-
-Mobile intentionally avoids the heavier desktop canvas/particle path so the transition does not add unnecessary rendering work on touch devices.
+- **Skip** or **Escape** dismisses the intro immediately. The native dialog keeps keyboard focus inside while it plays.
+- Sound starts muted. Enabling sound plays a short Web Audio chime. Closing or muting the intro stops it.
+- Low graphics uses a shorter 3.4-second reveal with fixed landscape layers. Reduced motion bypasses the intro.
+- `Preloader.css` selects the portrait or landscape WebP pair in `public/intro/` and animates each layer independently. Both layers share a waterline at 73.2% of the viewport height. A gradient stays visible if the images are unavailable.
+- `src/App.jsx` stores `safespace:booted=1` in session storage after completion or dismissal. Open the URL in a fresh browser tab to review the sequence.
 
 ## 2. In-app route transition
 

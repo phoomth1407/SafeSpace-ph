@@ -248,10 +248,10 @@ export default function App() {
   return (
     <RootErrorBoundary>
       <>
-      {!booted && <Preloader onComplete={handleBootComplete} />}
       <LanguageProvider>
       <ThemeProvider>
       <PerformanceSettingsProvider booted={booted}>
+        {!booted && <Preloader onComplete={handleBootComplete} />}
         <AuthProvider>
           <QueryClientProvider client={queryClientInstance}>
             <Router>
