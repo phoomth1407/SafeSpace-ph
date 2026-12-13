@@ -1,0 +1,141 @@
+.ritual-options {
+  width: min(100%, 780px);
+  margin: 1.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px;
+}
+.ritual-options button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  text-align: left;
+  min-height: clamp(138px, 20vh, 182px);
+  border-radius: 21px;
+  background: #162451;
+  color: white;
+  padding: 18px;
+  overflow: hidden;
+}
+.ritual-options img, .ritual-options button::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 1s ease-out;
+}
+.ritual-options button::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(160deg, #1219443b, transparent 40%), linear-gradient(transparent 24%, #040c26dd 100%);
+}
+.ritual-options button:is(:hover, :focus-visible) img { transform: scale(1.065); }
+.ritual-options button[aria-pressed=true] { box-shadow: 0 0 0 3px #f8f7ff, 0 0 0 5px #9368f8, 0 9px 25px #43288236; }
+.ritual-icon, .ritual-chosen {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  border: 1px solid #ffffff61;
+  background: #0b0f344f;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+}
+.ritual-chosen { left: auto; right: 14px; background: white; color: #502aa9; width: 27px; height: 27px; }
+.ritual-description { text-shadow: 0 1px 6px #030924; line-height: 1.4; }
+.ritual-description small { display: block; font-size: 12px; margin-top: 4px; }
+.release-player {
+  width: min(100%, 1100px, max(530px, calc((100dvh - 210px) * 1.56)));
+  margin: auto;
+}
+.thought-release-scene {
+  position: relative;
+  aspect-ratio: 1000 / 640;
+  overflow: hidden;
+  background: #12183f center/100% 100% no-repeat;
+  border-radius: 26px;
+  color: white;
+  box-shadow: 0 14px 52px #18154033;
+}
+.thought-release-scene canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  touch-action: none;
+}
+.scene-caption, .scene-hint {
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  line-height: 1.4;
+  padding-inline: 12px;
+  text-shadow: 0 1px 6px #03051b, 0 1px 18px #0006;
+}
+.scene-caption { top: 8%; font-size: clamp(16px, 2.4vh, 23px); font-weight: 500; }
+.scene-caption span { display: inline-block; animation: release-fade .6s both; }
+.scene-hint {
+  bottom: 0;
+  font-size: 13px;
+  padding-block: 38px 15px;
+  background: linear-gradient(transparent, #050b2dad);
+}
+.breath-light {
+  position: absolute;
+  width: 13%;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,#fffde1,#ffddad73 40%,transparent);
+  animation: release-breathe 6s ease-in-out infinite;
+}
+.release-controls { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; }
+.release-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 32px;
+  border: 1px solid #9b9dbd66;
+  background: #ffffff20;
+}
+.release-controls button:hover { background: #a09bec38; }
+.release-controls p { font-size: 13px; opacity: .82; }
+.release-controls .release-next { margin-left: auto; gap: 8px; background: #643acb; color: white; padding-inline: 22px; font-weight: 600; }
+.release-controls .release-next:hover { background: #5330b1; }
+@keyframes release-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(.65); opacity: .4; }
+  50% { transform: translate(-50%, -50%) scale(1.7); opacity: .94; }
+}
+@keyframes release-fade { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 639px) {
+  .ritual-options { grid-template-columns: 1fr; gap: 10px; }
+  .ritual-options button { min-height: 93px; align-items: center; padding: 12px 40px 12px 59px; }
+  .ritual-options button::before { background: linear-gradient(90deg, #0a1138b5, #070d2559); }
+  .ritual-icon { left: 12px; top: calc(50% - 18px); }
+  .ritual-chosen { right: 9px; top: calc(50% - 14px); }
+  .ritual-description { font-size: 14px; }
+  .thought-release-scene { aspect-ratio: 1 / 1.04; background-size: cover; }
+  .scene-hint { font-size: 11px; }
+  .release-controls { flex-wrap: wrap; }
+  .release-controls p { order: 1; width: 100%; font-size: 11px; text-align: center; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .release-player { width: min(100%, max(320px, calc((100dvh - 200px) * 1.56))); }
+  .thought-release-scene { aspect-ratio: 1000 / 640; }
+  .scene-hint { padding-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual-options img { transition: none; }
+  .ritual-options button:is(:hover,:focus-visible) img { transform: none; }
+  .scene-caption span { animation: none; }
+  .breath-light { animation: none; transform: translate(-50%, -50%); }
+}

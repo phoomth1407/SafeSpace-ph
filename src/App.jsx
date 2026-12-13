@@ -217,6 +217,7 @@ const AuthenticatedApp = () => {
           <Route path="/sharing-preferences" element={<Navigate to="/settings" replace />} />
           <Route path="/admin" element={<Admin />} />
         </Route>
+        <Route path="/language" element={<LanguageSelect />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

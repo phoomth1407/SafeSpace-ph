@@ -16,6 +16,7 @@ const LABELS = {
   "/toolkit": { en: "Toolkit", th: "ชุดเครื่องมือ" },
   "/contact-admin": { en: "Contact", th: "ติดต่อผู้ดูแล" },
   "/admin": { en: "Admin", th: "ผู้ดูแลระบบ" },
+  "/language": { en: "Language", th: "เลือกภาษา" },
   "/login": { en: "Sign in", th: "เข้าสู่ระบบ" },
   "/register": { en: "Create account", th: "สร้างบัญชี" },
   "/forgot-password": { en: "Password reset", th: "รีเซ็ตรหัสผ่าน" },

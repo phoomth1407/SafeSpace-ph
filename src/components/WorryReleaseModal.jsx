@@ -15,10 +15,10 @@ const FEELINGS = [
 ];
 
 const RITUALS = [
-  { id: "wind", icon: Wind, en: "Let the wind carry it", th: "ฝากสายลมพาไป", iconStyle: "bg-sky-100 text-sky-700 dark:bg-sky-300/10 dark:text-sky-200" },
-  { id: "river", icon: Waves, en: "Float it down a river", th: "ปล่อยให้ลอยไปกับสายน้ำ", iconStyle: "bg-cyan-100 text-cyan-700 dark:bg-cyan-300/10 dark:text-cyan-200" },
-  { id: "garden", icon: Flower2, en: "Plant it in a garden", th: "วางไว้ในสวนเงียบ ๆ", iconStyle: "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-200" },
-  { id: "starlight", icon: Sparkles, en: "Turn it into starlight", th: "เปลี่ยนเป็นแสงดาว", iconStyle: "bg-violet-100 text-violet-700 dark:bg-violet-300/10 dark:text-violet-200" },
+  { id: "wind", icon: Wind, en: "Let the wind carry it", th: "ฝากสายลมพาไป", hint: ["Watch it drift beyond your reach.", "มองดูมันลอยไปไกลเกินเอื้อม"] },
+  { id: "river", icon: Waves, en: "Float it down a river", th: "ปล่อยให้ลอยไปกับสายน้ำ", hint: ["Let the water carry it onward.", "ให้สายน้ำค่อย ๆ พาไป"] },
+  { id: "garden", icon: Flower2, en: "Plant it in a garden", th: "วางไว้ในสวนเงียบ ๆ", hint: ["Set it down and watch it bloom.", "วางลงแล้วมองดูดอกไม้บาน"] },
+  { id: "starlight", icon: Sparkles, en: "Turn it into starlight", th: "เปลี่ยนเป็นแสงดาว", hint: ["Watch it light up the night sky.", "มองดูแสงดาวส่องประกายบนท้องฟ้า"] },
 ];
 
 const NEXT_STEPS = [
@@ -37,6 +37,11 @@ export default function WorryReleaseModal({ open, onClose }) {
   const [ritual, setRitual] = useState("wind");
   const [nextStep, setNextStep] = useState(null);
   const onCloseRef = useRef(onClose);
+  const scrollArea = useRef(null);
+
+  useEffect(() => {
+    if (scrollArea.current) scrollArea.current.scrollTop = 0;
+  }, [step]);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -129,7 +134,7 @@ export default function WorryReleaseModal({ open, onClose }) {
           </div>
         )}
 
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-8 sm:py-6">
+        <div ref={scrollArea} className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-8 sm:py-6">
           <AnimatePresence mode="wait" initial={false}>
             {step === 0 && <motion.div key="feeling" initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: -14 }} transition={{ duration: 0.22 }}>
               <div className="mx-auto max-w-xl text-center"><p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500 dark:text-slate-400">{en ? "A gentle check-in" : "สำรวจใจเบา ๆ"}</p><h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{copy.feelingTitle}</h3><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{copy.intro}</p></div>
@@ -142,18 +147,32 @@ export default function WorryReleaseModal({ open, onClose }) {
 
             {step === 1 && <motion.div key="write" initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: -14 }} transition={{ duration: 0.22 }} className="mx-auto max-w-2xl">
               <div className="mb-5"><span className="inline-flex items-center gap-2 rounded-full bg-violet-100/80 px-3 py-1 text-xs font-semibold text-violet-800 dark:bg-violet-300/10 dark:text-violet-200"><LockKeyhole className="h-3.5 w-3.5" />{en ? "Just for you" : "สำหรับคุณเท่านั้น"}</span><h3 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{copy.thoughtTitle}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy.thoughtHint}</p></div>
-              <div className="rounded-[1.7rem] border border-white/90 bg-white/80 p-3 shadow-xl shadow-violet-950/5 dark:border-white/10 dark:bg-white/[.06] sm:p-4"><textarea value={thought} onChange={(event) => setThought(event.target.value)} maxLength={500} rows={7} placeholder={copy.placeholder} className="w-full resize-none rounded-[1.25rem] border-0 bg-transparent p-4 text-base leading-relaxed text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-violet-300/60 dark:text-slate-100 dark:placeholder:text-slate-500" /><div className="flex items-center justify-between gap-3 px-4 pb-2"><p className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><LockKeyhole className="h-3.5 w-3.5" />{copy.private}</p><span className="shrink-0 text-[11px] tabular-nums text-slate-400">{thought.length}/500</span></div></div>
+              <div className="rounded-[1.7rem] border border-white/90 bg-white/80 p-3 shadow-xl shadow-violet-950/5 dark:border-white/10 dark:bg-white/[.06] sm:p-4"><textarea aria-label={copy.thoughtTitle} value={thought} onChange={(event) => setThought(event.target.value)} maxLength={500} rows={7} placeholder={copy.placeholder} className="w-full resize-none rounded-[1.25rem] border-0 bg-transparent p-4 text-base leading-relaxed text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-violet-300/60 dark:text-slate-100 dark:placeholder:text-slate-500" /><div className="flex items-center justify-between gap-3 px-4 pb-2"><p className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><LockKeyhole className="h-3.5 w-3.5" />{copy.private}</p><span className="shrink-0 text-[11px] tabular-nums text-slate-400">{thought.length}/500</span></div></div>
               <div className="mt-4 flex flex-wrap gap-2">{(en ? ["What feels out of my hands?", "What do I wish someone knew?", "What can wait until later?"] : ["อะไรที่ควบคุมไม่ได้ตอนนี้?", "อยากให้ใครเข้าใจเรื่องอะไร?", "มีอะไรที่รอไว้ก่อนได้บ้าง?"]).map((prompt) => <button type="button" key={prompt} onClick={() => setThought((current) => current ? `${current}\n${prompt} ` : `${prompt} `)} className="rounded-full border border-white/80 bg-white/50 px-3 py-2 text-left text-[11px] text-slate-600 transition hover:bg-white dark:border-white/10 dark:bg-white/[.04] dark:text-slate-300 dark:hover:bg-white/[.08]">{prompt}</button>)}</div>
             </motion.div>}
 
             {step === 2 && <motion.div key="ritual" initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: -14 }} transition={{ duration: 0.22 }}>
               <div className="mx-auto max-w-xl text-center"><p className="text-xs font-semibold uppercase tracking-[.14em] text-violet-600 dark:text-violet-300">{en ? "Pick a small ritual" : "เลือกพิธีเล็ก ๆ ให้ใจ"}</p><h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{copy.choose}</h3><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{en ? "There is no wrong way. Just choose the image that feels gentle." : "ไม่มีวิธีไหนผิด เลือกภาพที่รู้สึกอ่อนโยนกับใจได้เลย"}</p></div>
-              <div className="mx-auto mt-6 grid max-w-2xl gap-3 sm:grid-cols-2">{RITUALS.map(({ id, icon: Icon, en: labelEn, th: labelTh, iconStyle }) => <button key={id} type="button" aria-pressed={ritual === id} onClick={() => setRitual(id)} className={`flex items-center gap-4 rounded-3xl border p-4 text-left transition-all ${ritual === id ? "border-violet-400 bg-white/90 shadow-lg shadow-violet-900/10 ring-2 ring-violet-300/50 dark:border-violet-300/70 dark:bg-white/[.08]" : "border-white/80 bg-white/45 hover:-translate-y-0.5 hover:bg-white/80 dark:border-white/10 dark:bg-white/[.04] dark:hover:bg-white/[.08]"}`}><span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${iconStyle}`}><Icon className="h-7 w-7" /></span><span><span className="block text-sm font-bold">{en ? labelEn : labelTh}</span><span className="mt-1 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{id === "wind" ? (en ? "Watch it drift beyond your reach." : "มองดูมันลอยไปไกลเกินเอื้อม") : id === "river" ? (en ? "Let the water carry it onward." : "ให้สายน้ำค่อย ๆ พาไป") : id === "garden" ? (en ? "Set it down and let the earth hold it." : "วางไว้ให้ผืนดินช่วยรับน้ำหนัก") : (en ? "Let it grow smaller beneath a wide sky." : "ปล่อยให้มันเล็กลงใต้ท้องฟ้ากว้าง")}</span></span>{ritual === id && <Check className="ml-auto h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300" />}</button>)}</div>
+              <div className="ritual-options">
+                {RITUALS.map(({ id, icon: Icon, en: labelEn, th: labelTh, hint }) => (
+                  <motion.button type="button" key={id} aria-pressed={ritual === id} onClick={() => setRitual(id)}
+                    whileTap={reduceMotion ? undefined : { scale: .97 }}
+                    transition={{ type: "spring", damping: 16, stiffness: 240 }}>
+                    <img src={import.meta.env.BASE_URL + "release/" + id + ".webp"} alt="" />
+                    <span className="ritual-icon"><Icon size={20} aria-hidden="true" /></span>
+                    <span className="ritual-description">
+                      <strong>{en ? labelEn : labelTh}</strong>
+                      <small>{hint[en ? 0 : 1]}</small>
+                    </span>
+                    {ritual === id && <span className="ritual-chosen"><Check size={17} aria-hidden="true" /></span>}
+                  </motion.button>
+                ))}
+              </div>
               <div className="mx-auto mt-6 max-w-2xl rounded-3xl border border-violet-200/60 bg-violet-100/40 p-4 dark:border-violet-300/10 dark:bg-violet-300/[.06]"><p className="text-[10px] font-bold uppercase tracking-[.15em] text-violet-700 dark:text-violet-200">{en ? "A note to yourself" : "ข้อความถึงตัวเอง"}</p><p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{en ? "I can come back to this when I have more space. For now, I can rest." : "ฉันกลับมาคิดเรื่องนี้ได้เมื่อพร้อม ตอนนี้ขอพักใจก่อน"}</p></div>
             </motion.div>}
 
-            {step === 3 && <motion.div key="release" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="mx-auto flex h-full min-h-[280px] w-full flex-1 flex-col">
-              <ThoughtReleaseScene thought={thought} ritual={ritual} language={lang} onContinue={() => setStep(4)} />
+            {step === 3 && <motion.div key="release" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} className="mx-auto flex w-full flex-1 flex-col">
+              <ThoughtReleaseScene thought={thought} ritual={ritual} language={lang} onContinue={() => { setThought(""); setStep(4); }} />
             </motion.div>}
 
             {step === 4 && <motion.div key="finish" initial={reduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mx-auto max-w-xl py-3 text-center">

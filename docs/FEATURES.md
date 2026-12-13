@@ -8,6 +8,9 @@ Frontend reviewed on 12 December 2026. The last documented Supabase inventory is
 - Wellbeing assessment, screening, resource, and saved-tool shortcuts.
 - Breathing, grounding, worry-release, and browser-generated ambient sound.
 - Thai/English, light/dark themes, reduced motion, and performance settings.
+- On first visit, choose Thai or English and confirm. Reopen the sunrise screen with **Choose language** in Quick jump or at [#/language](https://phoomth1407.github.io/SafeSpace-ph/#/language).
+- In **Set a thought down**, choose wind, river, garden or starlight. Move a finger or mouse through the scene to stir the particles. Pause, replay or skip at any point. Reduced motion gives a still scene with an immediate Continue button.
+- The exercise draws the letters locally and clears the text when you leave the scene or close the exercise. It never writes the thought to browser storage or sends it to the server.
 
 ## Keyboard navigation
 
