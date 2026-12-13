@@ -18,11 +18,10 @@ async function addSlowNetwork(page) {
 test("home remains usable on a slow connection", async ({ page }) => {
   await addSlowNetwork(page);
 
-  await page.goto("/", { waitUntil: "domcontentloaded", timeout: 30_000 });
-
-  await expect(page.locator("body")).toContainText("SafeSpace", {
-    timeout: 30_000,
-  });
+  await page.addInitScript(() => localStorage.setItem("safespace_lang", "en"));
+  await page.goto("/#/", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await expect(page.locator("#preloader")).toHaveCount(0);
+  await expect(page.locator(".home-page")).toBeVisible();
 });
 
 test("resources route reaches a usable page on a slow connection", async ({ page }) => {

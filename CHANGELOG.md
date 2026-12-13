@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Startup recovery
+
+- Show a loading message while the app and language screen load. If a startup module fails, try a fresh copy once and offer a manual retry. Sign-in and password recovery callbacks skip automatic retries.
+- The update button now requests a fresh page and keeps the current route.
+
 ## 2026-12-14 — Language selection and Set a thought down
 
 - Matched the language screen to the sunrise opening. Reopen it from Quick jump or `#/language` even after choosing a language.

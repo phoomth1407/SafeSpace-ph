@@ -36,6 +36,12 @@ const Toolkit = lazy(() => import("@/pages/Toolkit"));
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || 'development';
 
+function reloadFresh() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("ss_retry", String(Date.now()));
+  window.location.replace(url.href);
+}
+
 const VersionGate = ({ children }) => {
   const { lang } = useTranslation();
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -72,10 +78,6 @@ const VersionGate = ({ children }) => {
       window.clearInterval(interval);
     };
   }, []);
-
-  const handleUpdate = () => {
-    window.location.reload();
-  };
 
   const isEnglish = lang === "en";
 
@@ -121,7 +123,7 @@ const VersionGate = ({ children }) => {
 
             <button
               type="button"
-              onClick={handleUpdate}
+              onClick={reloadFresh}
               className="safespace-update-button mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0"
             >
               <RefreshCw className="h-4 w-4" />
@@ -167,7 +169,7 @@ class RootErrorBoundary extends React.Component {
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">SafeSpace ไม่สามารถโหลดได้ กรุณาลองโหลดหน้าเว็บใหม่</p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={reloadFresh}
               className="mt-6 inline-flex items-center justify-center rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
             >
               Reload SafeSpace / โหลดใหม่
@@ -181,50 +183,73 @@ class RootErrorBoundary extends React.Component {
   }
 }
 
-const RouteLoading = () => (
-  <div className="min-h-[40vh] flex items-center justify-center" role="status" aria-live="polite">
-    <div className="w-8 h-8 border-4 border-slate-300 border-t-slate-800 rounded-full animate-spin" aria-label="Loading" />
-  </div>
-);
+const RouteLoading = () => {
+  const { lang } = useTranslation();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="min-h-[85vh] flex flex-col items-center justify-center gap-4 text-center">
+      <div className="w-8 h-8 border-4 border-slate-300 border-t-indigo-600 rounded-full motion-safe:animate-spin" aria-hidden="true" />
+      <p role="status">{lang === "en" ? "Opening SafeSpace…" : lang === "th" ? "กำลังเปิด SafeSpace…" : "Opening SafeSpace… / กำลังเปิด SafeSpace…"}</p>
+      {slow && <button type="button" onClick={reloadFresh} className="rounded-full bg-indigo-700 px-5 py-3 font-semibold text-white">
+        {lang === "en" ? "Try again" : lang === "th" ? "ลองอีกครั้ง" : "Try again / ลองอีกครั้ง"}
+      </button>}
+    </div>
+  );
+};
+
+// This effect only commits once Suspense has resolved the first actual page.
+function StartupReady() {
+  useEffect(() => { window.dispatchEvent(new Event("safespace:ready")); }, []);
+  return null;
+}
 
 const AppGate = () => {
   const { hasLang } = useTranslation();
-  return hasLang ? <AuthenticatedApp /> : <LanguageSelect />;
+  const { isLoadingAuth } = useAuth();
+  if (hasLang && isLoadingAuth) return <RouteLoading />;
+  return (
+    <Suspense fallback={<RouteLoading />}>
+      {hasLang ? <AuthenticatedApp /> : <LanguageSelect />}
+      <StartupReady />
+    </Suspense>
+  );
 };
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, user } = useAuth();
+  const { user } = useAuth();
   const [reset, setReset] = useState(0);
   useEffect(() => watchDeviceClear(() => setReset(n => n + 1)), []);
   const assessmentDraft = useMemo(() => createAssessmentDraft(user?.id ?? null), [user?.id, reset]);
-  if (isLoadingAuth) return <RouteLoading />;
 
   return (
-    <Suspense fallback={<RouteLoading />}>
-      <Routes key={reset}>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/assessment" element={<Assessment draftRef={assessmentDraft} />} />
-          <Route path="/result" element={<AssessmentResult />} />
-          <Route path="/result/:id" element={<AssessmentResult />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/contact-admin" element={<ContactAdmin />} />
-          <Route path="/resources" element={<Resources />} />
-          <Route path="/history" element={<History />} />
-          <Route path="/settings" element={<SharingPreferences onClear={() => { assessmentDraft.current = null; }} />} />
-          <Route path="/settings/graphics" element={<AdvancedGraphicsSettings />} />
-          <Route path="/toolkit" element={<Toolkit />} />
-          <Route path="/sharing-preferences" element={<Navigate to="/settings" replace />} />
-          <Route path="/admin" element={<Admin />} />
-        </Route>
-        <Route path="/language" element={<LanguageSelect />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
-    </Suspense>
+    <Routes key={reset}>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/assessment" element={<Assessment draftRef={assessmentDraft} />} />
+        <Route path="/result" element={<AssessmentResult />} />
+        <Route path="/result/:id" element={<AssessmentResult />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/contact-admin" element={<ContactAdmin />} />
+        <Route path="/resources" element={<Resources />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/settings" element={<SharingPreferences onClear={() => { assessmentDraft.current = null; }} />} />
+        <Route path="/settings/graphics" element={<AdvancedGraphicsSettings />} />
+        <Route path="/toolkit" element={<Toolkit />} />
+        <Route path="/sharing-preferences" element={<Navigate to="/settings" replace />} />
+        <Route path="/admin" element={<Admin />} />
+      </Route>
+      <Route path="/language" element={<LanguageSelect />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="*" element={<PageNotFound />} />
+    </Routes>
   );
 };
 
