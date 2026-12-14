@@ -58,3 +58,25 @@ html:has(#moonlit-lake[open]) {overflow:hidden;}
 @media (max-height:520px) and (max-width:670px) {
   #lake-mix {bottom:calc(var(--bottom) + 62px);max-height:calc(100% - var(--bottom) - var(--top) - 110px);width:calc(100% - 2 * var(--pad))}
 }
+
+.cabin-launch {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:44px; border:1px solid #e5c7a1; border-radius:14px;
+  background:#fff6e7; color:#713d21; font-size:14px; font-weight:600; margin:-4px 0 12px;
+}
+.cabin-launch:hover {background:#ffeac9}
+.dark .cabin-launch {background:#432c25; border-color:#94654b; color:#ffdfa8}
+.dark .cabin-launch:hover {background:#583527}
+#moonlit-lake .lake-house {position:absolute; background:transparent; border-radius:12px}
+.lake-house span {
+  position:absolute; bottom:calc(100% + 7px); white-space:nowrap; display:inline-flex; align-items:center;
+  gap:6px; padding:6px 11px; border-radius:24px; color:#fff5dc; border:1px solid #ffda9488;
+  background:#302133eb; font-size:13px; font-weight:600; box-shadow:0 4px 16px #100f2244;
+}
+.lake-house span::after {content:""; position:absolute; top:100%; left:calc(50% - 5px); border:5px solid transparent; border-top-color:#ffd89e}
+.lake-house:is(:focus-visible,:hover) span {color:#3a2031;background:#ffdf9f}
+#moonlit-lake[data-inside="true"] {--glass:rgba(40,25,26,.91); background:#231116}
+#moonlit-lake[data-inside="true"] .lake-top {justify-content:flex-end;left:auto}
+.lake-back {position:absolute; top:var(--top); left:max(var(--pad),env(safe-area-inset-left)); padding:0 15px; background:var(--glass); border:1px solid #ffdda84d}
+#moonlit-lake[data-inside="true"] .lake-dock button:first-child {background:#ffe1ac; color:#3b241d}
+#moonlit-lake[data-inside="true"] button:not(.lake-reveal):hover {background-color:#885032;color:#fff}

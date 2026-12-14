@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Headphones, Play, Pause, X, ChevronUp, Timer, Volume2, Maximize2, Save, Trash2, Upload } from "lucide-react";
+import { Headphones, Play, Pause, X, ChevronUp, Timer, Volume2, Maximize2, House, Save, Trash2, Upload } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { acousticPath } from "./lake/acoustics";
 import MoonlitLake from "./lake/MoonlitLake";
 import { SoundIllustrationIcon } from "@/components/WellnessIllustration";
 
@@ -146,28 +147,16 @@ function createChannel(ctx, id) {
     return { input: gain, gain, nodes };
   }
 
+  const path = acousticPath(ctx, id, gain);
   if (id === "fire") {
     const noise = makeNoise(ctx);
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.value = 900;
     filter.Q.value = 0.7;
-    noise.connect(filter);
-    filter.connect(gain);
-    const crackle = ctx.createGain();
-    crackle.gain.value = 0;
-    crackle.connect(gain);
-    const pulse = () => {
-      const t = ctx.currentTime;
-      crackle.gain.cancelScheduledValues(t);
-      crackle.gain.setValueAtTime(0.001, t);
-      crackle.gain.linearRampToValueAtTime(0.11, t + 0.015);
-      crackle.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-      setTimeout(() => { if (ctx.state !== "closed") pulse(); }, 180 + Math.random() * 650);
-    };
-    pulse();
+    noise.connect(filter).connect(path.input);
     noise.start();
-    return { input: gain, gain, nodes: [noise, filter, crackle] };
+    return { ...path, gain, nodes: [noise, filter] };
   }
 
   const noise = makeNoise(ctx);
@@ -186,11 +175,11 @@ function createChannel(ctx, id) {
   lfoDepth.connect(filter.frequency);
 
   noise.connect(filter);
-  filter.connect(gain);
+  filter.connect(path.input);
   noise.start();
   lfo.start();
 
-  return { input: gain, gain, nodes: [noise, filter, lfo, lfoDepth] };
+  return { ...path, gain, nodes: [noise, filter, lfo, lfoDepth] };
 }
 
 export default function AmbientSoundPlayer() {
@@ -209,7 +198,7 @@ export default function AmbientSoundPlayer() {
     if (open) closeButton.current?.focus({ preventScroll: true });
   }, [open]);
   const [playing, setPlaying] = useState(false);
-  const [lake, setLake] = useState(false);
+  const [lake, setLake] = useState(null);
   const wasPlaying = useRef(false);
   const [master, setMaster] = useState(0.6);
   const [timer, setTimer] = useState(0);
@@ -323,15 +312,19 @@ export default function AmbientSoundPlayer() {
 
   const togglePlaying = () => playing ? pauseAudio() : playAudio();
 
-  const openLake = () => {
+  useEffect(() => {
+    for (const channel of Object.values(channelsRef.current)) channel.setInside?.(lake === "cabin");
+  }, [lake]);
+
+  const openLake = (view) => {
     wasPlaying.current = playing;
     if (!playing) playAudio();
-    setLake(true);
+    setLake(view);
   };
 
   const exitLake = () => {
     if (!wasPlaying.current && playing) pauseAudio();
-    setLake(false);
+    setLake(null);
   };
 
   const startTimer = (minutes) => {
@@ -433,9 +426,13 @@ export default function AmbientSoundPlayer() {
             <button ref={closeButton} aria-label={en ? "Close sounds" : "ปิดหน้าต่างเสียง"} onClick={closePlayer} className="text-slate-500"><X className="w-4 h-4" /></button>
           </div>
 
-          <button type="button" className="lake-launch" onClick={openLake} aria-haspopup="dialog">
+          <button type="button" className="lake-launch" onClick={() => openLake("outside")} aria-haspopup="dialog">
             <span><strong>{t("lake.launch")}</strong><small>{t("lake.subtitle")}</small></span>
             <Maximize2 size={38} aria-hidden="true" />
+          </button>
+
+          <button type="button" className="cabin-launch" onClick={() => openLake("cabin")} aria-haspopup="dialog">
+            <House size={17} aria-hidden="true" />{t("lake.startInside")}
           </button>
 
           <div className="grid grid-cols-2 gap-2 mb-3">
@@ -514,7 +511,7 @@ export default function AmbientSoundPlayer() {
           </div>
         </div>
       )}
-      {lake && <MoonlitLake channels={[...CHANNELS.map(ch => ch.id), ...(customTrack ? ["upload"] : [])]}
+      {lake && <MoonlitLake inside={lake === "cabin"} changeView={setLake} channels={[...CHANNELS.map(ch => ch.id), ...(customTrack ? ["upload"] : [])]}
         mix={customTrack ? volumes : { ...volumes, upload: 0 }} setLevel={setLevel}
         master={master} setMaster={setMaster} playing={playing} togglePlaying={togglePlaying} onExit={exitLake} />}
     </div>

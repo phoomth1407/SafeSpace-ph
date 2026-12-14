@@ -1,3 +1,5 @@
+import { rooms, glassRain, stoveFire } from "./cabin";
+
 // Positions in the two paintings, normalized to the original image dimensions.
 const wide = { shore: .646, chimney: [.269, .445], window: [.309, .55], moon: [.558, .226] };
 const tall = { shore: .578, chimney: [.246, .447], window: [.323, .508], moon: [.596, .219] };
@@ -65,8 +67,7 @@ function rain(c, w, h, shore, t, level, fx, count) {
 
 // Sample the reflected landscape along the slopes of three moving wave trains.
 // More distant wave fronts are closer together and displace fewer pixels.
-function waves(c, image, w, h, shore, t, level, rows) {
-  const y0 = shore * image.height / h;
+function waves(c, image, w, h, shore, t, level, rows, left = 0, top = 0) {
   c.globalAlpha = 1;
   const band = (h - shore) / rows;
   for (let i = 0; i < rows; i++) {
@@ -75,9 +76,9 @@ function waves(c, image, w, h, shore, t, level, rows) {
     const slope = sin(phase - t * 2) + .53 * sin(phase * 2.8 + t * 2.3) + .28 * sin(phase * 6 - t * 3);
     const depth = level * d;
     const shift = slope * depth;
-    const sy = y0 + d * (image.height - y0) + shift * 5 * image.height / h;
+    const sy = top + shore + d * (h - shore) + shift * 5;
     const y = shore + i * band;
-    c.drawImage(image, 0, sy, image.width, (band + 1) * image.height / h,
+    c.drawImage(image, left, sy, w, band + 1,
       shift * 7 - 14 * level, y, w + 28 * level, band + 1);
   }
   c.globalCompositeOperation = "lighter";
@@ -187,25 +188,54 @@ function meteors(c, w, h, t, count) {
   }
 }
 
-export function drawLake(c, image, portrait, time, mix, fx, detail) {
-  const art = portrait ? tall : wide;
+// The hit target and artwork use the same cover transform even on rotation.
+function framing(width, height, w, h, inside) {
+  const scale = Math.max(width / w, height / h);
+  const dx = (width - w * scale) * (inside ? .12 : .46);
+  const dy = (height - h * scale) * (inside ? .41 : .46);
+  return { scale, dx, dy };
+}
+
+export function cabinTarget(width, height, portrait) {
+  const [w, h, x, y, span, rise] = portrait
+    ? [941, 1672, 175, 740, 259, 190]
+    : [1672, 941, 399, 414, 233, 164];
+  const { scale, dx, dy } = framing(width, height, w, h, false);
+  return { left: dx + x * scale, top: dy + y * scale, width: span * scale, height: rise * scale };
+}
+
+export function drawLake(c, image, portrait, time, mix, fx, detail, inside = false, glass = null) {
+  const room = inside ? (portrait ? rooms.tall : rooms.wide) : null;
   const { width, height } = c.canvas;
-  // Uniform scale keeps the moon round. Anchor to the valley on wider screens.
-  const scale = Math.max(width / image.width, height / image.height);
-  const w = image.width, h = image.height;
+  const { scale, dx, dy } = framing(width, height, image.width, image.height, inside);
+  const [left, top, w, h] = room?.pane ?? [0, 0, image.width, image.height];
+  const art = room ? {
+    shore: (room.shore - top) / h,
+    moon: [(room.moon[0] - left) / w, (room.moon[1] - top) / h],
+  } : (portrait ? tall : wide);
   const shore = h * art.shore;
   const t = time * fx.motionSpeed;
   const count = (level, fraction) => Math.ceil(fx.particleCount * fraction * Math.min(1, level));
-  c.setTransform(scale, 0, 0, scale, (width - w * scale) * .46, (height - h * scale) * .46);
+  c.setTransform(scale, 0, 0, scale, dx, dy);
   c.globalCompositeOperation = "source-over";
   c.globalAlpha = 1;
   c.drawImage(image, 0, 0);
-  if (mix.ocean) waves(c, image, w, h, shore, t, mix.ocean, detail);
+  c.save();
+  if (room) {
+    c.clip(glass);
+    c.translate(left, top);
+  }
+  if (mix.ocean) waves(c, image, w, h, shore, t, mix.ocean, detail, left, top);
   c.globalCompositeOperation = "lighter";
   if (mix.lofi) aurora(c, w, h, t, mix.lofi, detail * 2);
   if (mix.bowl) resonance(c, w, h, t, mix.bowl, art);
-  if (mix.fire) hearth(c, w, h, t, mix.fire, fx, count(mix.fire, .1), art);
+  if (mix.fire && !room) hearth(c, w, h, t, mix.fire, fx, count(mix.fire, .1), art);
   if (mix.upload) meteors(c, w, h, t, Math.ceil(mix.upload * 8));
   if (mix.forest) breeze(c, w, h, t, mix.forest, fx, count(mix.forest, .11));
-  if (mix.rain) rain(c, w, h, shore, t, mix.rain, fx, count(mix.rain, 1));
+  if (mix.rain) {
+    rain(c, w, h, shore, t, mix.rain, fx, count(mix.rain, room ? .48 : 1));
+    if (room) glassRain(c, w, h, t, fx, seeds, count(mix.rain, .32));
+  }
+  c.restore();
+  if (room && mix.fire) stoveFire(c, room.stove, t, mix.fire, glow, fx.glow);
 }

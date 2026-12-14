@@ -93,3 +93,50 @@ test("reduced motion renders a still for each sound and zero removes its effect"
     await expect.poll(signature).toBe(still);
   }
 });
+
+test("the cabin and lake share playback and levels while changing perspective", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSounds(page);
+  await page.getByRole("button", { name: /Enter Moonlit Lake/ }).click();
+  const view = page.getByRole("dialog");
+  const canvas = view.locator("canvas");
+  const warmBench = () => canvas.evaluate(el => {
+    const ctx = el.getContext("2d");
+    // The same region contains dark blue water outdoors and the warm bench inside.
+    const patch = ctx.getImageData(el.width * .39, el.height * .73, 20, 20).data;
+    let warmth = 0;
+    for (let i = 0; i < patch.length; i += 4) warmth += patch[i] - patch[i + 2];
+    return warmth / 400 > 35;
+  });
+  const enter = view.getByRole("button", { name: "Enter cabin" });
+  await enter.click();
+  await expect.poll(warmBench).toBe(true);
+  await expect(view.getByRole("button", { name: "Pause" })).toBeVisible();
+  await view.getByRole("button", { name: "Mix sounds" }).click();
+  await view.getByRole("slider", { name: "Rain" }).press("Home");
+  await view.getByRole("button", { name: "Back to lake" }).press("Enter");
+  await expect.poll(warmBench).toBe(false);
+  await expect(enter).toBeFocused();
+  await view.getByRole("button", { name: "Mix sounds" }).click();
+  await expect(view.getByRole("slider", { name: "Rain" })).toHaveValue("0");
+  await enter.press("Space");
+  await expect.poll(warmBench).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(view).toHaveCount(0);
+});
+
+test("a Thai phone can start indoors without loading an outdoor scene", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSounds(page, "th");
+  const launch = page.getByRole("button", { name: "เริ่มจากในกระท่อม" });
+  const art = page.waitForResponse(response => /cabin-tall.*webp/.test(response.url()));
+  await launch.click();
+  expect((await art).ok()).toBe(true);
+  const view = page.getByRole("dialog", { name: "ในกระท่อม" });
+  await expect(view.getByRole("button", { name: "กลับไปริมทะเลสาบ" })).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(view.locator("canvas")).toHaveAttribute("data-view", "cabin");
+  await view.getByRole("button", { name: "ออก", exact: true }).click();
+  await expect(launch).toBeFocused();
+});

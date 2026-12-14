@@ -1,5 +1,9 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Inside the cabin
+
+- Tap the cabin at Moonlit Lake or start inside from SafeSpace Sounds. Watch the lake through the window, hear softer rain and wind and turn up Fireplace to light the stove.
+
 ## 2026-12-14 — Moonlit Lake
 
 - Open Moonlit Lake from SafeSpace Sounds to watch rain, reflections, leaves and light change with each sound level.

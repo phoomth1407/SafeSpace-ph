@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { usePerformanceSettings } from "@/lib/performanceSettings";
-import { drawLake } from "./landscape";
+import { cabinTarget, drawLake } from "./landscape";
+import { rooms } from "./cabin";
 import wide from "./lake.webp";
 import tall from "./portrait.webp";
+import cabin from "./cabin.webp";
+import cabinTall from "./cabin-tall.webp";
 
 const budgets = {
   low: { pixels: 480000, fps: 20, rows: 54 },
@@ -11,7 +14,7 @@ const budgets = {
   ultra: { pixels: 4200000, fps: 60, rows: 285 },
 };
 
-export default function LakeCanvas({ playing, mix, errorMessage }) {
+export default function LakeCanvas({ playing, mix, errorMessage, inside, onTarget }) {
   const canvas = useRef(null);
   const clock = useRef(0);
   const { activeQuality, activeAdvancedGraphics: fx, reducedMotion } = usePerformanceSettings();
@@ -33,12 +36,12 @@ export default function LakeCanvas({ playing, mix, errorMessage }) {
     const ctx = el.getContext("2d", { alpha: false });
     if (!ctx) { setFailed(true); return; }
     const budget = budgets[activeQuality];
-    let image, portrait, frame, previous;
+    let image, portrait, frame, previous, glass;
     const interval = 1000 / budget.fps;
     let next = 0;
     function paint() {
       if (!image?.naturalWidth || document.hidden) return;
-      drawLake(ctx, image, portrait, clock.current, live.current.mix, live.current.fx, budget.rows);
+      drawLake(ctx, image, portrait, clock.current, live.current.mix, live.current.fx, budget.rows, inside, glass);
     }
     redraw.current = paint;
     function loop(now) {
@@ -62,17 +65,24 @@ export default function LakeCanvas({ playing, mix, errorMessage }) {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
       const scale = Math.min(devicePixelRatio, fx.canvasScale, Math.sqrt(budget.pixels / (w * h)));
+      const vertical = w / h < (inside ? 1.08 : .92);
+      if (!inside) onTarget(cabinTarget(w, h, vertical));
       if (el.width === Math.round(w * scale) && el.height === Math.round(h * scale) && image) return;
-      el.width = Math.round(w * scale);
-      el.height = Math.round(h * scale);
-      const vertical = w / h < .92;
+      // Keep the current frame visible until the next painting has loaded.
+      if (el.width !== Math.round(w * scale)) el.width = Math.round(w * scale);
+      if (el.height !== Math.round(h * scale)) el.height = Math.round(h * scale);
       if (portrait === vertical) { paint(); return; }
       portrait = vertical;
+      if (inside) glass = new Path2D((portrait ? rooms.tall : rooms.wide).glass);
       if (image) image.onload = image.onerror = null;
       image = new Image();
-      image.onload = () => { setFailed(false); resume(); };
+      image.onload = () => {
+        setFailed(false);
+        resume();
+        if (!reducedMotion) el.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 520, easing: "ease-out" });
+      };
       image.onerror = () => setFailed(true);
-      image.src = portrait ? tall : wide;
+      image.src = inside ? (portrait ? cabinTall : cabin) : (portrait ? tall : wide);
     }
     restart.current = resume;
     const observer = new ResizeObserver(resize);
@@ -86,10 +96,10 @@ export default function LakeCanvas({ playing, mix, errorMessage }) {
       if (image) image.onload = image.onerror = null;
       redraw.current = restart.current = null;
     };
-  }, [activeQuality, fx.canvasScale]);
+  }, [activeQuality, fx.canvasScale, inside, reducedMotion, onTarget]);
 
   return <>
-    <canvas ref={canvas} data-quality={activeQuality} aria-hidden="true" />
+    <canvas ref={canvas} data-view={inside ? "cabin" : "lake"} data-quality={activeQuality} aria-hidden="true" />
     {failed && <p className="lake-error" role="status">{errorMessage}</p>}
   </>;
 }
