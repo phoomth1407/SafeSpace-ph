@@ -10,7 +10,7 @@ On an ordinary first visit in a tab, `src/components/Preloader/Preloader.jsx` pl
 
 - Before the router mounts, `src/main.jsx` prepares Home underneath the sunrise. Playback, Skip and Escape all reveal the top of Home. First-time visitors choose a language before Home appears.
 - Direct account, recovery, language and hotline links, links from the About guide, and startup retries bypass the intro to keep their destinations. Reloads later in the same tab keep their route and normal scroll restoration.
-- Light-mode Home reuses the sunrise and forest as a still backdrop with a longer crossfade. The total intro duration stays the same.
+- A soft ring expands from the sun to reveal the page in either theme. Browsers without animated custom property or mask support use a crossfade. Light-mode Home keeps the lake and forest as a still backdrop.
 - **Skip** or **Escape** dismisses the intro immediately. The native dialog keeps keyboard focus inside while it plays.
 - The opening chime is on by default. If the browser blocks autoplay, tap the scene or press a key during the intro to start it. Muting, skipping or closing the intro stops the chime.
 - Low graphics uses a shorter 3.4-second reveal with fixed landscape layers. Reduced motion bypasses the intro.

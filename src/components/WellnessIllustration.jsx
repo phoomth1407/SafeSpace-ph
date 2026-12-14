@@ -99,103 +99,51 @@ function Worry() {
   );
 }
 
-function Mood({ mood }) {
-  const map = {
-    great: ["#D1FAE5", "#10B981", "#FDE68A"],
-    good: ["#DBEAFE", "#3B82F6", "#BAE6FD"],
-    okay: ["#E2E8F0", "#64748B", "#CBD5E1"],
-    worried: ["#FEF3C7", "#F59E0B", "#FED7AA"],
-    sad: ["#DBEAFE", "#60A5FA", "#C4B5FD"],
-    stressed: ["#FFEDD5", "#F97316", "#FDBA74"],
-    heavy: ["#FFE4E6", "#FB7185", "#FDA4AF"],
-  };
-  const [a, b, c] = map[mood] || map.okay;
-  const title = mood || "okay";
+const faces = {
+  great: { tint: "#b4f8d7", base: "#60dbac", ink: "#164f44", mouth: "M13 23Q20 25 27 23Q26 31 20 31Q14 31 13 23Z" },
+  good: { tint: "#dcf6ff", base: "#7fc9fb", ink: "#21476d", mouth: "M14.5 24Q20 30 25.5 24" },
+  okay: { tint: "#eff3fb", base: "#bdc8dc", ink: "#37445b", mouth: "M16 26H24" },
+  worried: { tint: "#fff3b3", base: "#ffcb65", ink: "#74401c", mouth: "M15 27Q17 24 20 26T25 25" },
+  sad: { tint: "#d0e7ff", base: "#91aff8", ink: "#293c7b", mouth: "M16 28Q20 23 24 28" },
+  stressed: { tint: "#ffe1b9", base: "#ff9c6c", ink: "#713320", mouth: "M14 28L17 25L20 28L23 25L26 28" },
+  heavy: { tint: "#ffddeb", base: "#ee93af", ink: "#722f52", mouth: "M16 30Q20 24 24 30" },
+};
 
+export function MoodIllustration({ mood }) {
+  const { tint, base, ink, mouth } = faces[mood] || faces.okay;
+  const happy = mood === "great" || mood === "good";
+  const brow = ["worried", "heavy", "sad"].includes(mood);
+  const id = React.useId();
   return (
-    <svg {...shell} aria-hidden="true">
+    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className="mx-auto w-10 h-10 max-w-full">
       <defs>
-        <linearGradient id={"mood-bg-" + title} x1="20" y1="10" x2="180" y2="150">
-          <stop stopColor={a} />
-          <stop offset="1" stopColor={c} />
+        <linearGradient id={id} x2=".24" y2="1">
+          <stop stopColor={tint} /><stop offset="1" stopColor={base} />
         </linearGradient>
-        <radialGradient id={"mood-glow-" + title} cx="0" cy="0" r="1" gradientTransform="translate(58 42) rotate(48) scale(115 96)">
-          <stop stopColor="#FFFFFF" stopOpacity=".70" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-        <filter id={"mood-shadow-" + title} x="-30%" y="-30%" width="160%" height="180%">
-          <feDropShadow dx="0" dy="8" stdDeviation="8" floodColor="#172554" floodOpacity=".13" />
-        </filter>
       </defs>
-
-      <rect x="7" y="7" width="186" height="146" rx="36" fill={"url(#mood-bg-" + title + ")"} />
-      <circle cx="56" cy="38" r="48" fill={"url(#mood-glow-" + title + ")"} />
-      <ellipse cx="100" cy="129" rx="50" ry="10" fill="#0F172A" opacity=".07" />
-
-      <g filter={"url(#mood-shadow-" + title + ")"}>
-        <circle cx="100" cy="80" r="43" fill="#FFFFFF" fillOpacity=".48" stroke="#FFFFFF" strokeOpacity=".62" strokeWidth="1.5" />
-        <circle cx="100" cy="80" r="34" fill="#FFFFFF" fillOpacity=".20" />
-
-        {mood === "great" && (
-          <>
-            <circle cx="100" cy="80" r="17" fill={b} fillOpacity=".12" />
-            <circle cx="100" cy="80" r="8" fill={b} fillOpacity=".92" />
-            <path d="M100 47V56M100 104V113M67 80H76M124 80H133M77 57L83 63M117 97L123 103M123 57L117 63M83 97L77 103" stroke={b} strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-
-        {mood === "good" && (
-          <>
-            <path d="M68 91C79 67 91 59 105 64C118 68 126 80 134 58" stroke={b} strokeWidth="7" strokeLinecap="round" />
-            <path d="M126 59L134 58L132 66" stroke={b} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="74" cy="107" r="4" fill={b} fillOpacity=".55" />
-            <circle cx="126" cy="106" r="3" fill={b} fillOpacity=".38" />
-          </>
-        )}
-
-        {mood === "okay" && (
-          <>
-            <path d="M70 80H130" stroke={b} strokeWidth="7" strokeLinecap="round" />
-            <circle cx="75" cy="103" r="4" fill={b} fillOpacity=".45" />
-            <circle cx="125" cy="103" r="4" fill={b} fillOpacity=".45" />
-          </>
-        )}
-
-        {mood === "worried" && (
-          <>
-            <path d="M70 84C78 72 87 70 97 77C106 83 116 82 130 69" stroke={b} strokeWidth="6" strokeLinecap="round" />
-            <path d="M79 101C88 95 96 95 104 101C111 106 119 105 125 101" stroke={b} strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="132" cy="55" r="5" fill={b} fillOpacity=".55" />
-          </>
-        )}
-
-        {mood === "sad" && (
-          <>
-            <path d="M100 54C100 54 77 80 77 96C77 109 87 118 100 118C113 118 123 109 123 96C123 80 100 54 100 54Z" fill={b} fillOpacity=".82" />
-            <path d="M100 70V100" stroke="#FFFFFF" strokeOpacity=".68" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-
-        {mood === "stressed" && (
-          <>
-            <path d="M68 91L81 72L93 88L107 64L119 82L132 66" stroke={b} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M78 106C90 99 110 99 122 106" stroke={b} strokeOpacity=".38" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
-
-        {mood === "heavy" && (
-          <>
-            <path d="M100 111C94 105 72 91 72 75C72 64 80 57 90 57C96 57 100 61 100 65C100 61 104 57 110 57C120 57 128 64 128 75C128 91 106 105 100 111Z" fill={b} fillOpacity=".84" />
-            <path d="M84 76C90 71 96 72 100 77C104 72 110 71 116 76" stroke="#FFFFFF" strokeOpacity=".62" strokeWidth="3" strokeLinecap="round" />
-          </>
-        )}
+      <circle cx="20" cy="20" r="17.6" fill={`url(#${id})`} stroke={ink} strokeOpacity=".32" strokeWidth="1.2" />
+      <path d="M8 12Q12 5 21 5" stroke="white" strokeWidth="2.3" strokeLinecap="round" opacity=".62" />
+      <g stroke={ink} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+        {[false, true].map(right => (
+          <g key={String(right)} transform={right ? "translate(40 0) scale(-1 1)" : undefined}>
+            {brow && <path d="M10 14Q14 14 16 11" strokeWidth="1.7" />}
+            {mood === "great" ? <path d="M10 19Q13 13 16 19" /> :
+              mood === "stressed" ? <path d="M10 15L16 19L10 21" /> :
+              mood === "heavy" ? <path d="M10 19Q13 22 16 19" /> :
+              <path d="M13 17.5V20" strokeWidth="3.2" />}
+            {happy && <ellipse cx="9" cy="23" rx="2.6" ry="1.65" fill="#ff8291" stroke="none" opacity=".8" />}
+          </g>
+        ))}
+        <path d={mouth} fill={mood === "great" ? ink : "none"} />
       </g>
-
-      <circle cx="42" cy="69" r="5" fill="#FFFFFF" opacity=".48" />
-      <circle cx="159" cy="56" r="4" fill="#FFFFFF" opacity=".38" />
+      {mood === "great" && <path d="M16 28Q20 25 24 28Q20 32 16 28" fill="#ff97a5" />}
+      {mood === "sad" && <path d="M10 22Q4 30 10 30Q16 30 10 22" fill="#469ef2" stroke="#effaff" strokeWidth="1.2" />}
+      {mood === "worried" && <path d="M32 4Q25 14 32 14Q39 14 32 4" fill="#59b5ef" stroke="white" strokeWidth="1.3" />}
+      {mood === "stressed" && <path d="M33 3L29 9H34L31 14L39 7H34L37 3Z" fill="#fff4bb" stroke="#aa4e22" strokeLinejoin="round" />}
     </svg>
   );
 }
+
 function WorryMode({ mode }) {
   const bg = mode === "lantern" ? ["#FEF3C7","#FDBA74"] : mode === "leaves" ? ["#DCFCE7","#86EFAC"] : ["#EDE9FE","#C4B5FD"];
   return (
@@ -263,9 +211,6 @@ function Sound({ type }) {
 export function WellnessIllustration({ type, className = "" }) {
   const Art = type === "ground" ? Ground : type === "worry" ? Worry : Breath;
   return <div className={className}><Art /></div>;
-}
-export function MoodIllustration({ mood, className = "" }) {
-  return <div className={className}><Mood mood={mood} /></div>;
 }
 export function WorryModeIllustration({ mode, className = "" }) {
   return <div className={className}><WorryMode mode={mode} /></div>;

@@ -3,18 +3,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
-import { Smile, Meh, Frown, HeartCrack, CloudRain, SunMedium, Flame, Check, Sparkles } from "lucide-react";
+import { Flame, Check, Sparkles } from "lucide-react";
 import { MoodIllustration } from "@/components/WellnessIllustration";
 import { useTranslation } from "@/lib/i18n";
 
 const MOODS = [
-  { id: "great", icon: SunMedium, color: "text-emerald-500 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
-  { id: "good", icon: Smile, color: "text-sky-500 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
-  { id: "okay", icon: Meh, color: "text-slate-600 dark:text-slate-300 bg-slate-500/10 border-slate-500/20" },
-  { id: "worried", icon: CloudRain, color: "text-amber-500 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
-  { id: "sad", icon: Frown, color: "text-blue-500 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
-  { id: "stressed", icon: CloudRain, color: "text-orange-500 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
-  { id: "heavy", icon: HeartCrack, color: "text-rose-500 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
+  { id: "great", color: "text-emerald-500 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/20" },
+  { id: "good", color: "text-sky-500 dark:text-sky-300 bg-sky-500/10 border-sky-500/20" },
+  { id: "okay", color: "text-slate-600 dark:text-slate-300 bg-slate-500/10 border-slate-500/20" },
+  { id: "worried", color: "text-amber-500 dark:text-amber-300 bg-amber-500/10 border-amber-500/20" },
+  { id: "sad", color: "text-blue-500 dark:text-blue-300 bg-blue-500/10 border-blue-500/20" },
+  { id: "stressed", color: "text-orange-500 dark:text-orange-300 bg-orange-500/10 border-orange-500/20" },
+  { id: "heavy", color: "text-rose-500 dark:text-rose-300 bg-rose-500/10 border-rose-500/20" },
 ];
 
 const FACTORS = ["study", "family", "friends", "sleep", "health", "relationships", "other"];
@@ -220,9 +220,8 @@ function DailyMoodForm({ todayStr, userId }) {
       </div>
 
       {/* Mood Selector (Interactive Grid) */}
-      <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-4">
+      <div className="flex flex-wrap justify-center gap-2 mt-4">
         {MOODS.map((item) => {
-          const Icon = item.icon;
           const active = mood === item.id;
           return (
             <button
@@ -232,22 +231,20 @@ function DailyMoodForm({ todayStr, userId }) {
                 setDraft({ mood: item.id, factor });
                 setSaveFailed(false);
               }}
-              className={`rounded-2xl border p-2 text-center transition-all ${
+              className={`relative w-[calc(25%-6px)] sm:w-auto sm:flex-1 rounded-2xl border py-2 px-0.5 text-center transition-colors ${
                 active
-                  ? item.color + " ring-2 ring-rose-400/30 scale-[1.03] shadow-sm"
-                  : "border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700 hover:scale-[1.01]"
+                  ? item.color + " ring-2 ring-current shadow-sm"
+                  : "border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700 motion-safe:hover:-translate-y-0.5"
               }`}
               disabled={saving}
               aria-pressed={active}
               aria-label={t(`mood.${item.id}`)}
             >
-              <div className="w-9 h-9 mx-auto rounded-xl overflow-hidden">
-                <MoodIllustration mood={item.id} className="w-full h-full" />
-              </div>
-              <div className="mt-1 text-[10px] font-medium text-slate-700 dark:text-slate-200 truncate">
+              <MoodIllustration mood={item.id} />
+              <span className="block mt-1 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {t(`mood.${item.id}`)}
-              </div>
-              <Icon className="w-3 h-3 mx-auto mt-0.5 opacity-60 text-slate-500 dark:text-slate-400" />
+              </span>
+              {active && <Check className="absolute right-1 top-1 h-3 w-3" aria-hidden="true" strokeWidth={3} />}
             </button>
           );
         })}

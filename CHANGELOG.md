@@ -1,5 +1,11 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Sunrise reveal and Mali
+
+- A ripple opens from the sun to reveal Home. The greeting shows the lake at four different times of day, and each mood has one illustrated face.
+- Mali the cat walks in above assessment progress. Wave for a new message in English or Thai, or hide Mali for the rest of the assessment.
+- Enlarged scores, dates and result labels in History and corrected the English offline label.
+
 ## 2026-12-14 — A quieter Home
 
 - The sunrise fades into a still lake on light-mode Home. Finishing or skipping the intro starts at the top of Home, after language selection if needed.

@@ -151,9 +151,12 @@ export default function Preloader({ onComplete }) {
   }, [soundOn, reducedMotion]);
 
   if (reducedMotion) return null;
+  const canReveal = typeof CSS !== "undefined" && "registerProperty" in CSS
+    && CSS.supports("mask-image", "radial-gradient(transparent, black)");
   return (
     <dialog
       id="preloader"
+      className={canReveal ? "intro-ripple" : undefined}
       ref={dialog}
       aria-label={thai ? "กำลังเปิด SafeSpace" : "Opening SafeSpace"}
       onCancel={onComplete}

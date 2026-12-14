@@ -138,7 +138,7 @@ export default function History() {
                   <div className="history-score-ring"><span>{latest?.risk_score || 0}</span><small>/100</small></div>
                   <div className="min-w-0">
                     <span className={"history-risk-pill " + (riskConfig[latest?.risk_level]?.color || riskConfig.moderate.color)}>{riskConfig[latest?.risk_level]?.label || riskConfig.moderate.label}</span>
-                    <p>{latest?.ai_summary}</p>
+                    <p>{latest?.is_shared_guest_score ? t("history.shared") : latest?.ai_summary}</p>
                     <span className="history-date"><Calendar className="w-3.5 h-3.5" />{latest ? new Date(latest.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short", year: "numeric" }) : ""}</span>
                   </div>
                 </div>
@@ -206,10 +206,10 @@ export default function History() {
                               <span className="history-score-mini">{a.risk_score || 0}/100</span>
                               {a.analysis_source === "offline-model" && <span className="history-offline-pill">{t("result.source.offline")}</span>}
                             </div>
-                            <p className="history-summary">{a.ai_summary}</p>
+                            <p className="history-summary">{a.is_shared_guest_score ? t("history.shared") : a.ai_summary}</p>
                             <span className="history-date"><Calendar className="w-3.5 h-3.5" />{new Date(a.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short", year: "numeric" })}</span>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-slate-500 flex-shrink-0" />
+                          <ChevronRight className="hidden sm:block w-5 h-5 text-slate-500 flex-shrink-0" />
                         </Link>
                         {!a.is_shared_guest_score && <button type="button" aria-label={t("history.delete")} title={t("history.delete")} onClick={() => handleDelete(a)} disabled={deletingId === a.id} className="history-delete-btn">
                           {deletingId === a.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}

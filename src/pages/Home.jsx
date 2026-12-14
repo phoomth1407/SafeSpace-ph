@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,12 +15,9 @@ import {
   Clock,
   History as HistoryIcon,
   Info,
-  Sunrise,
-  Sun,
-  Sunset,
-  Moon,
 } from "lucide-react";
 import StatsDashboard from "@/components/StatsDashboard";
+import DayScene from "@/components/DayScene";
 import MoodCheckInCard from "@/components/MoodCheckInCard";
 import BreathingExerciseModal from "@/components/BreathingExerciseModal";
 import GroundingModal from "@/components/GroundingModal";
@@ -44,33 +41,31 @@ function SoftWellnessIcon({ variant, className = "h-6 w-6" }) {
   return <svg {...common}><circle cx="24" cy="24" r="12" {...stroke}/></svg>;
 }
 
-function getGreeting(lang) {
-  const hour = new Date().getHours();
-  if (lang === "en") {
-    if (hour >= 5 && hour < 12)
-      return { title: "Good morning", icon: Sunrise, message: "Start your day with a calm mind and gentle breath." };
-    if (hour >= 12 && hour < 17)
-      return { title: "Good afternoon", icon: Sun, message: "Take a pause in your day to check in with yourself." };
-    if (hour >= 17 && hour < 21)
-      return { title: "Good evening", icon: Sunset, message: "How was your day? Let your body and mind unwind." };
-    return { title: "Good night", icon: Moon, message: "Set down the worries of the day and rest gently." };
-  } else {
-    if (hour >= 5 && hour < 12)
-      return { title: "อรุณสวัสดิ์", icon: Sunrise, message: "เริ่มต้นวันใหม่อย่างอ่อนโยนและใจดีกับตัวเองนะ" };
-    if (hour >= 12 && hour < 17)
-      return { title: "สวัสดีตอนบ่าย", icon: Sun, message: "พักสักนิดระหว่างวัน เพื่อดูแลใจและเติมพลัง" };
-    if (hour >= 17 && hour < 21)
-      return { title: "สวัสดีตอนเย็น", icon: Sunset, message: "วันนี้เป็นอย่างไรบ้าง? มาผ่อนคลายความเหนื่อยล้ากันนะ" };
-    return { title: "ราตรีสวัสดิ์", icon: Moon, message: "คืนนี้วางเรื่องหนักใจลง แล้วพักผ่อนให้สบายใจนะ" };
-  }
-}
-
-function getFormattedDate(lang) {
-  const now = new Date();
-  if (lang === "en") {
-    return now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  }
-  return now.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" });
+function useGreeting(lang) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timer;
+    function update() {
+      const time = new Date();
+      setNow(time);
+      const next = new Date(time);
+      next.setHours(time.getHours() + 1, 0, 0, 0);
+      clearTimeout(timer);
+      timer = setTimeout(update, next.getTime() - time.getTime());
+    }
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  const hour = now.getHours();
+  const period = hour < 5 || hour >= 21 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const date = now.toLocaleDateString(lang === "en" ? "en-US" : "th-TH", {
+    weekday: "long", month: lang === "en" ? "short" : "long", day: "numeric",
+  });
+  return { period, date };
 }
 
 function recommendToolForMood(mood, hour = new Date().getHours()) {
@@ -94,9 +89,7 @@ export default function Home() {
   const [showInsights, setShowInsights] = useState(false);
   const [recommendation, setRecommendation] = useState(null);
 
-  const greeting = useMemo(() => getGreeting(lang), [lang]);
-  const formattedDate = useMemo(() => getFormattedDate(lang), [lang]);
-  const GreetingIcon = greeting.icon;
+  const { period, date: formattedDate } = useGreeting(lang);
 
   const handleOpenSounds = () => {
     window.dispatchEvent(new Event("safespace:open-sounds"));
@@ -182,14 +175,11 @@ export default function Home() {
             </span>
           </div>
           <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100 mt-0.5 flex items-center gap-2">
-            <span>{greeting.title}</span>
-            <span className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-[1.15rem] bg-gradient-to-br from-white via-sky-50 to-violet-100 text-sky-600 shadow-[0_8px_22px_rgba(59,130,246,.16)] ring-1 ring-white/90 dark:from-sky-300/20 dark:via-indigo-300/10 dark:to-violet-300/20 dark:text-sky-200 dark:ring-white/10" aria-hidden="true">
-              <span className="absolute -right-2 -top-2 h-8 w-8 rounded-full bg-sky-200/60 blur-md dark:bg-sky-300/20" />
-              <GreetingIcon className="relative z-10 h-[1.35rem] w-[1.35rem]" strokeWidth={1.9} />
-            </span>
+            <span>{t(`greeting.${period}`)}</span>
+            <DayScene period={period} />
           </h1>
           <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            {greeting.message}
+            {t(`greeting.${period}.message`)}
           </p>
         </div>
 

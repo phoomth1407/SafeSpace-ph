@@ -1,0 +1,73 @@
+.mali {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  min-height:80px;
+}
+.mali-note {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  align-items:flex-start;
+  padding:9px 16px;
+  border-radius:20px;
+  background:#fff;
+  color:#253755;
+  font-size:.875rem;
+  font-weight:500;
+  line-height:1.5;
+  box-shadow:0 5px 16px #20305212;
+}
+.dark .mali-note { background:#273950; color:#f5f9ff; }
+.mali-note::after {
+  content:"";
+  position:absolute;
+  width:12px;
+  height:12px;
+  right:-5px;
+  top:calc(50% - 6px);
+  background:inherit;
+  transform:rotate(45deg);
+  border-radius:2px;
+}
+.mali-hint { display:inline-flex; gap:5px; align-items:center; font-size:.75rem; font-weight:650; color:#326197; }
+.dark .mali-hint { color:#a8dcff; }
+.mali-hide { flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; color:#4b5971; }
+.dark .mali-hide { color:#d5e3f5; }
+.mali-hide:hover { background:#90acce38; }
+.mali-button { display:flex; align-items:center; gap:10px; text-align:left; border-radius:20px; }
+.mali-button > svg { width:94px; flex:none; overflow:visible; }
+.mali button:focus-visible { outline:3px solid #4687f2; outline-offset:3px; }
+.mali-paw { transform-origin:42px 80px; }
+.mali-head { transform-origin:67px 66px; }
+.mali-eyes { transform-origin:67px 46px; }
+.mali-tail { transform-origin:85px 95px; }
+@media (max-width:480px) {
+  .mali { gap:0; min-height:70px; }
+  .mali-button > svg { width:76px; }
+  .mali-note { font-size:.8rem; padding:7px 10px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mali-walk { animation:mali-enter .88s ease-out both; }
+  .mali-body { animation:mali-hop .22s ease-in-out 4; }
+  .mali-foot { animation:mali-step .44s ease-in-out 2; }
+  .mali-step { animation-delay:-.22s; }
+  .mali-tail { animation:mali-swish .72s ease-in-out 3; }
+  .mali-eyes { animation:mali-blink 3.2s 2; }
+  .mali-note { animation:mali-speak .34s .64s backwards; }
+  .mali-hello .mali-paw { animation:mali-wave .48s .74s ease-in-out 3; }
+  .mali-reply .mali-paw { animation:mali-wave .42s ease-in-out 3; }
+  .mali-heart { animation:mali-heart 1.25s ease-out forwards; }
+  .mali-head { transition:transform .24s ease-out; }
+  .mali-button:is(:hover,:focus-visible) .mali-head { transform:rotate(-8deg); }
+}
+@keyframes mali-enter { from { transform:translateX(26px); opacity:0; } 24% { opacity:1; } }
+@keyframes mali-step { 22% { transform:translate(-4px,-7px); } 51% { transform:translate(-6px,0); } 94% { transform:translate(2px,0); } }
+@keyframes mali-hop { 50% { transform:translateY(-3.5px); } }
+@keyframes mali-swish { 50% { transform:rotate(-16deg); } }
+@keyframes mali-blink { 0%, 41%, 49%, 100% { transform:scaleY(1); } 45% { transform:scaleY(.08); } }
+@keyframes mali-wave { 30% { transform:rotate(36deg); } 80% { transform:rotate(-9deg); } }
+@keyframes mali-heart { from { transform:translateY(10px); opacity:0; } 24%,65% { opacity:1; } to { transform:translateY(-24px); opacity:0; } }
+@keyframes mali-speak { from { opacity:0; transform:translateX(10px) scale(.96); } }

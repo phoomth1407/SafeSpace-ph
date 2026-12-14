@@ -16,28 +16,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const MASCOT_TH = [
-  "ขอบคุณที่ตอบนะ อย่ายอมแพ้ละ ❤️",
-  "ทำได้ดีมาก! อีกนิดเดียวเอง",
-  "เก่งมากที่กล้าเผชิญหน้ากับมัน ต่อไปนะ 💪",
-  "เราเชื่อในตัวคุณนะ สู้ต่อ!",
-  "ทุกคำตอบของคุณมีค่า ขอบคุณที่แบ่งปัน 🌟",
-  "เกือบถึงไปแล้ว อย่าทิ้งกลางทางนะ",
-  "คุณไม่ได้อยู่คนเดียวนะ มีคนห่วงคุณอยู่ 🤗",
-  "ตอบไปเยอะแล้ว เก่งมาก! อีกนิดเดียว",
-];
-
-const MASCOT_EN = [
-  "Thanks for answering, don't give up ❤️",
-  "You're doing great! Just a bit more",
-  "Brave of you to face this, keep going 💪",
-  "We believe in you, keep going!",
-  "Every answer matters, thanks for sharing 🌟",
-  "Almost there, don't stop now",
-  "You're not alone, someone cares 🤗",
-  "So many answers, great job! Just a bit more",
-];
-
 const iconMap = { User: UserIcon, ShieldAlert, Home: HomeIcon, GraduationCap, Users: UsersIcon, Apple, Sparkles };
 
 const ageFromBirthDate = (value) => {
@@ -126,7 +104,7 @@ function AssessmentSession({ draftRef }) {
     }
   }, [isAuthenticated, user?.age]);
   const [nationality, setNationality] = useState(() => draft?.nationality ?? "");
-  const [mascotMessage, setMascotMessage] = useState(null);
+  const [hideMali, setHideMali] = useState(false);
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(acceptedInTab);
   const [sensitiveConsent, setSensitiveConsent] = useState(acceptedInTab);
   const [shareRiskScore, setShareRiskScore] = useState(() => draft?.shareRiskScore ?? false);
@@ -152,15 +130,6 @@ function AssessmentSession({ draftRef }) {
   );
   const answeredCount = Object.keys(answers).length;
   const progress = (answeredCount / totalQuestions) * 100;
-
-  useEffect(() => {
-    if (answeredCount > 0 && answeredCount % 5 === 0) {
-      const msgs = lang === "en" ? MASCOT_EN : MASCOT_TH;
-      setMascotMessage(msgs[Math.floor(Math.random() * msgs.length)]);
-      const timer = setTimeout(() => setMascotMessage(null), 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [answeredCount]);
 
   useEffect(() => {
     let active = true;
@@ -583,7 +552,7 @@ function AssessmentSession({ draftRef }) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-3">
       {/* Guest notice */}
       {guestMode && !isAuthenticated && (
         <motion.div
@@ -604,6 +573,8 @@ function AssessmentSession({ draftRef }) {
         </motion.div>
       )}
 
+      {!hideMali && <Mascot milestone={Math.floor(answeredCount / 5)} onHide={() => setHideMali(true)} />}
+
       {/* Progress */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs text-slate-500">
@@ -622,7 +593,7 @@ function AssessmentSession({ draftRef }) {
       </div>
 
       {/* Category indicator (non-clickable, shows progress only) */}
-      <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-center gap-1.5 flex-wrap">
         {assessmentCategories.map((cat, i) => {
           const catQs = cat.questions[lang] || cat.questions.th;
           const catAnswered = catQs.reduce((acc, _q, qi) => acc + (answers[`${i}-${qi}`] !== undefined ? 1 : 0), 0);
@@ -658,7 +629,7 @@ function AssessmentSession({ draftRef }) {
           <div className="text-xs text-slate-500 mb-1">
             {category.title[lang] || category.title.th} · {category.subtitle[lang] || category.subtitle.th}
           </div>
-          <h2 className="text-lg font-semibold text-slate-100 leading-snug mb-5">
+          <h2 className="text-lg font-semibold text-slate-100 leading-snug mb-3">
             {question[currentQuestion].q}
           </h2>
           <div className="space-y-2">
@@ -738,8 +709,6 @@ function AssessmentSession({ draftRef }) {
           </motion.button>
         )}
       </div>
-
-      <Mascot show={!!mascotMessage} message={mascotMessage} />
     </div>
   );
 }
