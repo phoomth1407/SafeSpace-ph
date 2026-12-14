@@ -255,17 +255,53 @@ html:has(#preloader[open]) { overflow: hidden; }
   from { transform: translateY(.6em); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-/* Clear the title before Home text comes into view. Inherit the dialog's
-   duration so the shorter low-quality shot uses the same crossfade. */
-.theme-light #preloader { animation-name: intro-out-light; }
-.theme-light #preloader .intro-art { animation-duration: inherit; }
-.theme-light #preloader :is(.intro-copy, .intro-emblem) {
-  animation: intro-mark-out ease-in-out both;
+/* The sun opens a window into Home. Keep one clock for the mask, the
+   wavefront and the title, including on the shorter low graphics setting. */
+@property --intro-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+#preloader .intro-art { animation-duration: inherit; }
+#preloader :is(.intro-copy, .intro-emblem) {
+  animation: intro-mark-out ease-in both;
   animation-duration: inherit;
 }
-@keyframes intro-mark-out { 0%, 72% { opacity: 1; } 82%, 100% { opacity: 0; } }
-@keyframes intro-out-light { 0%, 79% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes intro-out { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+#preloader.intro-ripple {
+  --intro-edge: 98vmax;
+  animation-name: intro-open;
+  animation-timing-function: cubic-bezier(.4,0,.4,1);
+  mask-image: radial-gradient(circle at 50% 72%,
+    transparent calc(var(--intro-radius) - 5vmin), black calc(var(--intro-radius) + 5vmin));
+}
+/* Reach the farthest corner just as the dialog hands control to the page. */
+@supports (width: hypot(3px, 4px)) {
+  #preloader.intro-ripple { --intro-edge: calc(hypot(50vw, 72vh) + 5vmin); }
+}
+#preloader.intro-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: intro-rim linear both;
+  animation-duration: inherit;
+  background: radial-gradient(circle at 50% 72%,
+    transparent calc(var(--intro-radius) - 5vmin),
+    #fff3c899 var(--intro-radius),
+    #fff8dc calc(var(--intro-radius) + 1vmin),
+    #ffd6a972 calc(var(--intro-radius) + 1vmin + 2px),
+    transparent calc(var(--intro-radius) + 9vmin));
+}
+@keyframes intro-rim { 0%, 70%, 100% { opacity: 0; } 75%, 88% { opacity: 1; } }
+@keyframes intro-mark-out {
+  0%, 67% { opacity: 1; }
+  77%, 100% { opacity: 0; translate: 0 -1.5vh; }
+}
+@keyframes intro-open {
+  0%, 69% { --intro-radius: -6vmin; }
+  100% { --intro-radius: var(--intro-edge); }
+}
+@keyframes intro-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
 
 @media (max-height: 450px) {
   .intro-actions { top: 8px; right: 8px; }

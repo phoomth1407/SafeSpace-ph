@@ -8,6 +8,7 @@ test("opening shot plays once and leaves keyboard focus in the app", async ({ pa
   await page.goto("/#/community", { waitUntil: "domcontentloaded" });
   const intro = page.getByRole("dialog", { name: "Opening SafeSpace" });
   await expect(intro).toBeVisible();
+  await expect(intro).toHaveCSS("mask-image", /radial-gradient/);
   await page.keyboard.press("Tab");
   await expect(intro.getByRole("button", { name: "Skip" })).toBeFocused();
   await page.keyboard.press("Control+k");

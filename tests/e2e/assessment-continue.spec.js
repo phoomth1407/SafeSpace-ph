@@ -27,6 +27,13 @@ test("guests can resume after browser Back or reload and choose a new assessment
   await startGuest();
   const [first, second] = assessmentCategories[0].questions.en;
   const card = page.locator(".assessment-question-card");
+  const mali = page.getByRole("button", { name: "Wave to Mali for another message" });
+  await expect(mali).toContainText("Hi, I’m Mali");
+  await mali.press("Enter");
+  await expect(mali).toContainText("There’s no right or wrong answer.");
+  await expect(card.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Hide Mali" }).click();
+  await expect(mali).toHaveCount(0);
   const firstChoice = card.getByRole("button", { name: first.options[0], exact: true });
   await firstChoice.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();

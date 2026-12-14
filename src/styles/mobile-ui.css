@@ -339,12 +339,13 @@
     border-radius: 20px !important;
   }
 
-  .history-assessment-card .flex.items-center {
+  .history-assessment-card > .flex.items-center {
     align-items: flex-start !important;
     gap: 10px !important;
     padding: 14px !important;
   }
 
+  .history-assessment-card a { gap: 8px; }
   .history-assessment-card .history-list-icon {
     flex: 0 0 auto;
   }

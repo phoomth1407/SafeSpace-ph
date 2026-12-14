@@ -22,7 +22,7 @@ test("reloading Resources keeps the reading section and scroll position", async 
   await expect(page.getByRole("button", { name: "Next: Self-care & self-therapy" })).toBeVisible();
 });
 
-test("refreshing a signed-in session keeps an open Toolkit form", async ({ page, context }) => {
+async function mockSession(page) {
   const storageKey = "sb-nvvttqbqhmwpxzfrjixe-auth-token";
   const id = "00000000-0000-4000-8000-000000000001";
   const user = { id, email: "test@example.test", aud: "authenticated", app_metadata: { provider: "google" }, user_metadata: {} };
@@ -37,6 +37,46 @@ test("refreshing a signed-in session keeps an open Toolkit form", async ({ page,
   await page.addInitScript(({ storageKey, session }) => {
     localStorage.setItem(storageKey, JSON.stringify(session));
   }, { storageKey, session });
+  return { user, id, storageKey, session };
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`History scores and offline labels have readable contrast in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.addInitScript(value => localStorage.setItem("safespace_theme", value), theme);
+    const { user, id } = await mockSession(page);
+    await page.route("https://*.supabase.co/**", route => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname.endsWith("/auth/v1/user")) return route.fulfill({ json: user });
+      if (pathname.endsWith("/rest/v1/users")) return route.fulfill({ json: { id, username: "tester" } });
+      if (pathname.endsWith("/get_my_private_profile")) return route.fulfill({ json: [{ birth_date: "2000-01-01" }] });
+      if (pathname.endsWith("/rest/v1/assessments")) return route.fulfill({ json: [{
+        id: "demo", risk_level: "low", risk_score: 25, created_date: "2026-12-14", analysis_source: "offline-model",
+      }] });
+      return route.fulfill({ json: [] });
+    });
+    await page.goto("/#/history");
+    await expect(page.locator(".history-score-mini")).toContainText("25/100");
+    await expect(page.locator(".history-offline-pill")).toHaveText("Processed offline");
+    const ratios = await page.locator(".history-score-mini, .history-offline-pill").evaluateAll(nodes => {
+      const luminance = color => color.match(/[0-9.]+/g).slice(0, 3).reduce((sum, channel, i) => {
+        const c = Number(channel) / 255;
+        return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      return nodes.map(node => {
+        const style = getComputedStyle(node);
+        const a = luminance(style.color);
+        const b = luminance(style.backgroundColor);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+    });
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+}
+
+test("refreshing a signed-in session keeps an open Toolkit form", async ({ page, context }) => {
+  const { user, id, storageKey, session } = await mockSession(page);
   let profileReads = 0;
   await page.route("https://*.supabase.co/**", (route) => {
     const { pathname } = new URL(route.request().url());
