@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — Moonlit Lake
+
+- Open Moonlit Lake from SafeSpace Sounds to watch rain, reflections, leaves and light change with each sound level.
+- Added a collapsible mixer, a silent viewing option and fullscreen controls for desktop and mobile. The scene follows graphics and reduced motion settings.
+
 ## 2026-12-14 — Sunrise reveal and Mali
 
 - A ripple opens from the sun to reveal Home. The greeting shows the lake at four different times of day, and each mood has one illustrated face.

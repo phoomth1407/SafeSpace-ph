@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Headphones, Play, Pause, X, ChevronUp, Timer, Volume2, Save, Trash2, Upload } from "lucide-react";
+import { Headphones, Play, Pause, X, ChevronUp, Timer, Volume2, Maximize2, Save, Trash2, Upload } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import MoonlitLake from "./lake/MoonlitLake";
 import { SoundIllustrationIcon } from "@/components/WellnessIllustration";
 
 const CHANNELS = [
@@ -208,6 +209,8 @@ export default function AmbientSoundPlayer() {
     if (open) closeButton.current?.focus({ preventScroll: true });
   }, [open]);
   const [playing, setPlaying] = useState(false);
+  const [lake, setLake] = useState(false);
+  const wasPlaying = useRef(false);
   const [master, setMaster] = useState(0.6);
   const [timer, setTimer] = useState(0);
   const [volumes, setVolumes] = useState(() => ({
@@ -271,6 +274,7 @@ export default function AmbientSoundPlayer() {
     return ctxRef.current;
   };
 
+  const setLevel = (id, value) => setVolumes(current => ({ ...current, [id]: value }));
   const applyVolumes = () => {
     Object.entries(volumes).forEach(([id, value]) => {
       const ch = channelsRef.current[id];
@@ -280,8 +284,12 @@ export default function AmbientSoundPlayer() {
 
   useEffect(() => {
     if (ctxRef.current) applyVolumes();
-    if (customAudioRef.current) customAudioRef.current.volume = Math.max(0, Math.min(1, (volumes.upload || 0) * master));
-  }, [volumes, master]);
+    if (customAudioRef.current) {
+      const level = Math.max(0, Math.min(1, (volumes.upload || 0) * master));
+      customAudioRef.current.volume = level;
+      customAudioRef.current.muted = !level;
+    }
+  }, [volumes, master, playing]);
 
   useEffect(() => {
     const openPlayer = () => {
@@ -300,36 +308,44 @@ export default function AmbientSoundPlayer() {
     };
   }, []);
 
-  const togglePlaying = async () => {
-    if (!playing) {
-      await ensureAudio();
-      applyVolumes();
-      if (customAudioRef.current?.src) await customAudioRef.current.play().catch(() => {});
-      setPlaying(true);
-    } else {
-      const ctx = ctxRef.current;
-      if (ctx) await ctx.suspend();
-      customAudioRef.current?.pause();
-      setPlaying(false);
-    }
+  const pauseAudio = () => {
+    void ctxRef.current?.suspend().catch(() => {});
+    customAudioRef.current?.pause();
+    setPlaying(false);
+  };
+
+  const playAudio = () => {
+    // Keep both audio starts in the user gesture, including on mobile.
+    void ensureAudio().catch(() => setTrackMessage(t("lake.audioError")));
+    if (customAudioRef.current?.src) void customAudioRef.current.play().catch(() => {});
+    setPlaying(true);
+  };
+
+  const togglePlaying = () => playing ? pauseAudio() : playAudio();
+
+  const openLake = () => {
+    wasPlaying.current = playing;
+    if (!playing) playAudio();
+    setLake(true);
+  };
+
+  const exitLake = () => {
+    if (!wasPlaying.current && playing) pauseAudio();
+    setLake(false);
   };
 
   const startTimer = (minutes) => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setTimer(minutes);
-    timerRef.current = setTimeout(async () => {
-      if (ctxRef.current) await ctxRef.current.suspend();
-      customAudioRef.current?.pause();
-      setPlaying(false);
+    timerRef.current = setTimeout(() => {
+      pauseAudio();
       setTimer(0);
     }, minutes * 60 * 1000);
   };
 
-  const setPreset = async (name) => {
-    const next = PRESETS[name];
-    setVolumes(next);
-    await ensureAudio();
-    if (!playing) setPlaying(true);
+  const setPreset = (name) => {
+    setVolumes({ ...PRESETS[name], upload: 0 });
+    if (!playing) playAudio();
   };
 
   const saveMix = () => {
@@ -396,7 +412,7 @@ export default function AmbientSoundPlayer() {
 
   return (
     <div className="sound-player" role="group" aria-label={t("sound.title")} onKeyDown={event => {
-      if (open && event.key === "Escape" && !event.nativeEvent.isComposing) closePlayer();
+      if (open && !lake && event.key === "Escape" && !event.nativeEvent.isComposing) closePlayer();
     }}>
       <button
         ref={trigger}
@@ -416,6 +432,11 @@ export default function AmbientSoundPlayer() {
             </div>
             <button ref={closeButton} aria-label={en ? "Close sounds" : "ปิดหน้าต่างเสียง"} onClick={closePlayer} className="text-slate-500"><X className="w-4 h-4" /></button>
           </div>
+
+          <button type="button" className="lake-launch" onClick={openLake} aria-haspopup="dialog">
+            <span><strong>{t("lake.launch")}</strong><small>{t("lake.subtitle")}</small></span>
+            <Maximize2 size={38} aria-hidden="true" />
+          </button>
 
           <div className="grid grid-cols-2 gap-2 mb-3">
             {Object.entries(PRESETS).map(([id]) => {
@@ -466,7 +487,7 @@ export default function AmbientSoundPlayer() {
                   max="1"
                   step="0.01"
                   value={volumes[ch.id]}
-                  onChange={(e) => setVolumes((v) => ({ ...v, [ch.id]: Number(e.target.value) }))}
+                  onChange={(e) => setLevel(ch.id, e.target.valueAsNumber)}
                   className="flex-1"
                 />
               </div>
@@ -475,7 +496,7 @@ export default function AmbientSoundPlayer() {
 
           <div className="flex items-center gap-2 mt-3">
             <Volume2 className="w-4 h-4 text-slate-500" />
-            <input type="range" min="0" max="1" step="0.01" value={master} onChange={(e) => setMaster(Number(e.target.value))} className="flex-1" />
+            <input aria-label={t("lake.master")} type="range" min="0" max="1" step="0.01" value={master} onChange={(e) => setMaster(Number(e.target.value))} className="flex-1" />
             <button onClick={togglePlaying} className="h-9 px-3 rounded-xl !bg-slate-900 !text-white dark:!bg-slate-100 dark:!text-slate-900 text-xs font-semibold flex items-center gap-1">
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               {playing ? t("sound.pause") : t("sound.play")}
@@ -493,6 +514,9 @@ export default function AmbientSoundPlayer() {
           </div>
         </div>
       )}
+      {lake && <MoonlitLake channels={[...CHANNELS.map(ch => ch.id), ...(customTrack ? ["upload"] : [])]}
+        mix={customTrack ? volumes : { ...volumes, upload: 0 }} setLevel={setLevel}
+        master={master} setMaster={setMaster} playing={playing} togglePlaying={togglePlaying} onExit={exitLake} />}
     </div>
   );
 }
