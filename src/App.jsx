@@ -253,23 +253,18 @@ const AuthenticatedApp = () => {
   );
 };
 
-export default function App() {
-  const [booted, setBooted] = useState(() => {
-    try {
-      return sessionStorage.getItem("safespace:booted") === "1";
-    } catch {
-      return false;
-    }
-  });
+export default function App({ showIntro }) {
+  const [booted, setBooted] = useState(!showIntro);
+  const handleBootComplete = useCallback(() => setBooted(true), []);
 
-  const handleBootComplete = useCallback(() => {
+  useEffect(() => {
+    if (!booted) return;
     try {
       sessionStorage.setItem("safespace:booted", "1");
     } catch {
       // Continue normally if session storage is unavailable.
     }
-    setBooted(true);
-  }, []);
+  }, [booted]);
 
   return (
     <RootErrorBoundary>
@@ -281,7 +276,7 @@ export default function App() {
         <AuthProvider>
           <QueryClientProvider client={queryClientInstance}>
             <Router>
-              <ScrollToTop />
+              <ScrollToTop startAtTop={showIntro} />
               <VersionGate>
                 <RouteTransition />
                 <AppGate />

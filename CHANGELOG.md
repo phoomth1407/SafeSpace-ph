@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — A quieter Home
+
+- The sunrise fades into a still lake on light-mode Home. Finishing or skipping the intro starts at the top of Home, after language selection if needed.
+- Direct help, account and About guide links skip the intro so visitors can get to their destination immediately.
+
 ## 2026-12-14 — About SafeSpace
 
 - Follow a paper crane over a sunrise, a moonlit lake and the mountains as you scroll. A lotus and a constellation mark two of the self-care chapters.
