@@ -35,3 +35,13 @@ This is a navigation transition, not a substitute for the page's React/Suspense 
 - Preserve prefers-reduced-motion behavior.
 - Do not add desktop-only canvas/particle work to the mobile path.
 - When route labels are changed, update the LABELS map in RouteTransition.jsx.
+
+## About page artwork
+
+The standalone `public/about.html` page uses native scrolling. Its headings, links and demos work independently of the artwork. Keep copy in `public/about-i18n.js` and update the English fallback in the HTML too.
+
+- `public/about/journey.css` pins the opening landscape for three sections and positions the artwork above the copy on portrait phones.
+- `public/about/journey.js` reads section positions, so translated text and viewport changes determine when the scenery changes. A shared animation loop stops when all artwork is offscreen or the tab is hidden.
+- `public/about/paper.js` projects folded triangles onto a 2D canvas. It also draws the lotus, particles and wireframe crane. No WebGL context is required.
+
+Use the pause button to switch to still artwork. The page starts in this mode when the system requests reduced motion. Test both modes with the keyboard and at phone widths when changing the opening.

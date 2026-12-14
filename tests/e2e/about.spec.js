@@ -57,3 +57,50 @@ test("About keeps only the latest scenario and translates active demos", async (
   await expect(headers.nth(0)).toHaveAttribute("aria-expanded", "false");
   await expect(headers.nth(1)).toHaveAttribute("aria-expanded", "true");
 });
+
+test("the crane follows keyboard navigation and the artwork can be paused", async ({ page }) => {
+  const pause = page.locator("#artToggle");
+  await expect(pause).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(pause).toBeVisible();
+  await page.locator(".scroll-cue").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#night .journey-link")).toBeFocused();
+  await expect(page.locator(".moonlake")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#night .flight-copy")).toHaveCSS("opacity", "1");
+  const canvas = page.locator(".flight-sky canvas");
+  await expect(canvas).toBeInViewport();
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).not.toHaveClass(/moving/);
+  await pause.click();
+  await expect(page.locator("html")).toHaveClass(/moving/);
+  await page.locator("#architecture").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect(canvas).not.toBeInViewport();
+});
+
+test("the mobile section menu supports the keyboard and chapter links", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 780 });
+  const menu = page.locator(".section-menu");
+  await menu.press("Enter");
+  await expect(page.locator("#sections a").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await menu.click();
+  await page.locator('#sections a[href="#features"]').click();
+  await expect(page).toHaveURL(/#features$/);
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#features")).toBeInViewport();
+});
+
+test("the About page stays readable if the artwork cannot load", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/about/paper.js", route => route.abort());
+  await page.reload();
+  await expect(page.locator("#artToggle")).toBeHidden();
+  await expect(page.locator("#dawn .flight-copy")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".mission")).toHaveCSS("opacity", "1");
+  await page.locator("#langToggle").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "th");
+});

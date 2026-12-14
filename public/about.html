@@ -6,9 +6,7 @@
 <title>SafeSpace — Project Introduction</title>
 <meta name="description" content="How SafeSpace works: a bilingual Thai/English youth wellbeing web app with assessment and screening tools, self-care features, Community support, resources, authenticated history, AI-assisted analysis with local fallback, and a Supabase backend.">
 <link rel="icon" href="./icons/safespace-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./about/fonts/italic.woff2">
 <style>
 /* ============================================================
    TOKENS
@@ -117,19 +115,6 @@ p{ margin:0; }
 .section-head{ max-width:720px; margin-bottom:56px; }
 .section-head h2{ font-size:clamp(1.8rem,3.4vw,2.6rem); }
 
-/* focus reveal - "coming into focus" instead of generic fade-slide */
-.reveal{
-  opacity:0;
-  filter:blur(8px);
-  transform:scale(0.985);
-  transition:opacity .9s cubic-bezier(.19,1,.22,1), filter .9s cubic-bezier(.19,1,.22,1), transform .9s cubic-bezier(.19,1,.22,1);
-}
-.reveal.in{ opacity:1; filter:blur(0); transform:scale(1); }
-@media (prefers-reduced-motion:reduce){
-  .reveal{ transition:opacity .3s ease; filter:none; transform:none; }
-  html{ scroll-behavior:auto; }
-}
-
 .pill{
   display:inline-flex;
   align-items:center;
@@ -195,16 +180,6 @@ p{ margin:0; }
   display:flex; align-items:center; justify-content:space-between; gap:20px;
 }
 .brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:1.05rem; text-decoration:none; color:var(--text); }
-.brand-mark{
-  width:28px; height:28px; border-radius:9px;
-  background:conic-gradient(from 180deg, var(--mint), var(--lavender), var(--coral), var(--mint));
-  position:relative;
-  animation:spin 10s linear infinite;
-}
-.brand-mark::after{
-  content:""; position:absolute; inset:5px; border-radius:6px; background:var(--ink);
-}
-@keyframes spin{ to{ transform:rotate(360deg); } }
 .nav-links{ display:flex; align-items:center; gap:28px; }
 .nav-links a{ font-size:0.9rem; color:var(--muted); text-decoration:none; transition:color .2s; }
 .nav-links a:hover{ color:var(--text); }
@@ -229,88 +204,7 @@ p{ margin:0; }
   .nav-mobile-hide{ display:none; }
 }
 
-/* ============================================================
-   HERO
-============================================================ */
-.hero{
-  position:relative;
-  padding:170px 0 110px;
-  overflow:hidden;
-}
-.hero-orbfield{
-  position:absolute; inset:-10% -10% auto -10%; height:120%;
-  z-index:0; pointer-events:none;
-}
-.blob{
-  position:absolute; border-radius:50%; filter:blur(70px);
-  opacity:.55; mix-blend-mode:screen;
-}
-:root[data-theme="light"] .blob{ opacity:.35; mix-blend-mode:normal; filter:blur(90px); }
-.blob-a{ width:460px; height:460px; background:var(--mint); top:-120px; left:-80px; animation:drift1 22s ease-in-out infinite; }
-.blob-b{ width:380px; height:380px; background:var(--lavender); top:40px; right:-100px; animation:drift2 26s ease-in-out infinite; }
-.blob-c{ width:340px; height:340px; background:var(--coral); bottom:-160px; left:40%; animation:drift3 19s ease-in-out infinite; }
-@keyframes drift1{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(40px,50px) scale(1.08);} }
-@keyframes drift2{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-50px,30px) scale(0.95);} }
-@keyframes drift3{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(30px,-40px) scale(1.05);} }
-@media (prefers-reduced-motion:reduce){
-  .blob{ animation:none !important; }
-}
-
-.hero-inner{
-  position:relative; z-index:1;
-  display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:center;
-}
-@media (max-width:940px){
-  .hero-inner{ grid-template-columns:1fr; }
-}
-.hero h1{
-  font-size:clamp(2.4rem,5.2vw,3.9rem);
-  letter-spacing:-0.02em;
-}
-.hero-sub{
-  margin-top:22px; font-size:1.13rem; color:var(--muted); max-width:520px;
-}
-.hero-badges{ display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
 .hero-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; }
-.hero-note{ margin-top:20px; font-size:0.85rem; color:var(--muted-2); max-width:480px; }
-
-.orb-stage{
-  display:flex; flex-direction:column; align-items:center; gap:18px;
-  justify-self:center;
-}
-.orb-ring-wrap{
-  position:relative; width:250px; height:250px;
-  display:flex; align-items:center; justify-content:center;
-}
-.orb-ring{
-  position:absolute; inset:0; border-radius:50%;
-  border:1.5px solid var(--border-strong);
-}
-.orb-ring.r2{ inset:22px; }
-.orb-core{
-  width:150px; height:150px; border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, var(--mint), var(--mint-strong) 55%, var(--lavender-strong) 120%);
-  box-shadow:0 0 70px rgba(111,231,221,0.35);
-  animation:breatheOrb 8s ease-in-out infinite;
-}
-@keyframes breatheOrb{
-  0%,100%{ transform:scale(0.86); }
-  50%{ transform:scale(1.08); }
-}
-@media (prefers-reduced-motion:reduce){ .orb-core{ animation:none; } }
-.orb-caption{
-  font-family:var(--font-mono); font-size:0.82rem; color:var(--muted);
-  min-height:1.2em;
-}
-.orb-caption span{ opacity:0; animation:capFade 8s ease-in-out infinite; }
-.orb-caption span:nth-child(2){ animation-delay:4s; }
-@keyframes capFade{
-  0%,5%{ opacity:0; } 12%,42%{ opacity:1; } 50%,100%{ opacity:0; }
-}
-@media (prefers-reduced-motion:reduce){
-  .orb-caption span{ opacity:1; animation:none; }
-  .orb-caption span:nth-child(2){ display:none; }
-}
 
 /* ============================================================
    FACT STRIP
@@ -326,16 +220,6 @@ p{ margin:0; }
 /* ============================================================
    MISSION
 ============================================================ */
-.mission{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
-@media (max-width:880px){ .mission{ grid-template-columns:1fr; gap:30px; } }
-.mission p{ font-size:1.15rem; color:var(--muted); }
-.mission p + p{ margin-top:18px; }
-.mission-quote{
-  font-family:var(--font-display); font-size:1.5rem; font-weight:500;
-  color:var(--text); line-height:1.4;
-  border-left:3px solid var(--mint); padding-left:22px;
-}
-
 /* ============================================================
    ARCHITECTURE
 ============================================================ */
@@ -787,7 +671,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 }
 
 /* Let wide examples scroll inside their panels, including in the two-column layout. */
-.dev-cols > *, .stage > *, .mission > *, .stackgrid > *, .hero-inner > *{ min-width:0; }
+.dev-cols > *, .stage > *, .mission > *, .stackgrid > *{ min-width:0; }
 .wrap{ overflow-wrap:anywhere; }
 .status-details{ margin-top:24px; }
 @media (min-width:881px){ .status-details{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -804,25 +688,30 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   .worry-actions{ flex-wrap:wrap; gap:10px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .brand-mark,.demo-label .live-dot,.worry-particle,.sparkle{ animation:none; }
+  .demo-label .live-dot,.worry-particle,.sparkle{ animation:none; }
   .breathe-core,.chart-line,.chart-dot{ transition:none; }
   .breathe-core:is(.inhale,.exhale,.hold,.rest){ transform:none; }
 }
 </style>
+<link rel="stylesheet" href="./about/journey.css">
 </head>
 <body>
 
 <nav class="nav">
+  <div class="read-line" aria-hidden="true"></div>
   <div class="nav-inner">
     <a href="#top" class="brand"><span class="brand-mark" aria-hidden="true"></span><!--i18n:nav.safespace-->SafeSpace</a>
-    <div class="nav-links nav-mobile-hide">
+    <div class="nav-links" id="sections">
       <a href="#architecture" data-i18n="nav.overview">Overview</a>
       <a href="#features" data-i18n="nav.features">Features</a>
-      <a href="#dev" data-i18n="nav.forDevelopers">For developers</a>
       <a href="#status" data-i18n="nav.currentStatus">Current status</a>
+      <a href="#dev" data-i18n="nav.forDevelopers">For developers</a>
       <a href="#timeline" data-i18n="nav.buildTimeline">Build timeline</a>
     </div>
     <div class="nav-actions">
+      <button type="button" class="art-toggle" id="artToggle" aria-label="Pause artwork" data-i18n-aria-label="story.motion" aria-pressed="false" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path class="pause" d="M5 3h3v14H5zM12 3h3v14h-3z"/><path class="play" d="M5 3l12 7-12 7z"/></svg>
+      </button>
       <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" aria-pressed="false" data-i18n-aria-label="label.toggleLightAndDarkTheme">
         <span class="knob" id="themeKnob"></span>
       </button>
@@ -830,44 +719,59 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <span class="knob" id="langKnob" data-i18n="nav.th">TH</span>
       </button>
       <a class="btn btn-ghost nav-mobile-hide" href="https://github.com/phoomth1407/SafeSpace-ph" target="_blank" rel="noopener" data-i18n="nav.viewCode">View code</a>
+      <button type="button" class="section-menu" hidden aria-label="Section menu" data-i18n-aria-label="story.menu" aria-controls="sections" aria-expanded="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
     </div>
   </div>
 </nav>
 
 <main id="top">
 
-<!-- ============================================================ HERO ============================================================ -->
-<section class="hero">
-  <div class="hero-orbfield" aria-hidden="true">
-    <div class="blob blob-a"></div>
-    <div class="blob blob-b"></div>
-    <div class="blob blob-c"></div>
+<!-- Each stop is ordinary page content. Only the artwork sticks to the viewport. -->
+<div class="flight">
+  <div class="flight-sky" aria-hidden="true">
+    <div class="sunrise"></div>
+    <div class="moonlake"></div>
+    <div class="sunset"></div>
+    <div class="sun"></div>
+    <div class="sun-path"></div>
+    <div class="treeline"></div>
+    <canvas></canvas>
   </div>
-  <div class="wrap hero-inner">
-    <div>
-      <span class="eyebrow"><span class="dot"></span><!--i18n:intro.aSchoolCapstoneProjectIn-->A school capstone project, in production</span>
-      <h1><!--i18n:intro.takeABreath-->Take a breath.<br><!--i18n:intro.thenMeetSafeSpace-->Then meet SafeSpace.</h1>
-      <p class="hero-sub" data-i18n="intro.aBilingualThaiEnglishWeb">A bilingual (Thai / English) web app for teens and young adults: wellbeing screening, self-care tools, a Community with an anonymous posting option, resources, authentication, assessment history, and AI-assisted guidance — built with React, Vite, and Supabase.</p>
-      <div class="hero-badges">
-        <span class="pill"><span class="icon-slot" data-icon="atom" aria-hidden="true"></span><b data-i18n="intro.reactVite">React + Vite</b></span>
-        <span class="pill"><span class="icon-slot" data-icon="database" aria-hidden="true"></span><b data-i18n="intro.supabase">Supabase</b></span>
-        <span class="pill"><span class="icon-slot" data-icon="bot" aria-hidden="true"></span><b data-i18n="intro.aiAnalysisFallback">AI analysis + fallback</b></span>
-        <span class="pill"><span class="icon-slot" data-icon="globe" aria-hidden="true"></span><b data-i18n="intro.thEN">TH / EN</b></span>
+  <div class="wrap flight-story">
+    <div class="flight-stop" id="dawn">
+      <div class="flight-copy">
+        <p class="scene-label"><span data-i18n="story.about">About SafeSpace</span></p>
+        <h1 class="story-heading"><span data-i18n="story.take">Take a</span><em data-i18n="story.breath">breath.</em></h1>
+        <p data-i18n="story.welcome">SafeSpace is a place for young people to check in with themselves, in Thai or English.</p>
+        <a class="journey-link" href="./" target="_blank" rel="noopener"><span data-i18n="story.go">Open SafeSpace</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       </div>
-      <div class="hero-cta">
-        <a class="btn" href="./" target="_blank" rel="noopener" data-i18n="intro.openTheLiveApp">Open the live app</a>
-        <a class="btn btn-ghost" href="#features" data-i18n="intro.exploreWhatItDoes">Explore what it does</a>
-      </div>
-      <p class="hero-note" data-i18n="intro.tryTheInteractiveDemosBelow">Try the interactive demos below. They use sample data and do not update your SafeSpace account.</p>
+      <a class="scroll-cue" href="#night"><span aria-hidden="true">↓</span><span data-i18n="story.scroll">Scroll to explore</span></a>
     </div>
-    <div class="orb-stage" aria-hidden="true">
-      <div class="orb-ring-wrap">
-        <div class="orb-ring"></div>
-        <div class="orb-ring r2"></div>
-        <div class="orb-core"></div>
+    <div class="flight-stop" id="night">
+      <div class="flight-copy">
+        <p class="scene-label"><span data-i18n="story.notice">Checking in</span></p>
+        <h2 class="story-heading"><span data-i18n="story.how">How do</span><em data-i18n="story.feel">you feel?</em></h2>
+        <p data-i18n="story.question">Some days, finding the words is the hardest part. Start with one of seven moods and see how your week unfolds.</p>
+        <a class="journey-link" href="#feat-mood"><span data-i18n="story.mood">Try a mood check-in</span><span aria-hidden="true">↓</span></a>
       </div>
-      <p class="orb-caption"><span data-i18n="intro.breatheIn">breathe in…</span><span data-i18n="intro.andOut">…and out</span></p>
     </div>
+    <div class="flight-stop" id="dusk">
+      <div class="flight-copy">
+        <p class="scene-label"><span data-i18n="story.care">Self-care</span></p>
+        <h2 class="story-heading"><span data-i18n="story.pace">At your</span><em data-i18n="story.own">own pace.</em></h2>
+        <p data-i18n="story.tools">Follow a breath, listen to the rain or turn a thought into starlight. You can explore the tools as a guest.</p>
+        <a class="journey-link" href="#features"><span data-i18n="story.try">Explore the tools</span><span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="mission">
+  <div class="wrap mission reveal">
+    <div><p class="eyebrow"><span data-i18n="story.purpose">Why SafeSpace exists</span></p><h2 data-i18n="story.title">A first step can be small.</h2></div>
+    <div><p data-i18n="story.mission">You might know something feels off without knowing how to explain it. SafeSpace gives you a private moment to put that feeling into words before you decide whether to ask for help.</p><p data-i18n="story.limits">A short assessment can help you reflect and find support. It cannot give you a medical diagnosis.</p></div>
   </div>
 </section>
 
@@ -881,24 +785,13 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   </div>
 </div>
 
-<!-- ============================================================ MISSION ============================================================ -->
-<section class="section section-tight">
-  <div class="wrap mission reveal">
-    <div>
-      <p data-i18n="intro.safespaceExistsForTheMoment">SafeSpace exists for the moment right before someone decides whether to ask for help — the quiet, private, "I don't know what this is or if it's serious" moment. It's not a diagnosis tool. It's a soft landing.</p>
-      <p data-i18n="intro.aShortScreeningGivesLanguage">A short screening gives language to what someone's feeling. From there, the app hands them something to actually do right now — breathe, ground, let a worry go, listen to something calm — plus a place to be heard anonymously, and a real hotline if it's more than the app can hold.</p>
-    </div>
-    <p class="mission-quote" data-i18n="intro.screeningAndSupportiveGuidanceNever">Screening and supportive guidance, never a medical diagnosis — said plainly, in the product's own words, in both languages.</p>
-  </div>
-</section>
-
 <!-- ============================================================ ARCHITECTURE ============================================================ -->
 <section class="section" id="architecture">
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span><!--i18n:architecture.howItSPutTogether-->How it's put together</span>
-      <h2 data-i18n="architecture.findYourWayAroundSafeSpace">Find your way around SafeSpace</h2>
-      <p class="kicker" data-i18n="architecture.hoverOrTapABranch">Hover or tap a branch — it's the same map the feature walkthrough below follows.</p>
+      <h2 data-i18n="story.map">Choose a starting point</h2>
+      <p class="kicker" data-i18n="story.mapHint">Jump to a demo or keep scrolling to see them all.</p>
     </div>
     <div class="arch-tree reveal">
       <div class="arch-root"><span class="icon-slot" data-icon="home" aria-hidden="true"></span><!--i18n:architecture.safespace-->SafeSpace</div>
@@ -920,8 +813,8 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span><!--i18n:features.theToolsThemselves-->The tools themselves</span>
-      <h2 data-i18n="features.tenThingsSafeSpaceActuallyDoes">Ten things SafeSpace actually does</h2>
-      <p class="kicker" data-i18n="features.tryTheDemosOrOpen">Try the demos or open the app for all options.</p>
+      <h2 data-i18n="story.features">Inside SafeSpace</h2>
+      <p class="kicker" data-i18n="story.guidance">Choose a tool to try here. These demos use sample data and leave your account unchanged.</p>
     </div>
   </div>
 
@@ -984,6 +877,16 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         </div>
         <p class="mood-msg" id="moodMsg" aria-live="polite" data-i18n="features.tapHoweverYouReActually">Tap however you're actually feeling right now.</p>
       </div>
+    </div>
+  </div>
+
+  <div class="vista garden" data-landscape="garden">
+    <div class="vista-sky" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="scene-label"><span data-i18n="story.care">Self-care</span></p>
+      <h2 class="story-heading"><span data-i18n="story.here">Come back to</span><em data-i18n="story.present">this moment.</em></h2>
+
     </div>
   </div>
 
@@ -1053,10 +956,10 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
       <div>
         <span class="stage-tag" data-i18n="features.05WorryRelease">05 · Worry release</span>
         <h3 data-i18n="features.writeItDownThenWatch">Write it down, then watch it go</h3>
-        <p class="stage-copy" data-i18n="features.typeWhateverSWeighingOn">Type whatever's weighing on you, pick a release style, and it drifts off screen. It's built as a release, not a journal — the point is letting go of the sentence, not archiving it.</p>
+        <p class="stage-copy" data-i18n="story.release">Try a short phrase in this demo and watch the letters drift away.</p>
         <ul class="feature-list">
-          <li data-i18n="features.threeReleaseEffectsSkyLantern">Three release effects: Sky Lantern, Breeze into Leaves, and Stardust</li>
-          <li data-i18n="features.customAnimationPerEffectTuned">Custom animation per effect, tuned separately for light and dark mode</li>
+          <li data-i18n="story.releaseDemo">This preview uses lanterns, leaves or stars.</li>
+          <li data-i18n="story.releaseApp">In the app, wind, a river, a garden and starlight respond to your touch.</li>
           <li data-i18n="features.availableInThaiAndEnglish">Available in Thai and English</li>
         </ul>
       </div>
@@ -1111,6 +1014,16 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         </div>
         <p class="mixer-note" data-i18n="features.tryAPresetOrMove">Try a preset or move a slider to start. Open the app for all six channels.</p>
       </div>
+    </div>
+  </div>
+
+  <div class="vista stars" data-landscape="stars">
+    <div class="vista-sky" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="scene-label"><span data-i18n="story.connect">Community and support</span></p>
+      <h2 class="story-heading"><span data-i18n="story.together">A place to</span><em data-i18n="story.listen">listen.</em></h2>
+
     </div>
   </div>
 
@@ -1328,10 +1241,13 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 <!-- ============================================================ DEV SECTION ============================================================ -->
 <section class="section dev-section" id="dev">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="build-view">
+      <div class="section-head reveal">
       <span class="dev-tag" data-i18n="dev.developerNotes">Developer notes</span>
-      <h2 data-i18n="dev.whatSActuallyRunningUnder">What's actually running under the hood</h2>
+      <h2 data-i18n="story.tech">Behind the scenes</h2>
       <p class="kicker" data-i18n="dev.forAnyoneBuildingSomethingSimilar">For anyone building something similar — or the future me who forgets again. Code below is written to illustrate the pattern, not copy-pasted from the real source.</p>
+      </div>
+      <div class="blueprint" aria-hidden="true"><canvas></canvas></div>
     </div>
 
     <div class="stackgrid reveal">
@@ -1481,7 +1397,7 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow"><span class="dot"></span><!--i18n:timeline.howItActuallyGotBuilt-->How it actually got built</span>
-      <h2 data-i18n="timeline.fromTheFirstToolsTo">From the first tools to Community translation</h2>
+      <h2 data-i18n="story.timeline">How SafeSpace grew</h2>
       <p class="kicker" data-i18n="timeline.selectedMilestonesFromTheChangelog">Selected milestones from the changelog and Git history.</p>
     </div>
     <div class="tl reveal">
@@ -1542,6 +1458,11 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
         <p class="tl-date">2026-12-05</p>
         <p class="tl-title" data-i18n="timeline.communityTranslation">Community translation</p>
         <p class="tl-group" data-i18n="timeline.readersCanRequestATranslation">Readers can request a translation and switch back to the original post.</p>
+      </div>
+      <div class="tl-stop">
+        <p class="tl-date">2026-12-14</p>
+        <p class="tl-title" data-i18n="story.milestone">A new opening</p>
+        <p class="tl-group" data-i18n="story.milestoneDetail">The app opens over a lake at sunrise. A paper crane now guides visitors through the About page.</p>
       </div>
     </div>
   </div>
@@ -1623,6 +1544,15 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
   </div>
 </section>
 
+  <div class="vista homecoming" data-landscape="homecoming">
+    <div class="vista-sky" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="scene-label"><span data-i18n="story.people">A student-built project</span></p>
+      <h2 class="story-heading"><span data-i18n="story.final">Where will</span><em data-i18n="story.begin">you begin?</em></h2>
+      <a class="journey-link" href="./" target="_blank" rel="noopener"><span data-i18n="story.go">Open SafeSpace</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </div>
 </main>
 
 <footer>
@@ -1750,19 +1680,6 @@ import { applyLanguage as applyStaticLanguage, demo, text } from "./about-i18n.j
     translateDynamicUI();
     try{ localStorage.setItem('safespace-intro-lang', introLang); }catch(e){}
   });
-
-  /* ---------- Scroll reveal ---------- */
-  const revealEls = document.querySelectorAll('.reveal');
-  if('IntersectionObserver' in window && !reduceMotion){
-    const io = new IntersectionObserver((entries)=>{
-      entries.forEach(en=>{
-        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, { threshold: 0, rootMargin: '0px 0px -60px 0px' });
-    revealEls.forEach(el=>io.observe(el));
-  } else {
-    revealEls.forEach(el=>el.classList.add('in'));
-  }
 
   /* ---------- Top link ---------- */
   const topLink = document.getElementById('topLink');
@@ -2102,5 +2019,6 @@ import { applyLanguage as applyStaticLanguage, demo, text } from "./about-i18n.j
 
 })();
 </script>
+<script type="module" src="./about/journey.js"></script>
 </body>
 </html>
