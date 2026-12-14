@@ -104,7 +104,7 @@ body.ss-fx{background:rgb(var(--ss-bg));color:rgb(var(--ss-ink));-webkit-font-sm
 :root[data-graphics-quality='ultra'] .ss-surface{-webkit-backdrop-filter:blur(23px) saturate(175%);backdrop-filter:blur(23px) saturate(175%);box-shadow:inset 0 1px 0 rgb(255 255 255/.24),0 18px 44px -12px rgb(var(--ss-shadow)/.24),0 48px 90px -32px rgb(var(--ss-primary)/.3);}
 :root[data-graphics-quality='ultra'] .theme-light .ss-surface{box-shadow:inset 0 1px 0 rgb(255 255 255),0 18px 44px -12px rgb(30 50 100/.16),0 48px 90px -32px rgb(var(--ss-primary)/.22);}
 
-/* Home: warm, welcoming aurora. */
+/* Home retains the aurora in dark mode. */
 .ss-page-home .ss-backdrop{
   background:
     radial-gradient(circle at 14% 12%,rgb(244 114 182/.12),transparent 30%),
@@ -116,6 +116,32 @@ body.ss-fx{background:rgb(var(--ss-bg));color:rgb(var(--ss-ink));-webkit-font-sm
     radial-gradient(ellipse at 50% 110%,rgb(56 189 248/.09),transparent 45%),
     linear-gradient(125deg,transparent 35%,rgb(255 255 255/.035) 50%,transparent 65%);
   filter:blur(8px);
+}
+
+/* Carry the opening lake through the fade. The pale sky also stands on its
+   own while the WebPs load, or when images are unavailable. */
+.theme-light.ss-page-home .site-header { box-shadow: 0 5px 22px rgb(30 50 80 / .06); }
+.theme-light.ss-page-home .ss-backdrop {
+  --lake: url('/intro/dawn.webp');
+  --shore: url('/intro/pines.webp');
+  background: linear-gradient(#e2eaf2, #f5f4ef 49%, #f6eae0 73%, #dee9ec);
+}
+.theme-light.ss-page-home .ss-backdrop::after {
+  inset: 0;
+  transform: none;
+  filter: none;
+  opacity: .22;
+  background: var(--shore) center / 100% 100% no-repeat, var(--lake) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(#0002, #0004 32%, #000 72%, #000b);
+}
+.theme-light.ss-page-home .ss-backdrop::before,
+.theme-light.ss-page-home .ss-orb,
+.theme-light.ss-page-home .ss-grain { display: none; }
+@media (orientation: portrait) {
+  .theme-light.ss-page-home .ss-backdrop {
+    --lake: url('/intro/dawn-portrait.webp');
+    --shore: url('/intro/pines-portrait.webp');
+  }
 }
 
 /* History: subtle data-grid / cool analytical depth. */
@@ -169,7 +195,6 @@ body.ss-fx{background:rgb(var(--ss-bg));color:rgb(var(--ss-ink));-webkit-font-sm
 }
 
 /* Light mode keeps the same identities without becoming washed out. */
-.theme-light.ss-page-home .ss-backdrop::before,
 .theme-light.ss-page-history .ss-backdrop::before,
 .theme-light.ss-page-social .ss-backdrop::before,
 .theme-light.ss-page-resources .ss-backdrop::before{mix-blend-mode:multiply;opacity:.28}

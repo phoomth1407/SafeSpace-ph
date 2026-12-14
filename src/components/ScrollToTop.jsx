@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 const STORAGE_KEY = "safespace_scroll_positions";
@@ -23,7 +23,8 @@ const getHashId = (hash) => {
   catch { return rawId; }
 };
 
-export default function ScrollToTop() {
+export default function ScrollToTop({ startAtTop }) {
+  const skipFirstRestore = useRef(startAtTop);
   const { key, pathname, hash } = useLocation();
   const navigationType = useNavigationType();
 
@@ -35,7 +36,8 @@ export default function ScrollToTop() {
 
   useEffect(() => {
     const entry = key === "default" ? `default:${pathname}` : key;
-    const saved = readPositions()[entry];
+    const saved = skipFirstRestore.current ? undefined : readPositions()[entry];
+    skipFirstRestore.current = false;
     let position = navigationType === "POP" && Number.isFinite(saved) ? Math.max(0, saved) : 0;
     let restoring = position > 0;
     let observer;
