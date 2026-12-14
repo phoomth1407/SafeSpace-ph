@@ -154,3 +154,33 @@ test("a Thai phone can start indoors without loading an outdoor scene", async ({
   await view.getByRole("button", { name: "ออก", exact: true }).click();
   await expect(launch).toBeFocused();
 });
+
+test("cabin scenery loses detail with heavier rain and clears at zero", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSounds(page);
+  await page.getByRole("button", { name: "Start inside the cabin" }).click();
+  const view = page.getByRole("dialog");
+  await view.getByRole("button", { name: "Mix sounds" }).click();
+  const rain = view.getByRole("slider", { name: "Rain" });
+  const detail = () => view.locator("canvas").evaluate(el => {
+    // Measure edge contrast over the mountains, normalized for the rain tint.
+    const w = Math.floor(el.width * .4);
+    const pixels = el.getContext("2d").getImageData(el.width * .3, el.height * .22, w, el.height * .22).data;
+    let edges = 0, brightness = 0;
+    for (let i = 1 + w * 4; i < pixels.length; i += 4) {
+      edges += Math.abs(pixels[i] - pixels[i - w * 4]);
+      brightness += pixels[i];
+    }
+    return edges / brightness;
+  });
+  await rain.fill("0");
+  await expect.poll(detail).toBeGreaterThan(0);
+  const dry = await detail();
+  await rain.fill("0.25");
+  await expect.poll(detail).toBeLessThan(dry * .9);
+  const light = await detail();
+  await rain.fill("1");
+  await expect.poll(detail).toBeLessThan(light * .8);
+  await rain.fill("0");
+  await expect.poll(detail).toBe(dry);
+});
