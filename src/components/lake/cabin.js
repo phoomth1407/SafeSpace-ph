@@ -11,8 +11,9 @@ export const rooms = {
   },
 };
 
-// Only the scenery behind the pane needs to be out of focus. Reuse two small
-// surfaces for the room's lifetime, even when the display is fullscreen.
+// Keep the sharp view for light rain and blend in a small filtered copy.
+// The dry pane skips both layers. Browsers without filters blend in a
+// downsampled copy instead, with the blend controlled by the same slider.
 export function createGlass(room) {
   const [, , w, h] = room.pane;
   function layer(divisor) {
@@ -21,12 +22,37 @@ export function createGlass(room) {
     el.height = Math.round(h / divisor);
     return el.getContext("2d");
   }
-  const scene = layer(3);
-  scene.scale(scene.canvas.width / w, scene.canvas.height / h);
-  // On browsers without canvas filters, soften via a smaller intermediate image.
-  const soft = layer("filter" in scene ? 3 : 10);
-  soft.filter = "blur(1.6px)";
-  return { path: new Path2D(room.glass), scene, soft, still: false };
+  let scene, soft, cachedRain;
+  return {
+    path: new Path2D(room.glass),
+    drawWet(c, image, left, top, rain, drawEffects) {
+      // Only moving scenery needs a separate full-detail surface.
+      if (drawEffects) {
+        scene ??= layer(1);
+        scene.save();
+        scene.drawImage(image, left, top, w, h, 0, 0, w, h);
+        drawEffects(scene);
+        scene.restore();
+        image = scene.canvas;
+        left = top = 0;
+      }
+      const filtered = "filter" in c;
+      soft ??= layer(filtered ? 3 : 14);
+      if (drawEffects || cachedRain !== rain) {
+        const { width, height } = soft.canvas;
+        soft.clearRect(0, 0, width, height);
+        if (filtered) soft.filter = `blur(${rain * 2.6}px)`;
+        soft.drawImage(image, left, top, w, h, 0, 0, width, height);
+        cachedRain = drawEffects ? undefined : rain;
+      }
+      // Ease in the low-resolution layer so the first drop never causes
+      // a sudden loss of fine detail.
+      const blend = filtered ? Math.min(1, rain * 2) : rain;
+      if (drawEffects && blend < 1) c.drawImage(image, 0, 0, w, h);
+      c.globalAlpha = blend;
+      c.drawImage(soft.canvas, 0, 0, w, h);
+    },
+  };
 }
 
 export function glassRain(c, w, h, t, fx, particles, count) {

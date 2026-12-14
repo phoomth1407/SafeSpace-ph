@@ -2,8 +2,7 @@
 
 ## 2026-12-14 — Inside the cabin
 
-- Fixed the blue overlays when hovering over the cabin or hiding the controls. The window now shows a softly blurred lake with raindrops that fade where they land.
-
+- Fixed the blue overlays when hovering over the cabin or hiding the controls. The cabin window stays clear in dry weather and blurs progressively as Rain increases. Drops fade where they land.
 - Tap the cabin at Moonlit Lake or start inside from SafeSpace Sounds. Watch the lake through the window, hear softer rain and wind and turn up Fireplace to light the stove.
 
 ## 2026-12-14 — Moonlit Lake
