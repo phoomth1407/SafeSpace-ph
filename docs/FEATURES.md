@@ -16,6 +16,8 @@ Frontend reviewed on 12 December 2026. The last documented Supabase inventory is
 
 Open **SafeSpace Sounds** with the headphones button, then choose **Enter Moonlit Lake**. The scene requests fullscreen on desktop and mobile. It fills the browser viewport if fullscreen is unavailable. Use **Exit** or **Escape** to go back. Playback that started on entry stops on exit. If a mix was already playing, it continues unless paused.
 
+- Choose **Start inside the cabin** in Sounds to open directly indoors. From the lake, tap the lit cabin or focus **Enter cabin** and press Enter. **Back to lake** takes you outside without changing your mix or leaving fullscreen.
+- Indoors, rain runs down the window, the stove follows the Fireplace slider, and the weather sounds softer through the glass. Music and imported tracks keep their original sound.
 - **Mix sounds** uses the same levels as the regular player. Set a channel to zero to clear its effect. Rain makes drops and splashes, Ocean moves the reflection, Forest Breeze carries leaves, Fireplace lights the cabin and chimney, Soft Resonance makes rings and Lo-Fi paints the aurora. A locally imported track adds shooting stars.
 - Mute the master volume to keep watching silently. Pause stops both playback and movement. The eye button hides controls until a tap, click or keyboard action.
 - The graphics selector updates the same preference as Settings. Quality limits the canvas resolution, animation rate and detail. Reduced motion draws a still scene that responds to the sliders. Hidden tabs stop drawing.

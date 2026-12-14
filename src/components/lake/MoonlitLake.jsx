@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CloudRain, Waves, Wind, Flame, AudioLines, Headphones, Music, MoonStar,
+import { CloudRain, Waves, Wind, Flame, AudioLines, Headphones, Music, MoonStar, House, ArrowLeft,
   Pause, Play, SlidersHorizontal, X, Volume2, VolumeX, EyeOff, Monitor } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { usePerformanceSettings } from "@/lib/performanceSettings";
@@ -23,14 +23,15 @@ function Level({ id, label, value, change }) {
   );
 }
 
-export default function MoonlitLake({ channels, mix, setLevel, master, setMaster, playing, togglePlaying, onExit }) {
+export default function MoonlitLake({ inside, changeView, channels, mix, setLevel, master, setMaster, playing, togglePlaying, onExit }) {
   const { t } = useTranslation();
   const { quality, setQuality } = usePerformanceSettings();
   const dialog = useRef(null);
   const mixerButton = useRef(null);
   const revealButton = useRef(null);
   const audibleLevel = useRef(master || .6);
-  const [mixing, setMixing] = useState(() => window.innerWidth >= 960 && window.innerHeight >= 630);
+  const [target, setTarget] = useState(null);
+  const [mixing, setMixing] = useState(() => !inside && window.innerWidth >= 960 && window.innerHeight >= 630);
   const [clean, setClean] = useState(false);
   const exit = useRef(onExit);
   exit.current = onExit;
@@ -73,25 +74,37 @@ export default function MoonlitLake({ channels, mix, setLevel, master, setMaster
     else mixerButton.current?.focus({ preventScroll: true });
   }, [clean]);
 
+  function switchView() {
+    setMixing(false);
+    changeView(inside ? "outside" : "cabin");
+  }
+
   function mute() {
     if (master) audibleLevel.current = master;
     setMaster(master ? 0 : audibleLevel.current);
   }
 
   return createPortal(
-    <dialog ref={dialog} id="moonlit-lake" aria-label={t("lake.title")}
+    <dialog ref={dialog} id="moonlit-lake" data-inside={inside} aria-label={t(inside ? "lake.cabin" : "lake.title")}
       onCancel={e => { e.preventDefault(); onExit(); }}
       onKeyDown={e => {
         e.stopPropagation();
         if (e.key === "Escape") { e.preventDefault(); onExit(); }
         else if (clean && e.key === "Tab") { e.preventDefault(); setClean(false); }
       }}>
-      <LakeCanvas mix={mix} playing={playing} errorMessage={t("lake.failed")} />
+      <LakeCanvas inside={inside} onTarget={setTarget} mix={mix} playing={playing} errorMessage={t("lake.failed")} />
       {clean ? (
         <button ref={revealButton} className="lake-reveal" aria-label={t("lake.show")} onClick={() => setClean(false)} />
       ) : <>
+        <button type="button" onClick={switchView}
+          className={inside ? "lake-back" : "lake-house"}
+          style={inside ? undefined : target ?? { visibility: "hidden" }}
+          aria-label={t(inside ? "lake.leave" : "lake.enter")}>
+          {inside ? <><ArrowLeft size={17} />{t("lake.leave")}</> :
+            <span><House size={15} aria-hidden="true" />{t("lake.enter")}</span>}
+        </button>
         <div className="lake-top">
-          <span><MoonStar size={20} aria-hidden="true" />{t("lake.title")}</span>
+          {!inside && <span><MoonStar size={20} aria-hidden="true" />{t("lake.title")}</span>}
           <button onClick={onExit}><X size={18} />{t("lake.exit")}</button>
         </div>
         <div className="lake-dock">
