@@ -128,6 +128,11 @@ test("the cabin and lake share playback and levels while changing perspective", 
 test("a Thai phone can start indoors without loading an outdoor scene", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // Chromium cannot resize a native fullscreen window via the automation protocol.
+  // Exercise rotation in the viewport fallback. Native fullscreen is covered above.
+  await page.addInitScript(() => {
+    Object.defineProperty(document, "fullscreenEnabled", { value: false });
+  });
   await openSounds(page, "th");
   const launch = page.getByRole("button", { name: "เริ่มจากในกระท่อม" });
   const art = page.waitForResponse(response => /cabin-tall.*webp/.test(response.url()));
@@ -135,7 +140,9 @@ test("a Thai phone can start indoors without loading an outdoor scene", async ({
   expect((await art).ok()).toBe(true);
   const view = page.getByRole("dialog", { name: "ในกระท่อม" });
   await expect(view.getByRole("button", { name: "กลับไปริมทะเลสาบ" })).toBeVisible();
+  const wideArt = page.waitForResponse(response => /cabin-(?!tall).*webp/.test(response.url()));
   await page.setViewportSize({ width: 844, height: 390 });
+  expect((await wideArt).ok()).toBe(true);
   await expect(view.locator("canvas")).toHaveAttribute("data-view", "cabin");
   await view.getByRole("button", { name: "ออก", exact: true }).click();
   await expect(launch).toBeFocused();
