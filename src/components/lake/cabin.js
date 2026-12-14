@@ -11,35 +11,55 @@ export const rooms = {
   },
 };
 
-// Faster drops run downhill in short bursts, leaving a glint along the wet path.
+// Only the scenery behind the pane needs to be out of focus. Reuse two small
+// surfaces for the room's lifetime, even when the display is fullscreen.
+export function createGlass(room) {
+  const [, , w, h] = room.pane;
+  function layer(divisor) {
+    const el = document.createElement("canvas");
+    el.width = Math.round(w / divisor);
+    el.height = Math.round(h / divisor);
+    return el.getContext("2d");
+  }
+  const scene = layer(3);
+  scene.scale(scene.canvas.width / w, scene.canvas.height / h);
+  // On browsers without canvas filters, soften via a smaller intermediate image.
+  const soft = layer("filter" in scene ? 3 : 10);
+  soft.filter = "blur(1.6px)";
+  return { path: new Path2D(room.glass), scene, soft, still: false };
+}
+
 export function glassRain(c, w, h, t, fx, particles, count) {
   c.lineCap = "round";
+  c.strokeStyle = "#c3e7ff";
   for (let i = 0; i < count; i++) {
     const p = particles[i];
-    const phase = p.phase + t * (.03 + p.z * .1) * (.28 + fx.gravity);
-    const life = phase - Math.floor(phase);
-    const run = life * life * (12 + p.z * 170);
-    const size = (1.1 + 3.4 * p.z) * fx.particleSize;
-    const x = p.x * w + 2 * Math.sin(phase * 23);
-    const y = p.y * h + run - 27;
-    const opacity = Math.sin(life * Math.PI);
-    c.globalAlpha = opacity * .22;
-    c.strokeStyle = "#d1edff";
-    c.lineWidth = size * .62;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.quadraticCurveTo(x - 3, y - run / 8, x + 1, y - Math.min(run, 40));
-    c.stroke();
+    const phase = p.phase + t * (.74 + .82 * p.z);
+    const impact = Math.floor(phase);
+    const age = (phase - impact) / .58;
+    if (age >= 1) continue;
+
+    // Pick a fresh spot only between impacts. Each bead briefly spreads,
+    // settles and fades at that exact point, independently of frame rate.
+    const x = ((p.x + impact * .618034) % 1) * w;
+    const y = ((p.y + impact * .414214) % 1) * h;
+    const opacity = (1 - age * age) * Math.min(1, age * 16);
+    const size = (1.9 + 4.4 * p.z) * fx.particleSize;
+    const r = size * (.88 + .27 * Math.sin(Math.min(1, age * 3) * Math.PI) - .2 * age);
+    c.globalAlpha = opacity * .46;
     c.fillStyle = "#0b2048";
     c.beginPath();
-    c.ellipse(x, y, size, size * 1.28, 0, 0, Math.PI * 2);
+    c.arc(x, y, r, 0, Math.PI * 2);
     c.fill();
-    c.globalAlpha = opacity * .8;
+    c.globalAlpha = opacity * .83;
+    c.lineWidth = r * .32;
     c.beginPath();
-    c.arc(x, y, size, .35, 2.35);
+    c.arc(x, y, r * .89, .32, 2.28);
     c.stroke();
-    c.fillStyle = "#fff";
-    c.fillRect(x - size * .48, y - size * .7, size * .4, size * .42);
+    c.fillStyle = "#f5fcff";
+    c.beginPath();
+    c.arc(x - r * .32, y - r * .41, r * .26, 0, Math.PI * 2);
+    c.fill();
   }
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePerformanceSettings } from "@/lib/performanceSettings";
 import { cabinTarget, drawLake } from "./landscape";
-import { rooms } from "./cabin";
+import { createGlass, rooms } from "./cabin";
 import wide from "./lake.webp";
 import tall from "./portrait.webp";
 import cabin from "./cabin.webp";
@@ -73,7 +73,7 @@ export default function LakeCanvas({ playing, mix, errorMessage, inside, onTarge
       if (el.height !== Math.round(h * scale)) el.height = Math.round(h * scale);
       if (portrait === vertical) { paint(); return; }
       portrait = vertical;
-      if (inside) glass = new Path2D((portrait ? rooms.tall : rooms.wide).glass);
+      if (inside) glass = createGlass(portrait ? rooms.tall : rooms.wide);
       if (image) image.onload = image.onerror = null;
       image = new Image();
       image.onload = () => {

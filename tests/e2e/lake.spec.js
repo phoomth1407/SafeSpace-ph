@@ -109,8 +109,15 @@ test("the cabin and lake share playback and levels while changing perspective", 
     return warmth / 400 > 35;
   });
   const enter = view.getByRole("button", { name: "Enter cabin" });
+  await enter.hover();
+  await expect(enter).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await enter.click();
   await expect.poll(warmBench).toBe(true);
+  await view.getByRole("button", { name: /Hide controls/ }).click();
+  const reveal = view.getByRole("button", { name: "Show controls" });
+  await reveal.hover();
+  await expect(reveal).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await reveal.click();
   await expect(view.getByRole("button", { name: "Pause" })).toBeVisible();
   await view.getByRole("button", { name: "Mix sounds" }).click();
   await view.getByRole("slider", { name: "Rain" }).press("Home");
