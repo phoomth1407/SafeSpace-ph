@@ -1,5 +1,10 @@
 # SafeSpace — Changelog
 
+## 2026-12-14 — About SafeSpace
+
+- Follow a paper crane over a sunrise, a moonlit lake and the mountains as you scroll. A lotus and a constellation mark two of the self-care chapters.
+- Added a mobile section menu, a pause button and still artwork for reduced motion in both Thai and English.
+
 ## 2026-12-14 — Startup recovery
 
 - Show a loading message while the app and language screen load. If a startup module fails, try a fresh copy once and offer a manual retry. Sign-in and password recovery callbacks skip automatic retries.
