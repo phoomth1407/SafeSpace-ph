@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+
+async function openSounds(page, lang = "en") {
+  await page.addInitScript(language => {
+    sessionStorage.setItem("safespace:booted", "1");
+    localStorage.setItem("safespace_lang", language);
+    localStorage.setItem("safespace_graphics_quality", "high");
+  }, lang);
+  await page.goto("/");
+  await page.getByRole("button", { name: "SafeSpace Sounds", exact: true }).click();
+}
+
+test("the lake shares the mix, requests fullscreen, and returns to the existing player", async ({ page }) => {
+  await openSounds(page);
+  const launch = page.getByRole("button", { name: /Enter Moonlit Lake/ });
+  await page.getByRole("button", { name: "Rainy Cabin" }).click();
+  await launch.click();
+  const lake = page.getByRole("dialog", { name: "Moonlit Lake" });
+  await expect(lake).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await expect.poll(() => lake.evaluate(view =>
+    view.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))
+  )).toBe(true);
+  const rain = lake.getByRole("slider", { name: "Rain" });
+  await expect(rain).toHaveValue("0.35");
+  await rain.press("Home");
+  await expect(rain).toHaveValue("0");
+  const quality = lake.getByRole("combobox");
+  await quality.selectOption("low");
+  await expect(lake.locator("canvas")).toHaveAttribute("data-quality", "low");
+  await expect.poll(() => lake.locator("canvas").evaluate(el => el.width * el.height)).toBeLessThan(481000);
+  await lake.getByRole("button", { name: /Mute sound/ }).click();
+  await expect(lake.getByRole("slider", { name: "Master volume" })).toHaveValue("0");
+  await lake.getByRole("button", { name: "Unmute" }).click();
+  await lake.getByRole("button", { name: /Hide controls/ }).click();
+  await lake.getByRole("button", { name: "Show controls" }).click();
+  await lake.getByRole("button", { name: "Exit" }).click();
+  await expect(launch).toBeFocused();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(page.getByRole("slider", { name: "Rain" })).toHaveValue("0");
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await launch.press("Enter");
+  await expect(lake).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(launch).toBeFocused();
+});
+
+test("the Thai mobile lake works without fullscreen and returns to silence", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error("blocked"));
+  });
+  await openSounds(page, "th");
+  const launch = page.getByRole("button", { name: /ไปที่ทะเลสาบ/ });
+  await launch.click();
+  const lake = page.getByRole("dialog", { name: "ทะเลสาบใต้แสงจันทร์" });
+  await expect(lake).toBeVisible();
+  await expect(lake.getByRole("slider")).toHaveCount(0);
+  await lake.getByRole("button", { name: "ปรับเสียง" }).click();
+  await expect(lake.getByRole("slider")).toHaveCount(7);
+  await page.setViewportSize({ width: 780, height: 360 });
+  await lake.getByRole("slider", { name: "ฝน" }).press("End");
+  await lake.getByRole("button", { name: "ออก", exact: true }).click();
+  await expect(launch).toBeFocused();
+  await expect(page.getByRole("button", { name: "เล่น", exact: true })).toBeVisible();
+  await expect(page.getByRole("slider", { name: "ฝน" })).toHaveValue("1");
+});
+
+test("reduced motion renders a still for each sound and zero removes its effect", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 650, height: 440 });
+  await openSounds(page);
+  await page.getByRole("button", { name: /Enter Moonlit Lake/ }).click();
+  const lake = page.getByRole("dialog", { name: "Moonlit Lake" });
+  await lake.getByRole("button", { name: "Mix sounds" }).click();
+  const canvas = lake.locator("canvas");
+  const signature = () => canvas.evaluate(el => {
+    const context = el.getContext("2d");
+    const pixels = context.getImageData(0, 0, el.width, el.height).data;
+    let sum = 0;
+    for (let i = 0; i < pixels.length; i += 4) sum += pixels[i] + pixels[i+1] + pixels[i+2];
+    return sum;
+  });
+  await expect.poll(signature).toBeGreaterThan(0);
+  await lake.getByRole("slider", { name: "Rain" }).press("Home");
+  await canvas.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const still = await signature();
+  for (const name of ["Rain", "Ocean", "Forest Breeze", "Fireplace", "Soft Resonance", "Lo-Fi"]) {
+    const control = lake.getByRole("slider", { name });
+    await control.press("End");
+    await expect.poll(signature).not.toBe(still);
+    await control.press("Home");
+    await expect.poll(signature).toBe(still);
+  }
+});
