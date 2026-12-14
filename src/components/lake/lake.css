@@ -21,7 +21,8 @@ html:has(#moonlit-lake[open]) {overflow:hidden;}
 #moonlit-lake::backdrop {background:#0c1835}
 #moonlit-lake canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #moonlit-lake button {display:inline-flex;gap:8px;align-items:center;justify-content:center;min-width:42px;min-height:42px;border-radius:28px;cursor:pointer;color:inherit}
-#moonlit-lake button:hover {background-color:#345484;}
+#moonlit-lake button:where(:not(.lake-house, .lake-reveal)):hover {background-color:#345484;}
+#moonlit-lake :is(.lake-house, .lake-reveal) {-webkit-tap-highlight-color:transparent;}
 #moonlit-lake :focus-visible {outline:2px solid #b1eeff;outline-offset:2px}
 #moonlit-lake .lake-reveal {position:absolute;inset:0;width:100%;height:100%;cursor:none;outline:none;background:transparent;}
 .lake-top {position:absolute;top:var(--top);left:max(var(--pad),env(safe-area-inset-left));right:var(--right);display:flex;align-items:center;justify-content:space-between}
@@ -79,4 +80,4 @@ html:has(#moonlit-lake[open]) {overflow:hidden;}
 #moonlit-lake[data-inside="true"] .lake-top {justify-content:flex-end;left:auto}
 .lake-back {position:absolute; top:var(--top); left:max(var(--pad),env(safe-area-inset-left)); padding:0 15px; background:var(--glass); border:1px solid #ffdda84d}
 #moonlit-lake[data-inside="true"] .lake-dock button:first-child {background:#ffe1ac; color:#3b241d}
-#moonlit-lake[data-inside="true"] button:not(.lake-reveal):hover {background-color:#885032;color:#fff}
+#moonlit-lake[data-inside="true"] button:where(:not(.lake-house, .lake-reveal)):hover {background-color:#885032;color:#fff}

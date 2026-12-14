@@ -221,20 +221,43 @@ export function drawLake(c, image, portrait, time, mix, fx, detail, inside = fal
   c.globalAlpha = 1;
   c.drawImage(image, 0, 0);
   c.save();
-  if (room) {
-    c.clip(glass);
-    c.translate(left, top);
+  // Rain and fire are in the foreground. Reuse the blurred view when only
+  // those are changing, and keep all other effects behind the glass.
+  const dynamic = mix.ocean || mix.lofi || mix.bowl || mix.upload || mix.forest;
+  if (!room || dynamic || !glass.still) {
+    const scene = room ? glass.scene : c;
+    if (room) {
+      scene.globalAlpha = 1;
+      scene.globalCompositeOperation = "source-over";
+      scene.drawImage(image, left, top, w, h, 0, 0, w, h);
+    }
+    if (mix.ocean) waves(scene, image, w, h, shore, t, mix.ocean, detail, left, top);
+    scene.globalCompositeOperation = "lighter";
+    if (mix.lofi) aurora(scene, w, h, t, mix.lofi, detail * 2);
+    if (mix.bowl) resonance(scene, w, h, t, mix.bowl, art);
+    if (mix.fire && !room) hearth(scene, w, h, t, mix.fire, fx, count(mix.fire, .1), art);
+    if (mix.upload) meteors(scene, w, h, t, Math.ceil(mix.upload * 8));
+    if (mix.forest) breeze(scene, w, h, t, mix.forest, fx, count(mix.forest, .11));
+    if (room) {
+      const { soft } = glass;
+      const { width, height } = soft.canvas;
+      soft.clearRect(0, 0, width, height);
+      soft.drawImage(scene.canvas, 0, 0, width, height);
+      glass.still = !dynamic;
+    }
   }
-  if (mix.ocean) waves(c, image, w, h, shore, t, mix.ocean, detail, left, top);
-  c.globalCompositeOperation = "lighter";
-  if (mix.lofi) aurora(c, w, h, t, mix.lofi, detail * 2);
-  if (mix.bowl) resonance(c, w, h, t, mix.bowl, art);
-  if (mix.fire && !room) hearth(c, w, h, t, mix.fire, fx, count(mix.fire, .1), art);
-  if (mix.upload) meteors(c, w, h, t, Math.ceil(mix.upload * 8));
-  if (mix.forest) breeze(c, w, h, t, mix.forest, fx, count(mix.forest, .11));
-  if (mix.rain) {
-    rain(c, w, h, shore, t, mix.rain, fx, count(mix.rain, room ? .48 : 1));
-    if (room) glassRain(c, w, h, t, fx, seeds, count(mix.rain, .32));
+  if (room) {
+    c.clip(glass.path);
+    c.translate(left, top);
+    c.drawImage(glass.soft.canvas, 0, 0, w, h);
+    if (mix.rain) {
+      c.fillStyle = "#12224b";
+      c.globalAlpha = mix.rain * .22;
+      c.fillRect(0, 0, w, h);
+      glassRain(c, w, h, t, fx, seeds, count(mix.rain, .4));
+    }
+  } else if (mix.rain) {
+    rain(c, w, h, shore, t, mix.rain, fx, count(mix.rain, 1));
   }
   c.restore();
   if (room && mix.fire) stoveFire(c, room.stove, t, mix.fire, glow, fx.glow);
