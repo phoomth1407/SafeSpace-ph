@@ -12,19 +12,27 @@ test("guests can resume after browser Back or reload and choose a new assessment
 
   const guest = page.getByRole("button", { name: "Continue as guest" });
   const policy = page.getByRole("dialog");
-  const startGuest = async () => {
+  const startGuest = async (share) => {
     await guest.click();
     await policy.getByRole("button", { name: "Decline" }).click();
     await page.getByRole("spinbutton").fill("16");
     await page.getByRole("button", { name: "Yes, I'm Thai" }).click();
-    await page.getByRole("button", { name: "Review policy & continue" }).click();
+    const review = page.getByRole("button", { name: "Review policy & continue" });
+    const yes = page.getByRole("radio", { name: "Yes, share my risk score" });
+    const no = page.getByRole("radio", { name: "No, keep my score private" });
+    await expect(yes).not.toBeChecked();
+    await expect(no).not.toBeChecked();
+    await expect(review).toBeDisabled();
+    await (share ? yes : no).check();
+    await expect(review).toBeEnabled();
+    await review.click();
     for (const checkbox of await policy.getByRole("checkbox").all()) await checkbox.check();
     await policy.getByRole("button", { name: "Agree and Continue" }).click();
     await page.getByRole("button", { name: "Start assessment" }).click();
     await page.getByRole("button", { name: "Start this chapter" }).click();
   };
 
-  await startGuest();
+  await startGuest(false);
   const [first, second] = assessmentCategories[0].questions.en;
   const card = page.locator(".assessment-question-card");
   const mali = page.getByRole("button", { name: "Wave to Mali for another message" });
@@ -52,7 +60,7 @@ test("guests can resume after browser Back or reload and choose a new assessment
   await openAssessment();
   await resume.getByRole("button", { name: "Start a new assessment" }).click();
   await expect(guest).toBeVisible();
-  await startGuest();
+  await startGuest(true);
   await expect(firstChoice).toHaveAttribute("aria-pressed", "false");
 
   await firstChoice.click();

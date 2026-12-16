@@ -107,7 +107,7 @@ function AssessmentSession({ draftRef }) {
   const [hideMali, setHideMali] = useState(false);
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(acceptedInTab);
   const [sensitiveConsent, setSensitiveConsent] = useState(acceptedInTab);
-  const [shareRiskScore, setShareRiskScore] = useState(() => draft?.shareRiskScore ?? false);
+  const [shareRiskScore, setShareRiskScore] = useState(() => draft?.shareRiskScore ?? null);
   const assessmentPolicyKey = user?.id ? `safespace_assessment_policy_accepted:${user.id}` : null;
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyAcceptanceLoading, setPolicyAcceptanceLoading] = useState(true);
@@ -270,7 +270,7 @@ function AssessmentSession({ draftRef }) {
       }
 
       if (result.is_guest) {
-        if (shareRiskScore) {
+        if (shareRiskScore === true) {
           const bytes = crypto.getRandomValues(new Uint8Array(32));
           const claimToken = Array.from(bytes).map((byte) => byte.toString(16).padStart(2, "0")).join("");
           try {
@@ -377,7 +377,8 @@ function AssessmentSession({ draftRef }) {
       : needsBirthDate
         ? ageFromBirthDate(birthDateInput)
         : Number(ageInput);
-    const canOpenPolicy = Number.isInteger(effectiveAge) && effectiveAge >= 13 && effectiveAge <= 120 && Boolean(nationality);
+    const needsSharingChoice = guestMode && !isAuthenticated && shareRiskScore === null;
+    const canOpenPolicy = !needsSharingChoice && Number.isInteger(effectiveAge) && effectiveAge >= 13 && effectiveAge <= 120 && Boolean(nationality);
     const latestEligibleBirthDate = new Date();
     latestEligibleBirthDate.setFullYear(latestEligibleBirthDate.getFullYear() - 13);
     const belowMinimumAge = (isAuthenticated && user?.birth_date && effectiveAge < 13) || (needsBirthDate && birthDateInput && effectiveAge < 13) || (!isAuthenticated && ageInput && effectiveAge < 13);
@@ -418,13 +419,23 @@ function AssessmentSession({ draftRef }) {
           </fieldset>
 
           {guestMode && !isAuthenticated && (
-            <label className="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-200 cursor-pointer">
-              <input type="checkbox" aria-labelledby="guest-score-sharing" checked={shareRiskScore} onChange={(e) => setShareRiskScore(e.target.checked)} className="mt-1 accent-rose-400" />
-              <span>
-                <strong id="guest-score-sharing">{lang === "en" ? "Optionally share my risk score with SafeSpace" : "อนุญาตให้ SafeSpace เก็บคะแนนความเสี่ยง (ไม่บังคับ)"}</strong>
-                <span className="block mt-1 text-xs leading-relaxed text-slate-400">{lang === "en" ? "If selected, your risk score, risk level, language, date, a random claim-token hash and (if claimed) your account ID are saved. Your answers, name and contact details are not included. You will not see guest history while logged out; if you later sign in on this browser, the score can be added to your account history. SafeSpace administrators can view shared scores." : "หากเลือก ระบบจะบันทึกคะแนน ระดับความเสี่ยง ภาษา วันที่ ค่าแฮชของรหัสเชื่อมโยงแบบสุ่ม และรหัสบัญชีเมื่อเชื่อมโยงแล้ว โดยไม่บันทึกคำตอบ ชื่อ หรือข้อมูลติดต่อ คุณจะไม่เห็นประวัติขณะเป็นผู้เยี่ยมชม แต่หากเข้าสู่ระบบภายหลังจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี และผู้ดูแล SafeSpace สามารถดูคะแนนที่แบ่งปันได้"}</span>
-              </span>
-            </label>
+            <fieldset className="min-w-0 rounded-xl border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-200" aria-describedby="guest-sharing-details">
+              <legend className="px-1 font-semibold">
+                {lang === "en" ? "Would you like to share your risk score with SafeSpace admins?" : "คุณต้องการแบ่งปันคะแนนความเสี่ยงกับผู้ดูแล SafeSpace หรือไม่"}
+              </legend>
+              <p className="mb-2">{lang === "en" ? "Choose one to continue. You can take the assessment either way." : "กรุณาเลือกหนึ่งข้อ คุณทำแบบประเมินได้ทั้งสองกรณี"}</p>
+              {[true, false].map((choice) => (
+                <label key={String(choice)} className="mb-2 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-600 p-3 focus-within:ring-2">
+                  <input type="radio" name="guest-sharing" required value={String(choice)}
+                    checked={shareRiskScore === choice} onChange={() => setShareRiskScore(choice)}
+                    className="h-4 w-4 shrink-0 accent-rose-400" />
+                  {choice
+                    ? (lang === "en" ? "Yes, share my risk score" : "ใช่ แบ่งปันคะแนนความเสี่ยงของฉัน")
+                    : (lang === "en" ? "No, keep my score private" : "ไม่ เก็บคะแนนของฉันไว้เป็นส่วนตัว")}
+                </label>
+              ))}
+                <p id="guest-sharing-details" className="block mt-1 text-xs leading-relaxed text-slate-400">{lang === "en" ? "If you choose Yes, your risk score, risk level, language, date, a random claim-token hash and (if claimed) your account ID are saved. Your answers, name and contact details are not included. You will not see guest history while logged out; if you later sign in on this browser, the score can be added to your account history. SafeSpace administrators can view shared scores." : "หากเลือก “ใช่” ระบบจะบันทึกคะแนน ระดับความเสี่ยง ภาษา วันที่ ค่าแฮชของรหัสเชื่อมโยงแบบสุ่ม และรหัสบัญชีเมื่อเชื่อมโยงแล้ว โดยไม่บันทึกคำตอบ ชื่อ หรือข้อมูลติดต่อ คุณจะไม่เห็นประวัติขณะเป็นผู้เยี่ยมชม แต่หากเข้าสู่ระบบภายหลังจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี และผู้ดูแล SafeSpace สามารถดูคะแนนที่แบ่งปันได้"}</p>
+            </fieldset>
           )}
                     {error && <div className="bg-red-500/10 text-red-400 text-sm p-3 rounded-xl text-center border border-red-500/20">{error}</div>}
 
@@ -440,7 +451,7 @@ function AssessmentSession({ draftRef }) {
                   : t("assess.intro.ageRequired"));
                 return;
               }
-              if (!nationality) return;
+              if (!nationality || needsSharingChoice) return;
               if (needsBirthDate) {
                 if (!birthDateInput) { setError(lang === "en" ? "Enter your date of birth to continue." : "กรุณากรอกวันเดือนปีเกิดเพื่อดำเนินการต่อ"); return; }
                 setSavingBirthDate(true);
