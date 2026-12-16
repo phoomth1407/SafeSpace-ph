@@ -17,10 +17,11 @@ Please read [LICENSE](LICENSE) before redistributing or using the code in anothe
 ~~~bash
 npm ci
 cp .env.example .env.local
+# Set both values for your development project.
 npm run dev
 ~~~
 
-The frontend only needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Do not put OpenAI, Gemini, service-role, database-password, or other private keys in Vite environment variables.
+The browser client falls back to the public project if the settings are missing. For a separate development project, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Do not put OpenAI, Gemini, service-role, database-password, or other private keys in Vite environment variables.
 
 ## Where to look
 
@@ -37,7 +38,7 @@ The frontend only needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Documentation and public introduction
 
-The repository includes technical Markdown documentation and a standalone project introduction at public/about.html. If a user-facing feature, policy, AI behavior, authentication flow, or security control changes, update the relevant documentation and the introduction page when its description becomes outdated.
+The [documentation index](docs/README.md) links to the user guides and technical notes. When a screen changes, check the [walkthrough](docs/CURRENT_APP_GUIDE.md) and [feature reference](docs/FEATURES.md). Keep the [route map](docs/ARCHITECTURE.md#route-map) and [data model](docs/DATA_MODEL.md) aligned with code changes. Update the standalone introduction when its description becomes outdated.
 
 ## Making a change
 
@@ -54,6 +55,7 @@ I try to keep changes small enough that it is easy to understand what broke if a
 npm test
 npm run lint:a11y
 npm run build
+npx playwright install chromium
 npm run test:e2e
 ~~~
 
@@ -65,7 +67,7 @@ Keep in mind:
 
 - The normal saved assessment flow is authenticated.
 - The Edge Function checks the JWT before saving.
-- AI requests are validated and rate-limited.
+- The wellbeing function checks consent, request bounds and the account rate limit.
 - OpenAI is the primary provider when configured, with Gemini and local fallback behavior where supported.
 - Guest results use a tab-scoped display record. Keep answers and result details out of navigation state.
 - The assessment is a screening/support feature, not a medical diagnosis.
@@ -74,27 +76,15 @@ If you change what is collected, stored, or sent to an AI provider, also check [
 
 ## Community changes
 
-Community posts are not protected only by a React button.
+The regular composer calls `createCommunityPost` in [appClient](src/api/appClient.js). That branch calls the `create_community_post` database function with AI replies disabled. The database handles the rolling limit. Check the matching migrations when changing writes, permissions or the anonymous author label.
 
-The current flow uses the server-side `analyze-community-post` function and a database-side `create_community_post` path. Direct client INSERT access is restricted, and the rolling post limit is enforced in the database.
-
-If you change Community writes, check the RLS policies and migrations too.
+[Post translation](src/components/CommunityTranslation.jsx) is a separate user action. Test both the in-browser path and the MyMemory fallback with fictional text.
 
 ## AI function changes
 
-Current main AI functions:
+Trace the caller before editing an endpoint. The main questionnaire uses `analyze-assessment` for accounts. The PHQ-9 and Community analysis functions have separate roles. [Edge Functions](docs/EDGE_FUNCTIONS.md) records the deployed versions. [Assessment processing](docs/AI.md) describes what can leave the browser and how fallbacks work.
 
-- `analyze-assessment` — v14
-- `analyze-community-post` — v7
-- `analyze-phq9` — v5
-
-They require JWT authentication and have request validation and rate limiting.
-
-Provider keys belong in Supabase secret storage. Never commit them.
-
-If a function request or response changes, check the frontend code that calls it before deploying.
-
-See [docs/EDGE_FUNCTIONS.md](docs/EDGE_FUNCTIONS.md) and [docs/AI.md](docs/AI.md).
+Keep provider keys in Supabase secret storage. Review request and response changes with the calling code. Supabase releases are separate from the Pages deployment.
 
 ## Database changes
 

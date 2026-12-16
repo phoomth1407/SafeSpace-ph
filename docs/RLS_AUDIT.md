@@ -1,35 +1,25 @@
-# SafeSpace Supabase Access and RLS Notes
+# Supabase access notes
 
-Review date: 18 November 2026. This snapshot uses the connected project inventory, migration history, current app paths, and tracked SQL; it is not a formal penetration test. Supabase reported RLS enabled on listed app tables in `public` and on `private.user_birthdates`. Recheck each live policy and grant before backend changes.
+[Storage and deletion](DATA_MODEL.md) · [Function inventory](EDGE_FUNCTIONS.md) · [Deployment](DEPLOYMENT.md)
 
-## Main access boundaries
+## Scope of the 16 December 2026 review
 
-| Data | Access intent |
+The connected SafeSpace project reported row-level security (RLS) enabled on all 15 tables listed across the public and private schemas below. This check used table metadata and migration names. No user records were read. An enabled flag alone cannot establish which operations each role can perform.
+
+The latest applied migration reported was `20261115172949` (`allow_anonymous_community_before_profile`). The [corresponding tracked file](../supabase/migrations/20261116120000_allow_anonymous_community_before_profile.sql) has a different timestamp. Compare migration names and SQL as well as version numbers before planning a backend change.
+
+## Access expected by the app
+
+| Tables | App behavior to preserve |
 | --- | --- |
-| `users` | Profile/role/username; no birthdate column |
-| `private.user_birthdates` | Owner-only profile RPC; excluded from public/admin profile views |
-| `assessments` | Owner records; direct authenticated columns restricted; admin score view follows opt-in |
-| `assessment_sharing_preferences` | Owner opt-in for risk score/level only |
-| `user_policy_acceptances` | Account-scoped policy versions |
-| Community posts/comments | Public reads, controlled authenticated writes, owner/admin moderation |
-| Reports/contact requests | Submitter/admin paths |
-| Emergency resources | Public reads, admin management |
-| Mood check-ins | Account-owned |
-| Rate-limit counters | Protected function/database path |
-| Guest score shares | Optional guest score-only claim flow |
+| `users`, `private.user_birthdates` | The signed-in owner retrieves the private date through a profile function. Public author labels and admin profile views omit the full date. |
+| `assessments`, `assessment_sharing_preferences` | Owners see recent scores. Shared review requires the appropriate permission and sharing flags. The review result excludes answers, narrative and full birthdates. |
+| `guest_score_shares` | Optional guest submission through an Edge Function, token-based account claim and separate review operations. |
+| `mood_checkins`, `user_policy_acceptances` | Each account manages its own daily check-ins and versioned acceptances. |
+| `community_posts`, `community_comments` | Public reads. Posting and commenting require an account. The public anonymous label preserves the internal account link. |
+| `reports`, `contact_requests` | Signed-in submissions and authorized review. The contact form does not request a returned row. |
+| `emergency_resources` | Public reads and authorized management. Built-in contacts remain available if the request fails. |
+| `edge_rate_limits` | Request counters used by the assessment functions. |
+| `guest_assessments`, `user_private_profiles` | Also present in the inventory. Check historical use and dependencies before changing either table. |
 
-## Birthdate privacy
-
-The full date is in `private.user_birthdates`, separate from `public.users`. The owner reads through `get_my_private_profile`; updates use `save_my_profile`. Admin user lists and public Community do not expose the date. Assessment eligibility is checked server-side.
-
-Keep birthdate out of public posts/profiles, admin user lists, admin score-sharing RPCs, and administrator-facing assessment payloads.
-
-## Assessment scope
-
-Main wellbeing rows save score/category and operational/consent metadata; answers and narrative return to the browser. PHQ-9 stores answer/result fields in the underlying assessment table, while direct authenticated Data API grants are narrower than the schema. Admin sharing is opt-in and score/risk-level only. Browser-local result caches can remain on shared devices.
-
-## Live migration snapshot
-
-The applied project history included `account_policy_acceptances`, `store_birth_dates_privately`, `admin_assessment_age_segments`, `community_roles_pinning_tester_permissions`, `allow_tester_user_role`, `backfill_community_author_roles`, `recognize_protected_admin_profiles`, `account_profiles_and_community_usernames`, `set_my_assessment_sharing`, and `allow_anonymous_community_before_profile`. Latest reported applied version: `20261115172949`.
-
-For changes, review schema exposure, RLS, column grants, execution rights/search paths, ownership checks, and admin RPC result columns. Recheck production after deployment because Git and dashboard state can drift.
+The access descriptions follow [appClient](../src/api/appClient.js) and [tracked migrations](../supabase/migrations/). Some original schema definitions are absent from Git. Review current policies, column grants and database function permissions separately for backend changes. [Data model](DATA_MODEL.md#two-different-sharing-choices) lists the metadata returned with shared scores.

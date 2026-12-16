@@ -1,39 +1,29 @@
-# SafeSpace Edge Functions
+# Supabase Edge Functions
 
-Last reviewed: 18 November 2026 using the connected Supabase inventory. All listed functions were reported ACTIVE.
+[Architecture](ARCHITECTURE.md) · [Assessment processing](AI.md) · [Deployment](DEPLOYMENT.md)
 
-The 12 December source update to `analyze-assessment` directs readers to the contact buttons in the app and asks the model to avoid generating phone numbers. This change needs a separate Supabase deployment with JWT verification enabled. The inventory below predates that change.
+Supabase reported these seven functions active on **16 December 2026**. Version and JWT columns come from deployed metadata. The usage notes follow the current frontend and [tracked sources](../supabase/functions/). A deployment version alone does not confirm that its source matches Git.
 
-| Function | Version | JWT | Role |
+| Deployed name | Version | Verify JWT | Current use |
 | --- | ---: | --- | --- |
-| `analyze-assessment` | 16 | Required | Signed-in wellbeing analysis |
-| `analyze-community-post` | 7 | Required | Protected Community analysis endpoint |
-| `analyze-phq9` | 5 | Required | PHQ-9-style screening |
-| `delete-account` | 1 | Required | Delete authenticated account data |
-| `communityInteract` | 3 | Required | Community compatibility interactions |
-| `analyzeCommunityPost` | 4 | Required | Older compatibility endpoint; check callers before retirement |
-| `save-guest-score` | 1 | No | Optional guest score-only share/claim path |
+| `analyze-assessment` | 16 | Yes | Main signed-in wellbeing submission |
+| `save-guest-score` | 1 | No | Optional guest score submission |
+| `delete-account` | 1 | Yes | Signed-in deletion from Settings |
+| `analyze-phq9` | 5 | Yes | Separate nine-answer endpoint with no current questionnaire screen |
+| `analyze-community-post` | 7 | Yes | Optional analysis path exposed by the adapter. The regular composer uses a database function |
+| `analyzeCommunityPost` | 4 | Yes | Older compatibility endpoint. The similarly named adapter operation invokes the hyphenated function |
+| `communityInteract` | 3 | Yes | Deployed endpoint. The adapter handles current heart and bump actions through post reads and updates |
 
-Versions are live-project values and can drift from tracked source. Verify before release.
+## Calls made by the current screens
 
-## `analyze-assessment`
+**Signed-in assessment.** [analyze-assessment](../supabase/functions/analyze-assessment/index.ts) validates a bounded JSON request, 1–100 answer objects, explicit consent and a policy version. The current questionnaire sends 21. The function checks the caller and uses the account's private profile for age eligibility. The tracked wellbeing and PHQ-9 functions call `consume_rate_limit` with five requests per 60 seconds per user and endpoint. See [AI and fallbacks](AI.md) for how the browser handles the response.
 
-Requires JWT; validates request size (64 KB), JSON, 1–100 bounded answer objects, consent metadata, identity, and a 5-per-60-second rate limit. For a non-anonymous account it gets the birthdate through the authenticated private-profile RPC and checks age server-side. It can use configured OpenAI, Gemini fallback, and local/offline behavior. The saved wellbeing row contains score/category and operational/consent metadata; answers and narrative return to the browser. Provider keys stay in Supabase secrets.
+**Guest sharing.** [save-guest-score](../supabase/functions/save-guest-score/index.ts) accepts a bounded score, allowed level, language and random claim token. It stores a hash of the token. The authenticated browser later calls the `claim_guest_score` database function. Guests do not need to submit their answer list to share a score.
 
-## `analyze-community-post`
+**Account deletion.** [delete-account](../supabase/functions/delete-account/index.ts) takes the account ID from the authenticated caller, removes supported account records and deletes the Auth user. [Settings](../src/pages/SharingPreferences.jsx) handles confirmation, local cache cleanup and sign-out. [Device clearing](DATA_MODEL.md#clearing-and-deletion) is a separate browser action.
 
-JWT-protected analysis with input validation, safety handling, and rate limiting before configured AI processing. Community post creation also uses database-side `create_community_post` and rolling limits.
+## Checking a change
 
-## `analyze-phq9`
-
-Requires authentication and nine answers; normalizes each to 0–3, calculates a 0–27 score/band, applies the rate limit, and can use OpenAI for supportive text. Stores structured answers and result fields in the assessment table. This is screening, not diagnosis.
-
-## `delete-account`
-
-Uses caller ID from the verified token, not a caller-supplied target. Server-side service-role access stays inside the function. It removes supported account-owned rows before Auth deletion. Guest/device-only data, imported sounds, provider logs, backups, and content already processed by third parties are outside deletion.
-
-## `save-guest-score`
-
-JWT verification is disabled for the guest route. It validates a score/risk-level payload and random claim token, storing only score-sharing data for later claiming; no answers or birthdate.
-
-AI endpoints use database-backed `consume_rate_limit` (5 requests / 60 seconds per user/endpoint). Preserve JWT checks on authenticated functions, validate inputs, keep secrets server-side, review grants/RLS, and update this inventory after deployment. Current sources are under `supabase/functions/`; migrations are under `supabase/migrations/`.
+1. Find the screen and trace its operation through [appClient.js](../src/api/appClient.js) or its direct Supabase call. A UI operation name can map to a database function, browser code or a different deployed name.
+2. Compare the tracked source with the deployed revision before assuming a fix is live. For example, the December assessment prompt change concerning in-app contact buttons needs a separate function release.
+3. Keep provider credentials server-side. Check the expected authentication setting and request and response fields when releasing a function. Record the observed version here after deployment.
