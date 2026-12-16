@@ -1,3 +1,4 @@
+import { possiblyAffectedScore } from "@/lib/assessmentRecords";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ClipboardList, ChevronRight, Calendar, LogIn, TrendingUp, TrendingDown, Minus, Trash2, Sparkles, ArrowUpRight } from "lucide-react";
@@ -146,7 +147,7 @@ export default function History() {
                   <div className="history-score-ring"><span>{latest?.risk_score || 0}</span><small>/100</small></div>
                   <div className="min-w-0">
                     <span className={"history-risk-pill " + (riskConfig[latest?.risk_level]?.color || riskConfig.moderate.color)}>{riskConfig[latest?.risk_level]?.label || riskConfig.moderate.label}</span>
-                    <p>{latest?.is_shared_guest_score ? t("history.shared") : latest?.ai_summary}</p>
+                    <p>{possiblyAffectedScore(latest) ? t("history.legacyScore") : latest?.is_shared_guest_score ? t("history.shared") : latest?.ai_summary}</p>
                     <span className="history-date"><Calendar className="w-3.5 h-3.5" />{latest ? new Date(latest.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short", year: "numeric" }) : ""}</span>
                   </div>
                 </div>
@@ -214,6 +215,7 @@ export default function History() {
                               <span className="history-score-mini">{a.risk_score || 0}/100</span>
                               {a.analysis_source === "offline-model" && <span className="history-offline-pill">{t("result.source.offline")}</span>}
                             </div>
+                            {possiblyAffectedScore(a) && <p className="mt-2 text-xs leading-relaxed">{t("history.legacyScore")}</p>}
                             <p className="history-summary">{a.is_shared_guest_score ? t("history.shared") : a.ai_summary}</p>
                             <span className="history-date"><Calendar className="w-3.5 h-3.5" />{new Date(a.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short", year: "numeric" })}</span>
                           </div>

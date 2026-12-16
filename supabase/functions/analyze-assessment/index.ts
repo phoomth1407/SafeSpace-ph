@@ -1,3 +1,4 @@
+import { computeAssessmentResult } from "./assessmentScoring.js";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -50,31 +51,6 @@ function toText(value: unknown, fallback = ""): string {
   return String(value);
 }
 
-
-function localFallback(answers: any[], language: "th" | "en") {
-  const score = Math.round(
-    Math.min(100, Math.max(0, (answers.filter(Boolean).length / Math.max(1, answers.length)) * 25))
-  );
-  const risk_level = score <= 25 ? "low" : "moderate";
-  if (language === "en") {
-    return {
-      risk_level,
-      risk_score: score,
-      depression_chance: "Unable to complete AI analysis right now.",
-      ai_summary: "The screening could not be fully analyzed by the AI service right now.",
-      similar_case: "",
-      recommendations: ["Please try the assessment again later.", "Talk with someone you trust if you are worried about how you feel."],
-    };
-  }
-  return {
-    risk_level,
-    risk_score: score,
-    depression_chance: "ไม่สามารถวิเคราะห์โดย AI ได้ในขณะนี้",
-    ai_summary: "ขณะนี้ระบบ AI ไม่สามารถวิเคราะห์แบบประเมินได้ครบถ้วน",
-    similar_case: "",
-    recommendations: ["ลองทำแบบประเมินอีกครั้งในภายหลัง", "พูดคุยกับคนที่คุณไว้ใจหากคุณกำลังกังวลเกี่ยวกับความรู้สึกของตัวเอง"],
-  };
-}
 
 function localToolRecommendations(answers: any[], language: "th" | "en") {
   const text = answers.map((a: any) => `${a?.category || ""} ${a?.question || ""} ${a?.answer || ""}`).join(" ").toLowerCase();
@@ -203,7 +179,11 @@ async function main(req: Request) {
       : `\nอายุผู้ทำแบบประเมิน: ${ageNum} ปี (กลุ่ม: ${ageGroup === "under20" ? "ต่ำกว่า 20 ปี" : "20 ปีขึ้นไป"}).`)
     : "";
 
-  let result = localFallback(answers, language);
+  // Score the same answer choices as the browser before saving any fallback.
+  let result = {
+    ...computeAssessmentResult(answers, language),
+    tool_recommendations: localToolRecommendations(answers, language),
+  };
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   let aiSucceeded = false;
 

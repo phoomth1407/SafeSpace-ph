@@ -6,7 +6,7 @@ Supabase reported these seven functions active on **16 December 2026**. Version 
 
 | Deployed name | Version | Verify JWT | Current use |
 | --- | ---: | --- | --- |
-| `analyze-assessment` | 16 | Yes | Main signed-in wellbeing submission |
+| `analyze-assessment` | 17 | Yes | Main signed-in wellbeing submission |
 | `save-guest-score` | 1 | No | Optional guest score submission |
 | `delete-account` | 1 | Yes | Signed-in deletion from Settings |
 | `analyze-phq9` | 5 | Yes | Separate nine-answer endpoint with no current questionnaire screen |
@@ -16,7 +16,7 @@ Supabase reported these seven functions active on **16 December 2026**. Version 
 
 ## Calls made by the current screens
 
-**Signed-in assessment.** [analyze-assessment](../supabase/functions/analyze-assessment/index.ts) validates a bounded JSON request, 1–100 answer objects, explicit consent and a policy version. The current questionnaire sends 21. The function checks the caller and uses the account's private profile for age eligibility. The tracked wellbeing and PHQ-9 functions call `consume_rate_limit` with five requests per 60 seconds per user and endpoint. See [AI and fallbacks](AI.md) for how the browser handles the response.
+**Signed-in assessment.** [analyze-assessment](../supabase/functions/analyze-assessment/index.ts) validates a bounded JSON request, 1–100 answer objects, explicit consent and a policy version. The current questionnaire sends 21. Version 17 uses the browser’s weighted fallback. Deploy the adjacent `assessmentScoring.js` and `assessmentQuestions.js` modules with `index.ts` whenever the questionnaire or scoring changes. The function checks the caller and uses the account's private profile for age eligibility. The tracked wellbeing and PHQ-9 functions call `consume_rate_limit` with five requests per 60 seconds per user and endpoint. See [AI and fallbacks](AI.md) for how the browser handles the response.
 
 **Guest sharing.** [save-guest-score](../supabase/functions/save-guest-score/index.ts) accepts a bounded score, allowed level, language and random claim token. It stores a hash of the token. The authenticated browser later calls the `claim_guest_score` database function. Guests do not need to submit their answer list to share a score.
 

@@ -1,3 +1,4 @@
+import { possiblyAffectedScore } from "@/lib/assessmentRecords";
 import { readGuestResult } from "@/lib/devicePrivacy";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -91,6 +92,11 @@ export default function AssessmentResult() {
         {t("result.back")}
       </button>
 
+      {possiblyAffectedScore(result) && (
+        <p className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+          {t("history.legacyScore")}
+        </p>
+      )}
       {/* Risk summary card */}
       <div className={`result-hero rounded-3xl p-6 sm:p-8 border ${risk.bg}`}>
         <div className="text-center">

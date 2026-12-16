@@ -1,4 +1,4 @@
-import { sharedAssessmentRows } from "@/lib/assessmentRecords";
+import { possiblyAffectedScore, sharedAssessmentRows } from "@/lib/assessmentRecords";
 import ModalFocus from "@/components/ModalFocus";
 import React, { useState, useEffect } from "react";
 import { Link, Navigate } from "react-router-dom";
@@ -399,6 +399,11 @@ export default function Admin() {
               ? `Recent shared scores · ${assessments.length} account · ${guestAssessments.length} guest. Includes up to 200 account and 500 guest scores. Demographic filters apply to account scores only.`
               : `คะแนนที่แบ่งปันล่าสุด · บัญชี ${assessments.length} · ผู้เยี่ยมชม ${guestAssessments.length} รวมสูงสุด 200 รายการจากบัญชีและ 500 รายการจากผู้เยี่ยมชม ตัวกรองอายุและสัญชาติใช้กับบัญชีเท่านั้น`}
           </p>
+          {filteredAssessments.some(possiblyAffectedScore) && (
+            <p className="text-sm text-amber-600 dark:text-amber-300">
+              {lang === "en" ? "Some older offline scores of 25 may reflect completion alone. They are included in these counts." : "คะแนนออฟไลน์เก่าบางรายการที่ได้ 25 อาจเกิดจากการตอบครบเท่านั้น สถิตินี้ยังรวมรายการดังกล่าว"}
+            </p>
+          )}
           {/* Stats cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }} className="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
@@ -505,7 +510,7 @@ export default function Admin() {
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300">INTL</span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 truncate mt-0.5">{a.ai_summary}</p>
+                    <p className="text-xs text-slate-500 truncate mt-0.5">{possiblyAffectedScore(a) ? (lang === "en" ? "Potentially inaccurate" : "คะแนนอาจคลาดเคลื่อน") : a.ai_summary}</p>
                   </div>
                   <span className="text-[10px] text-slate-600 flex-shrink-0">
                     {new Date(a.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short" })}

@@ -28,8 +28,8 @@ Use the globe to switch languages, or open **Quick jump** with **Ctrl+K** or **â
 
 ## Take a wellbeing assessment
 
-1. Choose **Start assessment**. If signed out, choose **Log in**, **Sign up** or **Continue as guest**. Guests enter their age. Signed-in users use their private birthdate and can add it if missing. Select nationality separately from the interface language.
-2. Review the Assessment Policy and consent to processing when prompted. A guest can separately opt into sharing a score. Leaving that option off keeps the guest result local.
+1. Choose **Start assessment**. If signed out, choose **Log in**, **Sign up** or **Continue as guest**. Guests choose whether to share a score with admins in a pop-up. Both choices allow the assessment. Guests can change the choice on the age screen. Signed-in users use their private birthdate and can add it if missing. Select nationality separately from the interface language.
+2. Review the Assessment Policy and consent to processing when prompted. Choosing **No** keeps the guest score in the browser.
 3. Work through seven sections of three questions. Select Mali to wave or hide the character. If you leave partway through, return in the same tab to continue an eligible draft or start over.
 4. Review the result and suggestions. Guest results use a temporary tab record. A signed-in result can appear in **History**. Some details may only be available in the browser where you completed the assessment.
 
@@ -47,7 +47,7 @@ A score is a screening aid. It cannot diagnose a condition. Read [how scoring an
 
 Choose email and password or Google and review the SafeSpace Policy. Email registration collects your profile and sharing choice before credentials and may ask for a verification code. Google registration opens the provider after the policy step. If your username or birthdate is missing, complete the welcome form or return to **Settings**. You can decide separately whether to share account scores with administrators.
 
-**History** combines recent account results and claimed guest scores. You can reopen or delete a regular assessment. A guest score entry has no full report or individual delete button there.
+**History** shows up to 20 results from your own account and guest scores linked to it. The admin overview counts shared submissions across accounts, including repeat assessments and guest shares. A linked guest score counts once. The overview loads up to 200 shared account scores and 500 guest scores. You can reopen or delete a regular assessment. A guest score entry has no full report or individual delete button there.
 
 ## Before leaving a shared computer
 

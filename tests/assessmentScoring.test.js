@@ -116,3 +116,12 @@ describe("offline screening language", () => {
     expect(result.recommendations.every((item) => !/ควร|ลอง|พูดคุย|พัก/i.test(item))).toBe(true);
   });
 });
+
+it.each(["en", "th"])("scores responses instead of counting completed questions in %s", (lang) => {
+  const completed = (index) => assessmentCategories.flatMap(cat =>
+    cat.questions[lang].map(q => ({ question: q.q, answer: q.options[index] }))
+  );
+  expect(computeAssessmentResult(completed(0), lang).risk_score).toBe(0);
+  expect(computeAssessmentResult(completed(1), lang).risk_level).toBe("moderate");
+  expect(computeAssessmentResult(completed(2), lang).risk_level).toBe("severe");
+});

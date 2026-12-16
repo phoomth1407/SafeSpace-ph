@@ -17,3 +17,11 @@ export function sharedAssessmentRows(accounts, guests) {
     })),
   ].sort((a, b) => Date.parse(b.created_date) - Date.parse(a.created_date));
 }
+
+// Older server fallback awarded 25 for completing every question. Client
+// offline results used the same source label, so this is a caution only.
+export function possiblyAffectedScore(record) {
+  return record?.analysis_source === "offline-model" &&
+    Number(record.risk_score) === 25 &&
+    Date.parse(record.created_date) < Date.parse("2026-12-16T15:13:40.617Z");
+}

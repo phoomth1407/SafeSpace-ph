@@ -26,7 +26,7 @@ The [tracked analysis function](../supabase/functions/analyze-assessment/index.t
 
 The account record contains the score, level, screening type, language, analysis source and consent metadata. The detailed analysis goes back to the browser. The browser can also cache the original answers and context.
 
-If the function returns a saved fallback result, the adapter computes a local display result for that record. If the invocation fails, the adapter attempts a locally scored insert. These paths explain the offline-model label. That label alone cannot tell you whether an earlier network request occurred.
+Version 17 of the function imports the same fallback scorer and questions as the browser. Results and History read the stored score and level. If cached details disagree, they are ignored. An earlier fallback could assign 25 based only on completion. Older offline scores of 25 are flagged because the database cannot distinguish that path from genuine browser scores of 25. If the invocation fails, the adapter attempts a locally scored insert. These paths explain the offline-model label. That label alone cannot tell you whether an earlier network request occurred.
 
 ## Other endpoints and translation
 

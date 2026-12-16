@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeSavedAssessment, sharedAssessmentRows } from "../src/lib/assessmentRecords";
+import { possiblyAffectedScore, mergeSavedAssessment, sharedAssessmentRows } from "../src/lib/assessmentRecords";
 
 describe("assessment display", () => {
   const saved = { id: "a", risk_score: 35, risk_level: "moderate" };
@@ -9,6 +9,13 @@ describe("assessment display", () => {
     expect(mergeSavedAssessment(saved, cached)).toEqual(saved);
     expect(mergeSavedAssessment(saved, { ...cached, risk_score: 35 })).toEqual(saved);
     expect(mergeSavedAssessment(saved, { ...saved, ai_summary: "match" }).ai_summary).toBe("match");
+  });
+
+  it("flags possible legacy fallback scores without changing the record", () => {
+    const old = { risk_score: 25, analysis_source: "offline-model", created_date: "2026-12-14" };
+    expect(possiblyAffectedScore(old)).toBe(true);
+    expect(possiblyAffectedScore({ ...old, created_date: "2026-12-17" })).toBe(false);
+    expect(possiblyAffectedScore({ ...old, analysis_source: "ai" })).toBe(false);
   });
 
   it("counts repeat account submissions and linked guest scores once each", () => {
