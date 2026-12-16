@@ -28,3 +28,20 @@ The median p95 interval under Auto fell from 33 ms to 17 ms in each activity. Ba
 ## Reproducing the comparison
 
 Run `npm run build` and `npm run preview -- --host 127.0.0.1`. From another shell, run `node scripts/benchmark-mobile.mjs auto balanced low`. The script uses Playwright Chromium or the executable specified in `CHROMIUM_PATH`. For a baseline, run the same script against the baseline's preview server on port 4173. Keep hardware, browser version, display parameters and background load consistent between runs.
+
+## Moonlit Lake and the cabin
+
+The scene's **Graphics quality** selector shares the preference in Settings. Auto uses the active recommendation. Advanced uses its selected base quality and custom effect controls. The following limits come from [LakeCanvas.jsx](../src/components/lake/LakeCanvas.jsx).
+
+| Active quality | Canvas pixel budget | Target drawing rate | Reflection rows |
+| --- | ---: | ---: | ---: |
+| Low | 480,000 | 20 fps | 54 |
+| Balanced | 1,000,000 | 30 fps | 100 |
+| High | 2,100,000 | 45 fps | 180 |
+| Ultra | 4,200,000 | 60 fps | 285 |
+
+These are drawing budgets. The frame timing panel measures browser callbacks, so a reading of 60 fps can coexist with a scene drawn at 30 fps. The earlier synthetic comparison covered Home and navigation only.
+
+To compare the cabin on one device, start inside, keep the other channels fixed and try Rain at 0%, 25% and 100%. At zero the renderer skips the blur. Rain softens only the view through the glass. With Ocean, Forest Breeze, Soft Resonance, Lo-Fi and imported audio at zero, the renderer can reuse the filtered background between frames.
+
+Pause freezes animation and muting lets the scene keep moving. With reduced motion, moving a slider updates a still frame. Hidden tabs stop drawing. Test both orientations and check that hiding controls leaves the artwork visible.

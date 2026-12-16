@@ -1,31 +1,46 @@
-# SafeSpace Deployment
+# Testing and releasing SafeSpace
 
-Last reviewed: 18 November 2026.
+[Environment setup](ENVIRONMENT.md) · [GitHub Actions](https://github.com/phoomth1407/SafeSpace-ph/actions) · [Documentation index](README.md)
 
-## Frontend
+## Local checks
 
-`.github/workflows/test.yml` uses Node.js 22 and runs `npm ci`, `npm test`, `npm run lint:a11y`, `npm run build`, and Playwright Chromium smoke checks (`npm run test:e2e`). Pull requests run quality checks without deployment. Successful pushes to `main` deploy the tested artifact to GitHub Pages.
+After [setting up the frontend](ENVIRONMENT.md), run these commands with Node.js 22.
 
-The workflow passes the commit SHA as `VITE_APP_VERSION` and writes `version.json` for the app's update check. `public/about.html` is part of the static build.
+```bash
+npm test
+npm run lint:a11y
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
-## Email recovery
+`npm test` runs the JavaScript type check before Vitest. The accessibility lint command allows zero warnings. [Playwright](../playwright.config.js) starts the Vite preview server on port 4173 and tests the built files. Rebuild after source changes and stop any stale preview server first.
 
-Allow the app base URL `https://phoomth1407.github.io/SafeSpace-ph/` in Supabase Auth redirect settings. The standard recovery email must return the Supabase recovery fragment to this URL. An isolated in-memory client processes that fragment before HashRouter opens `#/reset-password`. Reloading the form requires a fresh link. Successful recovery returns the user to a sign-in link.
+For a focused run after building, use `npm run test:e2e -- lake.spec.js` or replace the filename with one from [the browser suite](../tests/e2e/).
 
-Signup and recovery apply the same password rules and best-effort breach screening. The browser sends a five-character hash prefix to the Pwned Passwords range API. Server-side password rules still apply. Playwright uses simulated responses and does not send email.
+## What publishes
 
-## Supabase
+[The workflow](../.github/workflows/test.yml) installs locked dependencies and runs tests, accessibility lint, a production build and the Chromium suite. The step called **Slow-network browser smoke test** runs the full Playwright suite. Pull requests stop after checks. Successful pushes to `main` upload the tested `dist/` and deploy it to GitHub Pages.
 
-Connected project: SafeSpace (`nvvttqbqhmwpxzfrjixe`, `ap-northeast-1`). Migrations and Edge Functions deploy separately from Pages. A frontend deployment does not apply SQL or deploy functions.
+The build uses relative asset paths. The main app uses hash routes under [the project URL](https://phoomth1407.github.io/SafeSpace-ph/). [The introduction](https://phoomth1407.github.io/SafeSpace-ph/about.html) ships from `public/` with its translations, fonts and artwork.
 
-The live applied history includes the November private birthdate, profile/username, policy acceptance, score-sharing, admin age-segment, Community permissions, and anonymous Community changes. Latest applied database version reported in this review: `20261115172949` (`allow_anonymous_community_before_profile`). Check the live history before applying SQL; Git and production can drift.
+Actions sets `VITE_APP_VERSION` to the commit SHA and writes that same value to `dist/version.json`. The production app checks on load and about once a minute. A mismatch offers **Update SafeSpace**. A failed check leaves the app usable. See [startup recovery](TRANSITIONS.md#startup-recovery).
 
-See [Edge Functions](EDGE_FUNCTIONS.md) for current deployed names/versions.
+## Release checks by feature
 
-## Release checks
+| Area | What to check | Browser tests |
+| --- | --- | --- |
+| Opening and navigation | Try a fresh tab, both languages, Skip, reduced motion, Quick jump and a missing first module | [Intro](../tests/e2e/intro.spec.js), [startup](../tests/e2e/startup.spec.js), [keyboard](../tests/e2e/keyboard.spec.js) |
+| Daily use | Try a guest check-in, paused weekly goal and each release scene | [Moods](../tests/e2e/mood-checkin.spec.js), [self-care](../tests/e2e/self-care.spec.js), [thought release](../tests/e2e/thought-release.spec.js) |
+| Sounds | Enter indoors and outdoors, rotate, hide controls and move Rain from zero to full and back | [Lake](../tests/e2e/lake.spec.js) |
+| Data and access | Resume a draft, check guest share states and clear local data across tabs with test data | [Drafts](../tests/e2e/assessment-continue.spec.js), [guest results](../tests/e2e/guest-support.spec.js), [device settings](../tests/e2e/device-settings.spec.js) |
+| Accounts | Check verification, recovery and Google consent. These tests simulate service responses | [Email](../tests/e2e/email-auth.spec.js), [Google](../tests/e2e/google-signup.spec.js) |
+| Public pages | Try post translation, the Resources fallback, both About languages and paused artwork | [Translation](../tests/e2e/community-translation.spec.js), [About](../tests/e2e/about.spec.js) |
 
-Frontend: review Actions, Thai/English and light/dark, mobile layouts, auth return paths, profile completion and age validation, guest and signed-in assessments, history/deletion, score sharing, Community, resources, admin permissions, and About page.
+## Auth callbacks and Supabase releases
 
-Supabase: inspect project/tables/RLS/grants/migration history/function versions; review privacy effects; keep birthdate out of public/admin data and secrets server-side; verify deployed changes with read-only inspection.
+The hosted Auth redirect base is `https://phoomth1407.github.io/SafeSpace-ph/`. The recovery email must return the session fragment to the base URL. An isolated in-memory client processes the fragment before the router opens `#/reset-password`. Refreshing that form requires a fresh link. Successful recovery offers a return to sign-in.
 
-A frontend rollback does not roll back Supabase state. A successful Vite build does not prove live database, RLS, Edge Function, secret, or Realtime configuration.
+Signup and recovery share password validation and a best-effort breach check. The browser sends a five-character hash prefix to the Pwned Passwords range API. The browser tests do not send a real email.
+
+Pages publishes frontend files only. Compare [deployed functions](EDGE_FUNCTIONS.md) and [migration metadata](RLS_AUDIT.md) with tracked source before a backend release. Rollbacks of frontend files leave database state and deployed functions unchanged.

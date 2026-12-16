@@ -1,37 +1,55 @@
-# SafeSpace Data Model
+# Where SafeSpace stores data
 
-Last reviewed: 18 November 2026 against the connected Supabase project and repository `main`.
+[Documentation index](README.md) · [Assessment processing](AI.md) · [Access notes](RLS_AUDIT.md)
 
-This describes practical data boundaries, not a full schema dump. Some legacy table creation SQL is not in this repository; use live schema, policies, grants, functions, and migrations together.
+Browser data belongs to a browser profile on a device. An account can have a separate online record. This distinction explains why a score can follow a user to another computer while a detailed report or a saved mix stays behind.
 
-| Table | Purpose and boundary |
+## In the browser
+
+| Data | Lifetime and use |
 | --- | --- |
-| `users` | Account profile/role and username; no birthdate column |
-| `private.user_birthdates` | Full date and update timestamps; owner reads through `get_my_private_profile`, writes through `save_my_profile` |
-| `assessments` | Signed-in wellbeing and PHQ-9 records; sensitive, RLS enabled, authenticated column access restricted |
-| `guest_score_shares` | Optional guest score/risk-level share and claim token; no answers or birthdate |
-| `guest_assessments` | Legacy/admin-managed guest assessment table |
-| `mood_checkins` | Account mood and selected factor by date |
-| `assessment_sharing_preferences` | Opt-in to admin score/risk-level visibility |
-| `user_policy_acceptances` | Account-scoped policy key/version/time |
-| `community_posts`, `community_comments` | Public-facing user content; owner/admin moderation |
-| `reports`, `contact_requests` | Submitter/admin paths |
-| `emergency_resources` | Public read; admin-managed |
-| `edge_rate_limits` | Protected rate-limit state |
+| Thought-release text | Component memory while the exercise is open. The exercise clears the thought on completion or close. |
+| Assessment draft | Tab session storage, with an in-memory fallback. Includes progress, answers, age input, nationality, sharing choice and consent version. The draft is associated with the current account or guest context. |
+| Latest guest result | Tab session storage or memory. The router keeps a random lookup key. The display record contains selected result fields and sharing status, excluding the answer list. |
+| Detailed account assessments | Up to 20 recent results in local storage, keyed by record ID. These can include answers, age, nationality and narrative. The app fetches an accessible online row before merging cached details. |
+| Pending guest score links | Up to 20 random tokens in local storage after confirmed shares. The app attempts to claim them for the signed-in account when loading the user or listing assessments. |
+| Guest moods and weekly goal | Local storage, including mood factors, daily entries, the intention, weekly progress and pause state. |
+| Pins, mixes and preferences | Local storage for Toolkit pins, up to 12 named mixes and preferences such as language, theme and graphics. The imported MP3 uses IndexedDB. |
+| Account and startup state | The normal auth session can persist. Email verification can temporarily retain pending profile and sharing details in the tab. The recovery session stays in memory. The intro completion flag belongs to the tab. |
 
-## Birthdate privacy
+See [devicePrivacy.js](../src/lib/devicePrivacy.js), [assessmentDraft.js](../src/lib/assessmentDraft.js), [appClient.js](../src/api/appClient.js) and [the sound player](../src/components/AmbientSoundPlayer.jsx).
 
-Full dates are stored in `private.user_birthdates`, not `public.users`. The profile table contains username and role information but no birthdate field. The account owner reads the date through `get_my_private_profile`; `save_my_profile` validates/updates it. Public Community and Admin user lists do not show birthdates. The assessment function checks age server-side from this private record.
+## In Supabase
 
-## Assessment data differs by flow
+| Data | How the app uses it |
+| --- | --- |
+| `users`, `private.user_birthdates` | The profile holds the username and role. The account's full birthdate is separate. The owner uses `get_my_private_profile` and `save_my_profile`. |
+| `mood_checkins` | A signed-in check-in is inserted or updated for the user and local date. |
+| `user_policy_acceptances` | The assessment and Community screens check the accepted version for the account. The sign-in policy also has a browser acknowledgement. |
+| `assessments` | Main wellbeing records carry score, level and processing/consent metadata. The separate PHQ-9 endpoint can store structured answers and result fields. |
+| `guest_score_shares` | Optional guest score, level, language, creation time, claim-token hash and claim state. The original token travels with the save request. The server hashes it before storage. |
+| `assessment_sharing_preferences` | Account-level choice about administrator access to shared scores. |
+| `community_posts`, `community_comments` | Public-facing content linked internally to the author. A public anonymous label keeps the username off the item. |
+| `reports`, `contact_requests` | Signed-in submissions and authorized review. |
+| `emergency_resources` | Remote entries supplement the built-in Resources list. |
+| `edge_rate_limits` | Server-side request counters. |
 
-- **Signed-in wellbeing:** answers go to the authenticated `analyze-assessment` function and may be processed by configured AI providers. The saved row contains score/category and operational/consent metadata, not the answer list or narrative. Full results return to the browser and up to 20 recent objects are cached in localStorage; shared/unlocked devices can expose that local cache.
-- **PHQ-9-style:** separate `analyze-phq9` stores nine normalized answers, score/band, and result fields in `assessments`. The underlying schema has these fields, while direct authenticated Data API grants restrict reads. Treat these values as sensitive.
-- **Guest:** results display in browser state. If the guest chooses sharing, only score, risk level, language, and a claim-token hash go to `guest_score_shares`; no answers or birthdate are sent.
-- **Admin sharing:** an account preference permits risk score/risk level review through a restricted path. It does not grant answer or written-response access. Birthdate is not part of this view.
+The project also lists `guest_assessments` and `user_private_profiles`. The current guest share and private birthdate paths above use separate tables. The [access notes](RLS_AUDIT.md) list the tables observed during the review.
 
-Community posts/comments link internally to their creator and show a username or anonymous label. Username changes update prior named content; anonymous content stays anonymous. Mood check-ins, policy acceptances, and sharing preferences link to the account.
+## Two different sharing choices
 
-The authenticated delete-account function removes supported account-owned data before Auth deletion. Guest/device-only data, imported sounds, third-party logs, backups, and data already processed by external AI are outside that operation.
+**Guest score sharing** sends the score, level, language and a random claim token. No assessment answers or birthdate are included in that request. A later sign-in on this browser can associate a pending score with that account. On a shared computer, clear pending links before handing the browser to someone else.
 
-RLS was enabled on the listed app tables during this review. Recheck live schema and policies before backend changes. See [RLS notes](RLS_AUDIT.md).
+**Account score sharing** is a separate opt-in. The [tracked review function](../supabase/migrations/20261115131622_community_roles_pinning_tester_permissions.sql) checks the caller's permissions, the record's sharing flag and the account preference. Its result includes score and level, record and creator IDs, date, screening type, analysis source, language and grouping flags for age and nationality. The flags depend on the data available for that record. The result excludes full birthdates, answers and narrative text.
+
+## Clearing and deletion
+
+| Action | Effect | What remains |
+| --- | --- | --- |
+| **Settings → Shared-device privacy → Clear my data on this device** | After confirmation, removes local assessment details, drafts, guest results, pending claim links, guest moods and the weekly goal for everyone using this browser profile. | Sign-in, online records and submitted shares, preferences, pins, mixes and imported audio. |
+| **Sign out** | Ends the signed-in session. | Local wellbeing data can remain. Use device clearing separately. |
+| **Delete a regular assessment in History** | Removes the online record and its cached details in this browser. | Other assessments and any copies on other devices. Claimed guest scores have no individual delete control in History. |
+| **Remove a mix or MP3 in Sounds** | Removes that local mix or imported track. | Other mixes and account records. |
+| **Delete account in Settings** | Requires confirmation. Requests deletion of supported account data and the Auth user. The client also attempts to clear matching local assessment details and sign out. | Unrelated browser data, unclaimed guest data, imported sounds, provider logs and backups can remain. |
+
+Device clearing uses a reset marker so other tabs can discard stale results and drafts. Restored tabs check the marker again. If a browser blocks removal, the app warns that some data may remain. Browser site-data controls have a wider scope and can also remove preferences and sessions.

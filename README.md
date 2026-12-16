@@ -1,34 +1,35 @@
 # SafeSpace
 
-SafeSpace is a bilingual Thai/English wellbeing web app built as a school project. It combines self-reflection and screening, self-care tools, Community features, and support resources.
+SafeSpace is an independent Thai and English wellbeing project that began as a school assignment. You can check in with your mood, try a self-care exercise, explore a soundscape or take a 21-question wellbeing assessment.
 
-> SafeSpace is a screening/support tool, not a clinic, diagnosis service, or emergency service. Automated results can be wrong.
+**[Open SafeSpace](https://phoomth1407.github.io/SafeSpace-ph/)** · [Interactive introduction](https://phoomth1407.github.io/SafeSpace-ph/about.html) · [App guide](docs/CURRENT_APP_GUIDE.md) · [All documentation](docs/README.md)
 
-## Current app
+> SafeSpace supports self-reflection. Screening results and generated text can be wrong. For support contacts, open [Resources](https://phoomth1407.github.io/SafeSpace-ph/#/resources). SafeSpace cannot provide a diagnosis or emergency response.
 
-React 18 and Vite 6 build a static GitHub Pages frontend. Supabase provides Auth, Postgres, RLS, Realtime, and Edge Functions. The app includes email/password and Google sign-in, mood check-ins, wellbeing and PHQ-9-style screening, result history, a self-care toolkit, public Community reading and signed-in participation, resources/hotlines, Settings, admin tools, and account deletion. The interface supports Thai/English and light/dark themes.
+## Try it as a guest
 
-See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), and [Current App Guide](docs/CURRENT_APP_GUIDE.md).
+- **Home** offers seven mood choices and suggests a tool after a check-in. Open **Toolkit** to pin favorites or set a weekly goal.
+- **Set a thought down** lets you write a thought and watch its letters turn into wind, water, a garden or stars. The text stays in memory during the exercise.
+- **SafeSpace Sounds** opens from the headphones button. Choose **Enter Moonlit Lake** or **Start inside the cabin**. Move **Rain** from zero to full to see a clear view soften behind the drops. Mute the master volume for a silent scene.
+- **Quick jump** opens with **Ctrl+K** or **⌘K** in the app. Find a page, Advanced graphics or the language chooser.
 
-## Privacy and data
+## What gets saved?
 
-Signed-in users can complete a username and birthdate profile in a welcome dialog or Settings. The full birthdate is in `private.user_birthdates`, separate from the admin-readable `public.users` profile; public and admin profile views do not expose it. The server uses the private value for account assessment eligibility.
+Guest mood entries stay in this browser. A guest assessment runs locally, with an optional score share. Signing in adds account check-ins, assessment history, posting, commenting and contact requests. Signed-in assessment answers can go to external AI providers. Detailed results can remain on this device.
 
-Sharing risk score and risk level with admins is a separate opt-in choice. It does not share answers or written responses. Signed-in wellbeing answers are sent to the protected analysis function and may be processed by configured AI providers; the saved wellbeing row contains score/category and operational metadata, while full results are cached locally in the browser. The separate PHQ-9 flow stores its answers and result fields. Guests may opt to share only score and risk level for later claiming. See [Data Model](docs/DATA_MODEL.md) and [AI](docs/AI.md).
+On a shared computer, use **Settings → Shared-device privacy → Clear my data on this device**, then sign out separately. Saved sound mixes, imported audio and other preferences remain. See [what clearing removes](docs/DATA_MODEL.md#clearing-and-deletion) and [how assessments work](docs/AI.md).
 
-## Development
+## Run locally
 
-Use Node.js 22:
+SafeSpace uses React 18, Vite 6 and Supabase. Use Node.js 22. Set both browser values in `.env.local` for your development project before starting. Omitting them selects the public app's configured defaults. See [environment setup](docs/ENVIRONMENT.md).
 
 ```bash
 npm ci
+cp .env.example .env.local
+# Replace the example values before starting the app.
 npm run dev
 ```
 
-Useful checks: `npm test`, `npm run lint:a11y`, `npm run build`, `npm run test:e2e`. GitHub Actions runs these checks for pull requests and deploys a successful `main` build to Pages. Supabase migrations and Edge Function deployments are separate.
+[Contributing](CONTRIBUTING.md) covers changes and checks. [Architecture](docs/ARCHITECTURE.md) maps screens to code. [Deployment](docs/DEPLOYMENT.md) explains how GitHub Pages and Supabase releases work.
 
-The browser receives only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Provider and service-role secrets stay server-side. See [Environment](docs/ENVIRONMENT.md), [Deployment](docs/DEPLOYMENT.md), and [Edge Functions](docs/EDGE_FUNCTIONS.md).
-
-- [Live app](https://phoomth1407.github.io/SafeSpace-ph/)
-- [Project introduction](https://phoomth1407.github.io/SafeSpace-ph/about.html)
-- [License](LICENSE)
+[Changelog](CHANGELOG.md) · [License](LICENSE) · [Security](SECURITY.md)

@@ -1,51 +1,37 @@
-# SafeSpace Environment Configuration
+# SafeSpace environment setup
 
-Last reviewed: 18 November 2026.
+[Contributing](../CONTRIBUTING.md) · [Deployment](DEPLOYMENT.md) · [Documentation index](README.md)
 
-## Frontend variables
+## Local frontend
 
-Create `.env.local` from `.env.example`.
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | Browser-safe Supabase publishable key |
-
-Only browser-safe values belong in Vite `VITE_*` variables.
-
-## Supabase Edge Function secrets
-
-Provider secrets belong in Supabase Edge Function secret storage, not in Git or `.env.local`.
-
-| Secret | Used by | Purpose |
-| --- | --- | --- |
-| `OPENAI_API_KEY` | AI functions | OpenAI authentication |
-| `OPENAI_MODEL` | AI functions | Optional model override |
-| `GEMINI_API_KEY` | `analyze-assessment` | Gemini fallback |
-
-Supabase runtime values such as `SUPABASE_URL` are provided to Edge Functions by the platform.
-
-## Local setup
+Use Node.js 22 with the committed lockfile. From the repository root, create a local environment file if you do not already have one.
 
 ```bash
-cp .env.example .env.local
 npm ci
-npm run dev
+cp .env.example .env.local
 ```
 
-## Things that should never be committed
+Replace both placeholders in `.env.local` with values for your development project, then run `npm run dev`. Restart Vite if you change these values.
 
-Do not commit `.env.local`, API keys, service-role keys, OAuth client secrets, database passwords, or private tokens.
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Project URL for Auth, database requests, Realtime and function calls |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser-visible key for the same project |
+| `VITE_APP_VERSION` | Build identifier. GitHub Actions supplies the commit SHA. Local development normally leaves it unset |
 
-The repository `.gitignore` excludes `.env` and `.env.*` while allowing `.env.example`.
+[The browser client](../src/lib/supabaseClient.js) has public project defaults for missing or empty Supabase values. Leaving the variables unset can connect a local build to the public app's backend. The [example file](../.env.example) contains placeholders. A new database will need the required schema and functions before account features work.
 
-## A couple of security notes
+The visible Google sign-in button uses the Supabase Google provider. Configure the provider and the app's redirect URL for the environment you are testing. The standalone Google One Tap component has its own client-ID option and is outside the current sign-in route.
 
-The Supabase publishable key is intentionally browser-visible and is not an admin/service-role credential. Database authorization therefore depends on Supabase Auth and RLS.
+## Server configuration
 
-The signup password checker uses browser Web Crypto and the Have I Been Pwned range API. It does not send the plaintext password or full password hash to that API.
+Values prefixed with `VITE_` can reach the browser. Keep private credentials out of that namespace, static files and Git. The tracked functions use these server-side settings.
 
+| Name | Consumer |
+| --- | --- |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI analysis when configured, with an optional model override |
+| `GEMINI_API_KEY` | Secondary provider for the wellbeing analysis function |
+| `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` or `SUPABASE_ANON_KEY` | Functions that use the caller's authenticated context |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side operations in account deletion and optional guest score storage |
 
-## Public/static files
-
-`public/about.html` is a standalone project introduction page and is deployed with the GitHub Pages frontend. It does not contain provider secrets or server credentials.
+See [Edge Functions](EDGE_FUNCTIONS.md) for the deployed inventory. The frontend build and the standalone About page need no AI provider secrets.
