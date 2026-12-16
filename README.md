@@ -1,17 +1,31 @@
 # SafeSpace
 
-SafeSpace is an independent Thai and English wellbeing project that began as a school assignment. You can check in with your mood, try a self-care exercise, explore a soundscape or take a 21-question wellbeing assessment.
+**[Open SafeSpace](https://phoomth1407.github.io/SafeSpace-ph/)** · [How it grew](https://phoomth1407.github.io/SafeSpace-ph/about.html#timeline) · [App guide](docs/CURRENT_APP_GUIDE.md) · [All documentation](docs/README.md)
 
-**[Open SafeSpace](https://phoomth1407.github.io/SafeSpace-ph/)** · [Interactive introduction](https://phoomth1407.github.io/SafeSpace-ph/about.html) · [App guide](docs/CURRENT_APP_GUIDE.md) · [All documentation](docs/README.md)
+## Why I made this
 
-> SafeSpace supports self-reflection. Screening results and generated text can be wrong. For support contacts, open [Resources](https://phoomth1407.github.io/SafeSpace-ph/#/resources). SafeSpace cannot provide a diagnosis or emergency response.
+I'm a student in Thailand. My teacher gave us one big project and let us choose what to make. I picked something that's been bothering me for a while.
 
-## Try it as a guest
+I don't think our government pays enough attention to the mental health of Thai kids. I've seen news about kids being killed, even in mass shootings. When a young person hurts someone, I often hear people say, “That kid is just bad.” And I keep wondering, what was going on in that kid's life before they made the news?
 
-- **Home** offers seven mood choices and suggests a tool after a check-in. Open **Toolkit** to pin favorites or set a weekly goal.
-- **Set a thought down** lets you write a thought and watch its letters turn into wind, water, a garden or stars. The text stays in memory during the exercise.
-- **SafeSpace Sounds** opens from the headphones button. Choose **Enter Moonlit Lake** or **Start inside the cabin**. Move **Rain** from zero to full to see a clear view soften behind the drops. Mute the master volume for a silent scene.
-- **Quick jump** opens with **Ctrl+K** or **⌘K** in the app. Find a page, Advanced graphics or the language chooser.
+Our friends, the people we live with and the way we're treated at school can all shape what feels normal to us. I wish we asked kids how they're doing much earlier. I also think it's hard to answer that question sometimes, even when you're asking yourself.
+
+That's why I built the assessment. Maybe you've been saying “I'm fine” for so long that you haven't stopped to think about how you've actually been feeling. The 21 questions give you a chance to do that. The result is a starting point for a conversation, and it can't diagnose you.
+
+One of my friends tried the app and told me she really liked the sounds. That got me thinking about the days when you don't feel like answering questions at all. What if you could just sit somewhere quiet for a bit? So now you can put on headphones, step inside a little cabin and watch the rain hit the window. You can even turn the sound off and just look outside.
+
+That's my idea of a safe zone. I called it **SafeSpace**.
+
+## If you want to try it
+
+You can use Thai or English and start as a guest. Pick whatever sounds good right now.
+
+- **Check in** on Home by choosing one of seven moods. You can also pin a favorite tool or set a weekly goal in **Toolkit**.
+- **Set a thought down** lets you write something that's on your mind and let the wind, river, garden or stars take it from there. The words stay in memory during the exercise.
+- **Try the cabin** by tapping the headphones, then **Start inside the cabin**. Turn **Rain** all the way down for a clear view of Moonlit Lake. Bring it up slowly and watch the trees soften behind the glass.
+- **Find your way around** with **Ctrl+K** or **⌘K**. Quick jump can take you straight to a page, the language chooser or Advanced graphics.
+
+If you want to talk to someone, [Resources](https://phoomth1407.github.io/SafeSpace-ph/#/resources) lists support contacts. SafeSpace can't respond to emergencies. Screening results and generated text can be wrong.
 
 ## What gets saved?
 

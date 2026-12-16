@@ -526,20 +526,19 @@ p{ margin:0; }
 /* ============================================================
    TIMELINE
 ============================================================ */
-.tl{ position:relative; padding-left:40px; }
+.tl{ position:relative; padding:0 0 0 40px; margin:0; list-style:none; }
 .tl::before{ content:""; position:absolute; left:8px; top:6px; bottom:6px; width:1.5px; background:var(--border-strong); }
-.tl-stop{ position:relative; margin-bottom:52px; }
+.tl-stop{ position:relative; display:grid; grid-template-columns:10rem 1fr; gap:20px; margin-bottom:38px; }
 .tl-stop:last-child{ margin-bottom:0; }
 .tl-stop::before{
   content:""; position:absolute; left:-40px; top:4px; width:17px; height:17px; border-radius:50%;
   background:var(--ink); border:2.5px solid var(--mint);
 }
-.tl-date{ font-family:var(--font-mono); font-size:0.8rem; color:var(--mint); margin-bottom:6px; }
-.tl-title{ font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin-bottom:14px; }
-.tl-groups{ display:grid; grid-template-columns:1fr 1fr; gap:10px 30px; }
-@media (max-width:700px){ .tl-groups{ grid-template-columns:1fr; } }
-.tl-group{ font-size:0.88rem; color:var(--muted); }
-.tl-group b{ color:var(--text); }
+.tl-date{ font-family:var(--font-mono); font-size:.88rem; color:var(--mint); }
+.tl-title{ font-size:1.22rem; line-height:1.35; margin-bottom:6px; }
+.tl-group{ max-width:67ch; font-size:.98rem; color:var(--muted); }
+.tl-links{ display:flex; gap:12px 28px; flex-wrap:wrap; margin:38px 0 0 40px; color:var(--mint); text-underline-offset:4px; }
+@media (max-width:700px){ .tl-stop{ grid-template-columns:1fr; gap:6px; } }
 
 /* ============================================================
    FOOTER
@@ -1396,74 +1395,148 @@ footer{ border-top:1px solid var(--border); padding:64px 0 40px; }
 <section class="section" id="timeline">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow"><span class="dot"></span><!--i18n:timeline.howItActuallyGotBuilt-->How it actually got built</span>
+      <span class="eyebrow"><span class="dot"></span><!--i18n:timeline.history-->Project history</span>
       <h2 data-i18n="story.timeline">How SafeSpace grew</h2>
-      <p class="kicker" data-i18n="timeline.selectedMilestonesFromTheChangelog">Selected milestones from the changelog and Git history.</p>
+      <p class="kicker" data-i18n="timeline.intro">I started with a school project. Here are a few of the changes that turned it into the app you can use today. Dates follow GitHub commits in Bangkok time.</p>
     </div>
-    <div class="tl reveal">
-      <div class="tl-stop">
-        <p class="tl-date">2026-09-13</p>
-        <p class="tl-title" data-i18n="timeline.theBuildDay">The build day</p>
-        <div class="tl-groups">
-          <p class="tl-group"><b data-i18n="timeline.wellbeingHome">Wellbeing &amp; Home</b><!--i18n:timeline.moodCheckInGuidedBreathing--> — Mood check-in, guided breathing, 5-4-3-2-1 grounding, and Worry Release shipped together, with Sky Lantern / Leaves / Stardust release animations.</p>
-          <p class="tl-group"><b data-i18n="timeline.ambientSound">Ambient sound</b><!--i18n:timeline.theProceduralMixerWasBuilt--> — The procedural mixer was built from scratch on the Web Audio API, with six channels and four presets.</p>
-          <p class="tl-group"><b data-i18n="timeline.assessmentAI">Assessment &amp; AI</b><!--i18n:timeline.aiAnalysisWasRestoredAnd--> — AI analysis was restored and expanded into the three-tier OpenAI → Gemini → local fallback, plus AI-personalized next-step tools.</p>
-          <p class="tl-group"><b data-i18n="timeline.community">Community</b><!--i18n:timeline.madeLiveWithNoRefresh--> — Made live with no refresh needed, plus quick wellbeing tools embedded in the feed.</p>
-          <p class="tl-group"><b data-i18n="timeline.resources">Resources</b><!--i18n:timeline.hotlineListRestoredWithSafe--> — Hotline list restored with safe fallback data.</p>
-          <p class="tl-group"><b data-i18n="timeline.themeLanguage">Theme &amp; language</b><!--i18n:timeline.aFullLightDarkContrast--> — A full light/dark contrast pass, plus a bilingual pass across Authentication, Assessment, Result, and every wellbeing tool.</p>
-          <p class="tl-group"><b data-i18n="timeline.auth">Auth</b><!--i18n:timeline.googleOneTapSignIn--> — Google One Tap sign-in added, alongside the existing authentication.</p>
+    <ol class="tl" role="list">
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-09" data-i18n="timeline.date20260909">9 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.start.title">The first version</h3>
+          <p class="tl-group" data-i18n="timeline.start.body">I put the school project on GitHub. It already had an assessment, a Community page and a place to find support.</p>
         </div>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-09-14</p>
-        <p class="tl-title" data-i18n="timeline.thePolishDayV11">The polish day — v1.1.0</p>
-        <div class="tl-groups">
-          <p class="tl-group"><b data-i18n="timeline.copyHierarchy">Copy &amp; hierarchy</b><!--i18n:timeline.headingsAndSupportingTextStandardized--> — Headings and supporting text standardized across key pages, with clearer bilingual microcopy.</p>
-          <p class="tl-group"><b data-i18n="timeline.honestyPass">Honesty pass</b><!--i18n:timeline.aiResultLanguageRewordedTo--> — AI/result language reworded to make clear SafeSpace offers screening and support, not a diagnosis.</p>
-          <p class="tl-group"><b data-i18n="timeline.hotlineUpdate">Hotline update</b><!--i18n:timeline.updatedToTheCurrent1323--> — Updated to the current 1323 Department of Mental Health service.</p>
-          <p class="tl-group"><b data-i18n="timeline.testing">Testing</b><!--i18n:timeline.automatedUnitAndComponentTests--> — Automated unit and component tests added for scoring, auth, and AI fallback logic, plus a Playwright e2e pass.</p>
-          <p class="tl-group"><b data-i18n="timeline.ci">CI</b><!--i18n:timeline.githubActionsAddedForTests--> — GitHub Actions added for tests, accessibility linting, and production builds; Dependabot configured.</p>
-          <p class="tl-group"><b data-i18n="timeline.performance">Performance</b><!--i18n:timeline.routeLevelLazyLoadingWith--> — Route-level lazy loading with React Suspense.</p>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-10" data-i18n="timeline.date20260910">10 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.accounts.title">Getting online</h3>
+          <p class="tl-group" data-i18n="timeline.accounts.body">I connected sign-in and data storage to Supabase and got the app running on GitHub Pages.</p>
         </div>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-09-19</p>
-        <p class="tl-title" data-i18n="timeline.privacySecurityHardening">Privacy &amp; security hardening</p>
-        <div class="tl-groups">
-          <p class="tl-group"><b data-i18n="timeline.assessmentPolicy">Assessment policy</b><!--i18n:timeline.expandedTheAssessmentPolicyInto--> — Expanded the assessment policy into a complete 24-section document and synchronized the website policy flow with it.</p>
-          <p class="tl-group"><b data-i18n="timeline.databaseSecurity">Database security</b><!--i18n:timeline.tightenedAuthenticatedAccessToPrivate--> — Tightened authenticated access to private tables, reinforced RLS, and added validation constraints for assessment data.</p>
-          <p class="tl-group"><b data-i18n="timeline.aiFunctions">AI functions</b><!--i18n:timeline.addedAuthenticatedRequestHandlingInput--> — Added authenticated request handling, input-size validation, JSON validation, and per-user rate limiting to protected AI functions.</p>
-          <p class="tl-group"><b data-i18n="timeline.passwordProtection">Password protection</b><!--i18n:timeline.addedAppLevelBreachedPassword--> — Added app-level breached-password checking during signup without sending plaintext passwords to the breach-check service.</p>
-          <p class="tl-group"><b data-i18n="timeline.staleFrontendProtection">Stale frontend protection</b><!--i18n:timeline.productionBuildsPublishAVersion--> — Production builds publish a version marker so an open older client can detect a newer deployment and reload.</p>
-          <p class="tl-group"><b data-i18n="timeline.documentation">Documentation</b><!--i18n:timeline.securityAssessmentPolicyEdgeFunctions--> — Security, assessment policy, Edge Functions, deployment, and RLS documentation are version-controlled in the repository.</p>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-13" data-i18n="timeline.date20260913">13 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.tools.title">Something to do on an ordinary day</h3>
+          <p class="tl-group" data-i18n="timeline.tools.body">Home got a mood check-in. You could follow a breathing exercise, focus on your five senses, let go of a worry or mix sounds. New Community posts appeared without a refresh.</p>
         </div>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-09-20</p>
-        <p class="tl-title" data-i18n="timeline.theFoundationPass">The foundation pass</p>
-        <div class="tl-groups">
-          <p class="tl-group"><b data-i18n="timeline.projectDocs">Project docs</b><!--i18n:timeline.addedAIArchitectureDataModel--> — Added AI architecture, data model, and contributing guides so the project is easier to understand and work on.</p>
-          <p class="tl-group"><b data-i18n="timeline.license">License</b><!--i18n:timeline.addedTheSafeSpaceNonCommercial--> — Added the SafeSpace Non-Commercial Attribution License, keeping non-commercial reuse open with attribution while reserving commercial use for written permission.</p>
-          <p class="tl-group"><b data-i18n="timeline.security">Security</b><!--i18n:timeline.hardenedSECURITYDEFINERDatabaseFunctions--> — Hardened SECURITY DEFINER database functions, tightened Community post creation, and kept direct authenticated inserts revoked.</p>
-          <p class="tl-group"><b data-i18n="timeline.communityAI">Community AI</b><!--i18n:timeline.movedTheMainCommunityAnalysis--> — Moved the main Community analysis path to the current protected function and marked the old compatibility endpoint for retirement.</p>
-          <p class="tl-group"><b data-i18n="timeline.aboutPage">About page</b><!--i18n:timeline.syncedTheProjectIntroductionWith--> — Synced the project introduction with the current architecture, policies, authentication, documentation, and reuse model.</p>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-14" data-i18n="timeline.date20260914">14 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.testing.title">What if the internet is slow?</h3>
+          <p class="tl-group" data-i18n="timeline.testing.body">I added automated browser tests that open SafeSpace on a slow connection to catch loading problems before an update goes out.</p>
         </div>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-11-18</p>
-        <p class="tl-title" data-i18n="timeline.profileAndPrivacy">Profile and privacy</p>
-        <p class="tl-group" data-i18n="timeline.updatedTheGuidesForPrivate">Updated the guides for private birthdates, optional score sharing and account setup.</p>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-12-05</p>
-        <p class="tl-title" data-i18n="timeline.communityTranslation">Community translation</p>
-        <p class="tl-group" data-i18n="timeline.readersCanRequestATranslation">Readers can request a translation and switch back to the original post.</p>
-      </div>
-      <div class="tl-stop">
-        <p class="tl-date">2026-12-14</p>
-        <p class="tl-title" data-i18n="story.milestone">A new opening</p>
-        <p class="tl-group" data-i18n="story.milestoneDetail">The app opens over a lake at sunrise. A paper crane now guides visitors through the About page.</p>
-      </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-19" data-i18n="timeline.date20260919">19 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.privacy.title">A closer look at assessment data</h3>
+          <p class="tl-group" data-i18n="timeline.privacy.body">I tightened the checks on signed-in assessment submissions and who could access private records.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-29" data-i18n="timeline.date20260929">29 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.home.title">A new Home</h3>
+          <p class="tl-group" data-i18n="timeline.home.body">I brought the mood check-in, assessment and self-care tools together so you could choose where to start.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-09-30" data-i18n="timeline.date20260930">30 Sep 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.contacts.title">Support contacts first</h3>
+          <p class="tl-group" data-i18n="timeline.contacts.body">Resources put support numbers on the first screen and longer guides on the next. This was also when the animated opening got its first sound cues.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-10-01" data-i18n="timeline.date20261001">1 Oct 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.sharing.title">A separate choice about sharing</h3>
+          <p class="tl-group" data-i18n="timeline.sharing.body">Taking an assessment and sharing a score became separate decisions. Guests could share just their score and later add it to their account history.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-11-15" data-i18n="timeline.date20261115">15 Nov 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.profiles.title">Community profiles</h3>
+          <p class="tl-group" data-i18n="timeline.profiles.body">Community gained a search box for finding posts by their text or the author’s username.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-11-16" data-i18n="timeline.date20261116">16 Nov 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.birthdate.title">A private birthdate for assessments</h3>
+          <p class="tl-group" data-i18n="timeline.birthdate.body">Signed-in assessments started using a private date of birth to work out age.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-11-25" data-i18n="timeline.date20261125">25 Nov 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.translation.title">Reading across languages</h3>
+          <p class="tl-group" data-i18n="timeline.translation.body">Instead of selecting a few words, readers could translate a whole post or comment and see it alongside the original.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-02" data-i18n="timeline.date20261202">2 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.google.title">One path for Google sign-in</h3>
+          <p class="tl-group" data-i18n="timeline.google.body">I made the Google button follow the same steps whether you started on the sign-in or sign-up screen.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-05" data-i18n="timeline.date20261205">5 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.drafts.title">Picking up where you left off</h3>
+          <p class="tl-group" data-i18n="timeline.drafts.body">You could resume an assessment after refreshing the tab, pause a weekly goal and come back to it later. I also brought back post translation.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-12" data-i18n="timeline.date20261212">12 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.device.title">After using a shared computer</h3>
+          <p class="tl-group" data-i18n="timeline.device.body">Settings gained a button to clear local results, drafts, guest mood entries and the weekly goal. Auto graphics started measuring frame times on mobile.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-13" data-i18n="timeline.date20261213">13 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.keyboard.title">Getting around with a keyboard</h3>
+          <p class="tl-group" data-i18n="timeline.keyboard.body">Quick jump put pages and settings within reach of Ctrl+K or ⌘K. A skip link lets you go straight to the main content.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-14" data-i18n="timeline.date20261214">14 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.sunrise.title">From sunrise to Home</h3>
+          <p class="tl-group" data-i18n="timeline.sunrise.body">The lake sunrise replaced the old loading screen. A ripple reveals Home, Mali the cat can wave hello, and a paper crane follows you through this page.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-14" data-i18n="timeline.date20261214">14 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.release.title">Four ways to set a thought down</h3>
+          <p class="tl-group" data-i18n="timeline.release.body">I turned the words you type into part of the scene. Let the wind or river carry them away, plant them in a garden or turn them into starlight.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-14" data-i18n="timeline.date20261214">14 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.cabin.title">A seat by the cabin window</h3>
+          <p class="tl-group" data-i18n="timeline.cabin.body">SafeSpace Sounds grew into Moonlit Lake. Step inside the cabin and the sounds outside soften. At zero rain the glass is clear. As the rain gets heavier, more drops appear and the view blurs.</p>
+        </div>
+      </li>
+      <li class="tl-stop reveal">
+        <time class="tl-date" datetime="2026-12-16" data-i18n="timeline.date20261216">16 Dec 2026</time>
+        <div>
+          <h3 class="tl-title" data-i18n="timeline.guide.title">An updated guide to SafeSpace</h3>
+          <p class="tl-group" data-i18n="timeline.guide.body">I updated the app guide to walk through the cabin, keyboard shortcuts and what gets cleared when you leave a shared computer.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="tl-links">
+      <a href="https://github.com/phoomth1407/SafeSpace-ph/blob/main/CHANGELOG.md" data-i18n="timeline.log">Read the changelog</a>
+      <a href="https://github.com/phoomth1407/SafeSpace-ph/actions" data-i18n="timeline.actions">View builds on GitHub Actions</a>
     </div>
   </div>
 </section>

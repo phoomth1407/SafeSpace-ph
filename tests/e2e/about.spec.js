@@ -104,3 +104,17 @@ test("the About page stays readable if the artwork cannot load", async ({ page }
   await page.locator("#langToggle").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "th");
 });
+
+test("About keeps milestones in date order when switching languages", async ({ page }) => {
+  const timeline = page.locator("#timeline");
+  const dates = () => timeline.locator("time").evaluateAll(nodes => nodes.map(node => node.dateTime));
+  const original = await dates();
+  expect(original).toEqual([...original].sort());
+  const cabin = timeline.locator("li").filter({ hasText: "Moonlit Lake" });
+  await expect(cabin.locator("time")).toHaveAttribute("datetime", "2026-12-14");
+  await page.locator("#langToggle").click();
+  expect(await dates()).toEqual(original);
+  const thai = timeline.locator("li").filter({ hasText: "หน้าต่างในกระท่อม" });
+  await expect(thai.locator("time")).toHaveText("14 ธ.ค. 2026");
+  await expect(thai).toContainText("ยิ่งฝนตกหนัก");
+});
