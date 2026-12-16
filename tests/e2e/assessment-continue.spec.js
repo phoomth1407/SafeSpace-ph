@@ -14,16 +14,19 @@ test("guests can resume after browser Back or reload and choose a new assessment
   const policy = page.getByRole("dialog");
   const startGuest = async (share) => {
     await guest.click();
+    const prompt = page.getByRole("alertdialog");
+    const next = prompt.getByRole("button", { name: "Continue", exact: true });
+    const yes = prompt.getByRole("radio", { name: "Yes, share my risk score" });
+    const no = prompt.getByRole("radio", { name: "No, keep my score private" });
+    await expect(yes).not.toBeChecked();
+    await expect(no).not.toBeChecked();
+    await expect(next).toBeDisabled();
+    await (share ? yes : no).check();
+    await next.click();
     await policy.getByRole("button", { name: "Decline" }).click();
     await page.getByRole("spinbutton").fill("16");
     await page.getByRole("button", { name: "Yes, I'm Thai" }).click();
     const review = page.getByRole("button", { name: "Review policy & continue" });
-    const yes = page.getByRole("radio", { name: "Yes, share my risk score" });
-    const no = page.getByRole("radio", { name: "No, keep my score private" });
-    await expect(yes).not.toBeChecked();
-    await expect(no).not.toBeChecked();
-    await expect(review).toBeDisabled();
-    await (share ? yes : no).check();
     await expect(review).toBeEnabled();
     await review.click();
     for (const checkbox of await policy.getByRole("checkbox").all()) await checkbox.check();

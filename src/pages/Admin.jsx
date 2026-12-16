@@ -1,3 +1,4 @@
+import { sharedAssessmentRows } from "@/lib/assessmentRecords";
 import ModalFocus from "@/components/ModalFocus";
 import React, { useState, useEffect } from "react";
 import { Link, Navigate } from "react-router-dom";
@@ -78,7 +79,6 @@ export default function Admin() {
   const { user } = useAuth();
   const { t, lang } = useTranslation();
   const [assessments, setAssessments] = useState([]);
-  const [guestAssessments, setGuestAssessments] = useState([]);
   const [sharedGuestScores, setSharedGuestScores] = useState([]);
   const [posts, setPosts] = useState([]);
   const [users, setUsers] = useState([]);
@@ -123,9 +123,8 @@ export default function Admin() {
     if (user?.role !== "admin") { setLoading(false); return; }
     const load = async () => {
       try {
-        const [a, g, p, r, cr, sharedScores, configuredTesters] = await Promise.all([
+        const [a, p, r, cr, sharedScores, configuredTesters] = await Promise.all([
           appClient.functions.invoke("adminSharedAssessments").then((result) => { if (result.data?.error) throw new Error(result.data.error); return result.data; }),
-          appClient.entities.GuestAssessment.list("-created_date", 200),
           appClient.entities.CommunityPost.list("-created_date", 200),
           appClient.entities.Report.filter({ status: "pending" }, "-created_date", 100),
           appClient.entities.ContactRequest.filter({ status: "pending" }, "-created_date", 100),
@@ -133,7 +132,6 @@ export default function Admin() {
           appClient.functions.invoke("adminListTesterAccess").then((result) => { if (result.data?.error) throw new Error(result.data.error); return result.data; }),
         ]);
         setAssessments(a);
-        setGuestAssessments(g);
         setSharedGuestScores(sharedScores);
         setPosts(p);
         setReports(r);
@@ -290,24 +288,14 @@ export default function Admin() {
     severe: t("risk.severe.short"),
   };
 
-  // Dedupe: keep only the latest assessment per user (anti-spam in backend view)
-  const latestByUser = {};
-  assessments.forEach((a) => {
-    const uid = a.created_by_id || a.id;
-    if (!latestByUser[uid] || new Date(a.created_date) > new Date(latestByUser[uid].created_date)) {
-      latestByUser[uid] = a;
-    }
-  });
-  const latestAssessments = Object.values(latestByUser).sort(
-    (a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime()
-  );
-
-  // Age groups are server-classified from the assessment's exact age.
+  const sharedRows = sharedAssessmentRows(assessments, sharedGuestScores);
+  const guestAssessments = sharedRows.filter((row) => row.is_shared_guest_score);
+  // Guest shares do not include demographic fields.
   const filteredAssessments = segment === "all"
-    ? latestAssessments
+    ? sharedRows
     : segment === "foreigner"
-      ? latestAssessments.filter((a) => a.is_foreigner === true)
-      : latestAssessments.filter((a) => matchesAgeSegment(a, segment));
+      ? assessments.filter((a) => a.is_foreigner === true)
+      : assessments.filter((a) => matchesAgeSegment(a, segment));
 
   const segments = [
     { id: "all", label: t("admin.seg.all") },
@@ -316,7 +304,7 @@ export default function Admin() {
     { id: "foreigner", label: t("admin.seg.foreigner") },
   ];
 
-  // Statistics (based on latest-per-user)
+  // Each shared submission contributes once to the selected segment.
   const riskCounts = { low: 0, moderate: 0, high: 0, severe: 0 };
   filteredAssessments.forEach((a) => {
     if (riskCounts[a.risk_level] !== undefined) riskCounts[a.risk_level]++;
@@ -354,8 +342,7 @@ export default function Admin() {
 
   const tabs = [
     { id: "overview", label: t("admin.tab.overview") },
-    { id: "guest", label: t("admin.tab.guest") },
-    { id: "shared-scores", label: lang === "en" ? "Shared scores" : "คะแนนที่แบ่งปัน" },
+    { id: "shared-scores", label: lang === "en" ? "Shared guest scores" : "คะแนนที่ผู้เยี่ยมชมแบ่งปัน" },
     { id: "reports", label: t("admin.tab.reports") },
     { id: "contact", label: t("admin.tab.contact") },
     { id: "users", label: t("admin.tab.users") },
@@ -375,7 +362,7 @@ export default function Admin() {
       </div>
 
       {/* Tabs */}
-      <div className="admin-tabs flex items-center gap-1 bg-slate-900/60 rounded-xl p-1 border border-slate-800 w-fit">
+      <div className="admin-tabs flex max-w-full flex-wrap items-center gap-1 bg-slate-900/60 rounded-xl p-1 border border-slate-800 w-fit">
         {tabs.map((tb) => (
           <button
             key={tb.id}
@@ -407,6 +394,11 @@ export default function Admin() {
             ))}
           </div>
 
+          <p className="text-sm text-slate-400">
+            {lang === "en"
+              ? `Recent shared scores · ${assessments.length} account · ${guestAssessments.length} guest. Includes up to 200 account and 500 guest scores. Demographic filters apply to account scores only.`
+              : `คะแนนที่แบ่งปันล่าสุด · บัญชี ${assessments.length} · ผู้เยี่ยมชม ${guestAssessments.length} รวมสูงสุด 200 รายการจากบัญชีและ 500 รายการจากผู้เยี่ยมชม ตัวกรองอายุและสัญชาติใช้กับบัญชีเท่านั้น`}
+          </p>
           {/* Stats cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }} className="bg-slate-900/60 rounded-2xl p-4 border border-slate-800">
@@ -498,7 +490,8 @@ export default function Admin() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-medium text-slate-200">{riskLabels[a.risk_level]}</span>
-                      <span className="text-xs text-slate-500">{a.risk_score || 0}</span>
+                      <span className="text-xs text-slate-500">{a.risk_score ?? 0}/100</span>
+                      {a.is_shared_guest_score && <span className="text-xs text-slate-400">{lang === "en" ? "Guest" : "ผู้เยี่ยมชม"}</span>}
                       {(a.age_13_19 || a.age_19_plus) && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">
                           {a.age_13_19 && a.age_19_plus
@@ -556,7 +549,7 @@ export default function Admin() {
             </div>
           </div>
         </>
-      ) : tab === "guest" ? (
+      ) : tab === "shared-scores" ? (
         /* Guest assessments tab */
         <div className="space-y-4">
           <div className="flex items-center gap-2">
@@ -616,35 +609,7 @@ export default function Admin() {
 
           <div className="bg-slate-900/60 rounded-2xl p-5 border border-slate-800">
             <div className="space-y-2 max-h-[500px] overflow-y-auto">
-              {guestAssessments.map((g) => (
-                <div key={g.id} className="flex items-start gap-3 p-3 rounded-xl border border-slate-800">
-                  <div className="w-2 h-2 rounded-full flex-shrink-0 mt-1.5" style={{ background: riskColors[g.risk_level] }} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-medium text-slate-200">{riskLabels[g.risk_level]}</span>
-                      <span className="text-xs text-slate-500">{g.risk_score || 0}</span>
-                      {g.language && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">{g.language === "en" ? "EN" : "ไทย"}</span>}
-                    </div>
-                    {g.depression_chance && <p className="text-xs text-slate-400 mt-1 leading-relaxed">{g.depression_chance}</p>}
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{g.ai_summary}</p>
-                  </div>
-                  <span className="text-[10px] text-slate-600 flex-shrink-0">
-                    {new Date(g.created_date).toLocaleDateString(lang === "en" ? "en-US" : "th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                  </span>
-                </div>
-              ))}
-              {guestAssessments.length === 0 && <p className="text-xs text-slate-600 text-center py-4">{t("admin.guestEmpty")}</p>}
-            </div>
-          </div>
-        </div>
-      ) : tab === "shared-scores" ? (
-        <section className="space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-100">{lang === "en" ? "Opt-in guest risk scores" : "คะแนนความเสี่ยงจากผู้เยี่ยมชมที่อนุญาตให้แบ่งปัน"}</h3>
-            <p className="text-xs text-slate-500">{lang === "en" ? "Only risk score, level, language and date are shown. No answers or identity details are stored in this view." : "แสดงเฉพาะคะแนน ระดับ ภาษา และวันที่ ไม่มีคำตอบหรือข้อมูลระบุตัวตน"}</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 space-y-2 max-h-[600px] overflow-y-auto">
-            {sharedGuestScores.map((item) => (
+              {sharedGuestScores.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 p-3">
                 <div className="min-w-0">
                   <div className="text-sm font-medium text-slate-200">{riskLabels[item.risk_level] || item.risk_level} · {item.risk_score}/100</div>
@@ -655,7 +620,8 @@ export default function Admin() {
             ))}
             {sharedGuestScores.length === 0 && <p className="text-xs text-slate-500 text-center py-6">{lang === "en" ? "No shared guest scores yet." : "ยังไม่มีคะแนนที่แบ่งปัน"}</p>}
           </div>
-        </section>
+          </div>
+        </div>
       ) : tab === "reports" ? (
         <div className="space-y-4">
           <div className="flex items-center gap-2">

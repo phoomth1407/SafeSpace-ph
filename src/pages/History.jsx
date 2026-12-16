@@ -10,7 +10,7 @@ import Surface from "@/components/fx/Surface";
 import { Reveal, Stagger, StaggerItem } from "@/components/fx/Reveal";
 
 export default function History() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { t, lang } = useTranslation();
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,22 +20,30 @@ export default function History() {
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
+    let active = true;
+    setAssessments([]);
+    setDeleteTarget(null);
+    setLoading(true);
     const load = async () => {
       if (!isAuthenticated) { setLoading(false); return; }
       setLoadError(false);
       try {
         const data = await appClient.entities.Assessment.list("-created_date", 20);
-        setAssessments(data);
+        if (active) setAssessments(data);
       } catch {
+        if (!active) return;
         setAssessments([]);
         setLoadError(true);
-      } finally { setLoading(false); }
+      } finally { if (active) setLoading(false); }
     };
     load();
     const retry = () => load();
     window.addEventListener("safespace:history-retry", retry);
-    return () => window.removeEventListener("safespace:history-retry", retry);
-  }, [isAuthenticated]);
+    return () => {
+      active = false;
+      window.removeEventListener("safespace:history-retry", retry);
+    };
+  }, [isAuthenticated, user?.id]);
 
   const handleDelete = (assessment) => { if (assessment?.id) setDeleteTarget(assessment); };
 

@@ -75,6 +75,48 @@ export default function Assessment({ draftRef }) {
   );
 }
 
+function GuestSharingDialog({ lang, initialChoice, onConfirm, onBack }) {
+  const [choice, setChoice] = useState(initialChoice);
+  return (
+    <AlertDialog open onOpenChange={(open) => { if (!open) onBack(); }}>
+      <AlertDialogContent
+        overlayClassName="z-[1200] bg-slate-950/40 backdrop-blur-md"
+        className="z-[1201] max-h-[88dvh] w-[calc(100%_-_2rem)] overflow-y-auto overscroll-contain rounded-2xl p-5"
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {lang === "en" ? "Share your risk score with SafeSpace admins?" : "แบ่งปันคะแนนความเสี่ยงกับผู้ดูแล SafeSpace หรือไม่"}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {lang === "en" ? "You can take the assessment either way. Choosing No keeps your guest score in this browser." : "คุณทำแบบประเมินได้ทั้งสองกรณี หากเลือกไม่แบ่งปัน คะแนนจะอยู่ในเบราว์เซอร์นี้เท่านั้น"}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <fieldset className="min-w-0 space-y-2">
+          <legend className="sr-only">{lang === "en" ? "Score sharing" : "การแบ่งปันคะแนน"}</legend>
+          {[true, false].map((value) => (
+            <label key={String(value)} className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-medium focus-within:ring-2">
+              <input type="radio" name="guest-sharing" required value={String(value)}
+                checked={choice === value} onChange={() => setChoice(value)}
+                className="h-4 w-4 shrink-0 accent-teal-600" />
+              {value
+                ? (lang === "en" ? "Yes, share my risk score" : "ใช่ แบ่งปันคะแนนความเสี่ยงของฉัน")
+                : (lang === "en" ? "No, keep my score private" : "ไม่ เก็บคะแนนของฉันไว้เป็นส่วนตัว")}
+            </label>
+          ))}
+        </fieldset>
+        <p className="text-xs leading-relaxed text-muted-foreground">{lang === "en" ? "If you choose Yes, your risk score, risk level, language, date, a random claim-token hash and (if claimed) your account ID are saved. Your answers, name and contact details are not included. You will not see guest history while logged out; if you later sign in on this browser, the score can be added to your account history. SafeSpace administrators can view shared scores." : "หากเลือก “ใช่” ระบบจะบันทึกคะแนน ระดับความเสี่ยง ภาษา วันที่ ค่าแฮชของรหัสเชื่อมโยงแบบสุ่ม และรหัสบัญชีเมื่อเชื่อมโยงแล้ว โดยไม่บันทึกคำตอบ ชื่อ หรือข้อมูลติดต่อ คุณจะไม่เห็นประวัติขณะเป็นผู้เยี่ยมชม แต่หากเข้าสู่ระบบภายหลังจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี และผู้ดูแล SafeSpace สามารถดูคะแนนที่แบ่งปันได้"}</p>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{lang === "en" ? "Back" : "กลับ"}</AlertDialogCancel>
+          <button type="button" disabled={choice === null} onClick={() => onConfirm(choice)}
+            className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40">
+            {lang === "en" ? "Continue" : "ดำเนินการต่อ"}
+          </button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 function AssessmentSession({ draftRef }) {
   const navigate = useNavigate();
   const { isAuthenticated, user, checkUserAuth } = useAuth();
@@ -107,6 +149,7 @@ function AssessmentSession({ draftRef }) {
   const [hideMali, setHideMali] = useState(false);
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(acceptedInTab);
   const [sensitiveConsent, setSensitiveConsent] = useState(acceptedInTab);
+  const [editingSharing, setEditingSharing] = useState(false);
   const [shareRiskScore, setShareRiskScore] = useState(() => draft?.shareRiskScore ?? null);
   const assessmentPolicyKey = user?.id ? `safespace_assessment_policy_accepted:${user.id}` : null;
   const [policyOpen, setPolicyOpen] = useState(false);
@@ -378,6 +421,7 @@ function AssessmentSession({ draftRef }) {
         ? ageFromBirthDate(birthDateInput)
         : Number(ageInput);
     const needsSharingChoice = guestMode && !isAuthenticated && shareRiskScore === null;
+    const showSharing = needsSharingChoice || (editingSharing && guestMode && !isAuthenticated);
     const canOpenPolicy = !needsSharingChoice && Number.isInteger(effectiveAge) && effectiveAge >= 13 && effectiveAge <= 120 && Boolean(nationality);
     const latestEligibleBirthDate = new Date();
     latestEligibleBirthDate.setFullYear(latestEligibleBirthDate.getFullYear() - 13);
@@ -419,25 +463,16 @@ function AssessmentSession({ draftRef }) {
           </fieldset>
 
           {guestMode && !isAuthenticated && (
-            <fieldset className="min-w-0 rounded-xl border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-200" aria-describedby="guest-sharing-details">
-              <legend className="px-1 font-semibold">
-                {lang === "en" ? "Would you like to share your risk score with SafeSpace admins?" : "คุณต้องการแบ่งปันคะแนนความเสี่ยงกับผู้ดูแล SafeSpace หรือไม่"}
-              </legend>
-              <p className="mb-2">{lang === "en" ? "Choose one to continue. You can take the assessment either way." : "กรุณาเลือกหนึ่งข้อ คุณทำแบบประเมินได้ทั้งสองกรณี"}</p>
-              {[true, false].map((choice) => (
-                <label key={String(choice)} className="mb-2 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-600 p-3 focus-within:ring-2">
-                  <input type="radio" name="guest-sharing" required value={String(choice)}
-                    checked={shareRiskScore === choice} onChange={() => setShareRiskScore(choice)}
-                    className="h-4 w-4 shrink-0 accent-rose-400" />
-                  {choice
-                    ? (lang === "en" ? "Yes, share my risk score" : "ใช่ แบ่งปันคะแนนความเสี่ยงของฉัน")
-                    : (lang === "en" ? "No, keep my score private" : "ไม่ เก็บคะแนนของฉันไว้เป็นส่วนตัว")}
-                </label>
-              ))}
-                <p id="guest-sharing-details" className="block mt-1 text-xs leading-relaxed text-slate-400">{lang === "en" ? "If you choose Yes, your risk score, risk level, language, date, a random claim-token hash and (if claimed) your account ID are saved. Your answers, name and contact details are not included. You will not see guest history while logged out; if you later sign in on this browser, the score can be added to your account history. SafeSpace administrators can view shared scores." : "หากเลือก “ใช่” ระบบจะบันทึกคะแนน ระดับความเสี่ยง ภาษา วันที่ ค่าแฮชของรหัสเชื่อมโยงแบบสุ่ม และรหัสบัญชีเมื่อเชื่อมโยงแล้ว โดยไม่บันทึกคำตอบ ชื่อ หรือข้อมูลติดต่อ คุณจะไม่เห็นประวัติขณะเป็นผู้เยี่ยมชม แต่หากเข้าสู่ระบบภายหลังจากเบราว์เซอร์นี้ คะแนนอาจถูกเพิ่มในประวัติบัญชี และผู้ดูแล SafeSpace สามารถดูคะแนนที่แบ่งปันได้"}</p>
-            </fieldset>
+            <div className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+              <span>{shareRiskScore
+                ? (lang === "en" ? "Score sharing on" : "แบ่งปันคะแนน")
+                : (lang === "en" ? "Score sharing off" : "ไม่แบ่งปันคะแนน")}</span>
+              <button type="button" className="p-2 font-medium underline" onClick={() => setEditingSharing(true)}>
+                {lang === "en" ? "Change sharing" : "เปลี่ยนการแบ่งปัน"}
+              </button>
+            </div>
           )}
-                    {error && <div className="bg-red-500/10 text-red-400 text-sm p-3 rounded-xl text-center border border-red-500/20">{error}</div>}
+          {error && <div className="bg-red-500/10 text-red-400 text-sm p-3 rounded-xl text-center border border-red-500/20">{error}</div>}
 
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -477,8 +512,19 @@ function AssessmentSession({ draftRef }) {
           </motion.button>
         </motion.div>
 
+        {showSharing && (
+          <GuestSharingDialog
+            lang={lang}
+            initialChoice={shareRiskScore}
+            onConfirm={(value) => { setShareRiskScore(value); setEditingSharing(false); }}
+            onBack={() => {
+              setEditingSharing(false);
+              if (needsSharingChoice) setGuestMode(false);
+            }}
+          />
+        )}
         <PolicyConsentModal
-          open={policyOpen}
+          open={policyOpen && !showSharing}
           title={lang === "en" ? "Before you start" : "ก่อนเริ่มแบบประเมิน"}
           lang={lang}
           popupContent={

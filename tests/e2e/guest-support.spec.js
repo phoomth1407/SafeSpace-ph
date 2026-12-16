@@ -10,6 +10,11 @@ test.beforeEach(async ({ page }) => {
 test("the Thai assessment asks for nationality independently of the interface language", async ({ page }) => {
   await page.goto("/#/assessment");
   await page.getByRole("button", { name: "เข้าใช้แบบ guest" }).click();
+  const prompt = page.getByRole("alertdialog");
+  const next = prompt.getByRole("button", { name: "ดำเนินการต่อ", exact: true });
+  await expect(next).toBeDisabled();
+  await prompt.getByRole("radio", { name: "ไม่ เก็บคะแนนของฉันไว้เป็นส่วนตัว" }).check();
+  await next.click();
   await page.getByRole("dialog").getByRole("button", { name: "ปฏิเสธ" }).click();
   await page.getByRole("spinbutton").fill("16");
   const review = page.getByRole("button", { name: "อ่านนโยบายและดำเนินการต่อ" });

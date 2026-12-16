@@ -143,7 +143,7 @@ export default function AssessmentResult() {
       </div>
 
       {/* Summary */}
-      <div className="bg-white dark:bg-slate-900/60 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+      {result.ai_summary && <div className="bg-white dark:bg-slate-900/60 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500/80 to-sky-500/80 flex items-center justify-center">
             <Heart className="w-4 h-4 text-white" fill="white" />
@@ -151,7 +151,7 @@ export default function AssessmentResult() {
           <h2 className="text-sm font-semibold !text-black dark:!text-white">{t("result.summary")}</h2>
         </div>
         <p className="text-sm !text-black dark:!text-white leading-relaxed">{result.ai_summary}</p>
-      </div>
+      </div>}
 
       {/* Recommendations */}
       {result.recommendations && result.recommendations.length > 0 && (

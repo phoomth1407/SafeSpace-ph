@@ -1,3 +1,4 @@
+import { mergeSavedAssessment } from "@/lib/assessmentRecords";
 import { deviceVersion, GUEST_SCORE_CLAIM_KEY, PRIVATE_ASSESSMENT_CACHE } from "@/lib/devicePrivacy";
 import { supabase, updateRecoveredPassword } from "@/lib/supabaseClient";
 import { computeAssessmentResult } from "@/lib/assessmentScoring";
@@ -220,9 +221,15 @@ const entity = (name) => {
   const table = tableFor(name);
   return {
     async list(order = "-created_date", limit = 50) {
-      if (table === "assessments") await claimPendingGuestScores();
       const field = order.replace(/^-/, "");
       let query = selectEntity(table);
+      // Admin RLS also permits shared rows. Personal history must be owner-only.
+      if (table === "assessments") {
+        const owner = await currentAuthUser();
+        if (!owner) return [];
+        await claimPendingGuestScores();
+        query = query.eq("created_by_id", owner.id);
+      }
       query = query.order(field, { ascending: !order.startsWith("-") });
       const { data, error } = await query.limit(limit);
       if (error) throw error;
@@ -243,14 +250,17 @@ const entity = (name) => {
       return data || [];
     },
     async get(id) {
-      const { data, error } = await selectEntity(table).eq("id", id).maybeSingle();
+      let query = selectEntity(table).eq("id", id);
+      if (table === "assessments") {
+        const owner = await currentAuthUser();
+        if (!owner) return null;
+        query = query.eq("created_by_id", owner.id);
+      }
+      const { data, error } = await query.maybeSingle();
       if (error) throw error;
       if (!data) return null;
       const privateResult = table === "assessments" ? getCachedPrivateAssessment(id) : null;
-      if (privateResult) return { ...data, ...privateResult, id: data.id, created_date: data.created_date };
-
-
-      return data;
+      return privateResult ? mergeSavedAssessment(data, privateResult) : data;
     },
     async create(input) {
       const authUser = await currentAuthUser();
@@ -447,31 +457,18 @@ const invoke = async (name, payload = {}) => {
         throw new Error(data?.error || "remote AI analysis unavailable");
       }
 
-      // The current Supabase function may have its own legacy local fallback.
-      // Replace that result with the newer offline model and update the same
-      // database row so the user does not get a duplicate history entry.
-      if (data.id) cachePrivateAssessment({
-        ...computeAssessmentResult(payload.answers || [], payload.language || "th"),
-        ...data,
-        answers: payload.answers || [],
-        age: payload.age,
-        nationality: payload.nationality,
-        is_guest: false,
-      }, version);
-
-      if (data.analysis_source === "fallback") {
-        const offline = computeAssessmentResult(payload.answers || [], payload.language || "th");
-        const privateResult = {
-          ...data,
-          ...offline,
+      // Keep the same score and level as the saved assessment, including
+      // fallback responses. Only attach compatible local explanations.
+      if (data.id) {
+        const local = computeAssessmentResult(payload.answers || [], payload.language || "th");
+        const full = mergeSavedAssessment(data, local);
+        cachePrivateAssessment({
+          ...full,
           answers: payload.answers || [],
           age: payload.age,
           nationality: payload.nationality,
           is_guest: false,
-          analysis_source: "offline-model",
-        };
-        cachePrivateAssessment(privateResult, version);
-        return { data: privateResult };
+        }, version);
       }
 
       if (data.id) {
