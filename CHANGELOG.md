@@ -1,8 +1,15 @@
 # SafeSpace — Changelog
 
+The [About timeline](https://phoomth1407.github.io/SafeSpace-ph/about.html#timeline) highlights selected changes by commit date in Bangkok (UTC+7). [GitHub Actions](https://github.com/phoomth1407/SafeSpace-ph/actions) records builds and deployments separately. Several changes can ship together in a later successful build.
+
+## 2026-12-16 — The story and the app guide
+
+- Updated the [app guide](docs/CURRENT_APP_GUIDE.md) and developer documentation to cover the current screens, local data, account history and deployment process ([#86](https://github.com/phoomth1407/SafeSpace-ph/pull/86)).
+- Rewrote the README in the first person and rebuilt the English and Thai timeline from repository history.
+
 ## 2026-12-14 — Inside the cabin
 
-- Fixed the blue overlays when hovering over the cabin or hiding the controls. The cabin window stays clear in dry weather and blurs progressively as Rain increases. Drops fade where they land.
+- Fixed the blue overlays when hovering over the cabin or hiding the controls. The cabin window stays clear in dry weather and blurs progressively as Rain increases. Drops fade where they land. [Rain update deployment](https://github.com/phoomth1407/SafeSpace-ph/actions/runs/49300226141)
 - Tap the cabin at Moonlit Lake or start inside from SafeSpace Sounds. Watch the lake through the window, hear softer rain and wind and turn up Fireplace to light the stove.
 
 ## 2026-12-14 — Moonlit Lake
@@ -38,7 +45,7 @@
 
 ## 2026-12-14 — Opening animation
 
-- Replaced the rolling counter with a skippable lake sunrise and animated SafeSpace emblem. Added portrait artwork, Thai copy, an optional chime and a reduced-motion bypass.
+- Replaced the rolling counter with a skippable lake sunrise and animated SafeSpace emblem. Added portrait artwork, Thai copy, a chime and a reduced-motion bypass. The [chime defaults to on](https://github.com/phoomth1407/SafeSpace-ph/pull/77) and can be muted.
 
 ## 2026-12-13 — Keyboard navigation
 
@@ -48,6 +55,7 @@
 ## 2026-12-12 — Shared devices, mobile graphics and bilingual copy
 
 - Added a confirmed local wellbeing data reset to Settings, including cross-tab invalidation.
+- Moved device clearing to the bottom of Settings. Added frame timing and **Measure again** to desktop and Advanced graphics, covering background activity, scrolling and page changes ([#72](https://github.com/phoomth1407/SafeSpace-ph/pull/72), [subsequent build](https://github.com/phoomth1407/SafeSpace-ph/actions/runs/48972743716)).
 - Updated mobile Auto to measure frame timing locally and reduce rendering work during scrolling and route changes.
 - Moved the About page into a keyed English and Thai catalog with coverage tests.
 - Fixed the preloader sound toggle. Added type checking before tests and a zero-warning limit for accessibility lint.
@@ -60,6 +68,20 @@
 - Updated the bilingual About page, mobile layouts, interactive demos and browser tests.
 - Updated the assessment function source to point to the support contacts in the app. Supabase deployment is separate.
 
+## 2026-12-05 — Resuming an activity
+
+- Made mood check-ins follow local midnight, added pause and resume for weekly goals and paused guided breathing in hidden tabs ([#62](https://github.com/phoomth1407/SafeSpace-ph/pull/62)).
+- Preserved assessment progress across refreshes and tab switches ([#64](https://github.com/phoomth1407/SafeSpace-ph/pull/64), [#65](https://github.com/phoomth1407/SafeSpace-ph/pull/65)).
+- Fixed email verification recovery and restored Community post translation ([#67](https://github.com/phoomth1407/SafeSpace-ph/pull/67), [#68](https://github.com/phoomth1407/SafeSpace-ph/pull/68)).
+
+## 2026-12-02 — Google account flow
+
+- Restored the earlier Home layout and aligned the Google flow on the login and registration screens ([#61](https://github.com/phoomth1407/SafeSpace-ph/pull/61)).
+
+## 2026-11-25 — Whole posts and comments
+
+- Expanded translation from selected words to full Community posts and comments, with the original still visible ([#57](https://github.com/phoomth1407/SafeSpace-ph/pull/57), [subsequent build](https://github.com/phoomth1407/SafeSpace-ph/actions/runs/45632349845)).
+
 ## 2026-11-18 — Current app and documentation refresh
 
 - Reconciled README, feature, architecture, data model, AI, RLS, environment, deployment, and Edge Function notes with repository `main` and the connected Supabase project.
@@ -67,8 +89,17 @@
 - Refreshed the bilingual standalone project introduction.
 - No app code, database schema, or Edge Function was changed.
 
+## 2026-11-16 — Completing a profile
+
+- Centered account dialogs and prompted signed-in users for a missing private birthdate before assessment ([#51](https://github.com/phoomth1407/SafeSpace-ph/pull/51), [#52](https://github.com/phoomth1407/SafeSpace-ph/pull/52)).
+
+## 2026-11-15 — Community search and profiles
+
+- Added search across post text and usernames, refined profile confirmation and fixed assessment sharing ([#49](https://github.com/phoomth1407/SafeSpace-ph/pull/49), [#50](https://github.com/phoomth1407/SafeSpace-ph/pull/50)).
+
 ## 2026-10-01 — Assessment consent metadata and access controls
 
+- Separated the account score-sharing preference from consent to assessment processing. Guests could [opt in to share a score](https://github.com/phoomth1407/SafeSpace-ph/commit/74e0b19) and [claim it in account history](https://github.com/phoomth1407/SafeSpace-ph/commit/3509cf0).
 - Require the assessment UI's explicit sensitive-data consent before submission and include the policy version in the authenticated analysis request.
 - Validate the consent flag and policy-version format in `analyze-assessment`; record the consent version and server receipt timestamp as separate metadata on new signed-in assessment rows.
 - Keep assessment answers and generated narrative results out of the database row; the consent fields contain no answer text.
@@ -79,12 +110,17 @@
 
 ## 2026-09-30 — Documentation and application-experience refresh
 
+- Split [Resources](https://github.com/phoomth1407/SafeSpace-ph/pull/38) into quick contacts and reading, added the [animated opening and route changes](https://github.com/phoomth1407/SafeSpace-ph/pull/42) and [added sound cues](https://github.com/phoomth1407/SafeSpace-ph/pull/44).
 - Added current feature documentation covering assessment, Community, Resources, authentication, administration, and the application transition system.
 - Added repository guides for the SafeSpace Policy and Community Policy.
 - Documented the two distinct loading systems: the session-based cinematic preloader and the in-app route transition.
 - Documented the current SafeSpace application icon, default-on preloader sound behavior, mobile-light transition path, and reduced-motion support.
 - Updated the README documentation index and feature list.
 - Refreshed the standalone SafeSpace introduction page to reflect the current frontend, backend, policy, AI, Community, Resources, and transition behavior.
+
+## 2026-09-29 — Home dashboard
+
+- Brought the check-in, assessment and self-care tools together and refined the illustrations ([#19](https://github.com/phoomth1407/SafeSpace-ph/pull/19), [#21](https://github.com/phoomth1407/SafeSpace-ph/pull/21), [#22](https://github.com/phoomth1407/SafeSpace-ph/pull/22)).
 
 ## 2026-09-20 — Current backend and project cleanup
 
@@ -109,7 +145,7 @@
 
 ## Historical repository update log
 
-The section below is generated from the Git history of `main`, from the initial commit through 2026-09-19. It intentionally preserves even small/fixup commits so the project history is not lost.
+The original date headings below are preserved, so commits near midnight can appear a day earlier than on the Bangkok timeline. This section was generated from the Git history of `main`, from the initial commit through 2026-09-19. It intentionally preserves even small/fixup commits so the project history is not lost.
 
 ### 2026-09-19
 
@@ -602,12 +638,12 @@ The section below is generated from the Git history of `main`, from the initial 
 - The repository began from a Base44-generated application structure, including the original `base44Client.js`, Base44 function artifacts, JSONC entity definitions, React pages, shared UI components, and the initial assessment/community/admin/resource flows.
 - The project was then progressively detached from Base44: the runtime was replaced, the Base44 SDK/auth dependency and Vite plugin were removed, and the old Base44 artifact paths were moved to `legacy/` or removed from the active application.
 
-### Supabase migration — 2026-09-09
+### Supabase migration — 2026-09-10 (Bangkok)
 
 - Added the Supabase browser client and moved persistence/authentication to Supabase.
 - Added GitHub Pages deployment support and HashRouter-compatible navigation.
 - Connected the app auth context to real Supabase sessions and fixed OAuth/return routing.
-- Added the compatibility adapter now known as `src/api/appClient.js`.
+- Added the compatibility adapter now known as `src/api/appClient.js`. [GitHub Pages deployment](https://github.com/phoomth1407/SafeSpace-ph/actions/runs/34383458302)
 
 ### Authentication and AI — 2026-09-13
 
@@ -643,7 +679,7 @@ Base44 is **legacy only**. New development should not use Base44 SDKs, Base44 ru
 
 The `legacy/` directory may contain archived Base44-era artifacts for historical reference, but those files are not the active production backend.
 
-## Current production Edge Functions
+## Edge Function snapshot on 19 September 2026
 
 | Function | Version | JWT | Git source |
 | --- | ---: | --- | --- |
@@ -651,7 +687,7 @@ The `legacy/` directory may contain archived Base44-era artifacts for historical
 | `analyze-community-post` | 5 | Required | `supabase/functions/analyze-community-post/index.ts` |
 | `analyze-phq9` | 5 | Required | `supabase/functions/analyze-phq9/index.ts` |
 
-These files were copied from the currently deployed Supabase functions on 2026-09-19. Future Edge Function changes should update Git first (or immediately mirror the deployed source) so production and repository source remain synchronized.
+These versions describe the deployment on 2026-09-19. See the [Edge Function guide](docs/EDGE_FUNCTIONS.md) for the maintained reference. Future Edge Function changes should update Git first (or immediately mirror the deployed source) so production and repository source remain synchronized.
 
 ## Notes
 
