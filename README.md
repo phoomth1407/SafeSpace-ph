@@ -4,17 +4,10 @@
 
 ## Why I made this
 
-I'm a student in Thailand. My teacher gave us one big project and let us choose what to make. I picked something that's been bothering me for a while.
+SafeSpace is a digital mental wellness platform designed to help young people better understand their emotional well-being, manage everyday stress, and find a moment of peace.
+Developed in Thailand as an independent student-led project, SafeSpace aims to make mental health awareness and self-care more accessible through a simple, supportive, and approachable digital experience.
 
-I don't think our government pays enough attention to the mental health of Thai kids. I've seen news about kids being killed, even in mass shootings. When a young person hurts someone, I often hear people say, “That kid is just bad.” And I keep wondering, what was going on in that kid's life before they made the news?
-
-Our friends, the people we live with and the way we're treated at school can all shape what feels normal to us. I wish we asked kids how they're doing much earlier. I also think it's hard to answer that question sometimes, even when you're asking yourself.
-
-That's why I built the assessment. Maybe you've been saying “I'm fine” for so long that you haven't stopped to think about how you've actually been feeling. The 21 questions give you a chance to do that. The result is a starting point for a conversation, and it can't diagnose you.
-
-One of my friends tried the app and told me she really liked the sounds. That got me thinking about the days when you don't feel like answering questions at all. What if you could just sit somewhere quiet for a bit? So now you can put on headphones, step inside a little cabin and watch the rain hit the window. You can even turn the sound off and just look outside.
-
-That's my idea of a safe zone. I called it **SafeSpace**.
+We believe everyone deserves a space where they can pause, reflect, and take care of themselves without fear of judgment. Our mission is to make emotional well-being a natural part of everyday life.
 
 ## If you want to try it
 
