@@ -144,3 +144,44 @@ test("a returning visitor can reopen the language screen and switch to Thai", as
   await expect(page.locator(".home-page")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("safespace_lang"))).toBe("th");
 });
+
+test("personal History, saved Result and shared Admin totals stay consistent", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const { user, id } = await mockSession(page);
+  const saved = { id: "recent", created_by_id: id, risk_score: 36, risk_level: "moderate", created_date: "2026-12-14", analysis_source: "offline-model" };
+  const account = [saved, { ...saved, id: "earlier", created_date: "2026-12-12" }];
+  const guest = { id: "linked", created_at: "2026-12-11", risk_score: 20, risk_level: "low", claimed_by: id };
+  await page.addInitScript(() => {
+    localStorage.setItem("safespace_private_assessment_results_v1", JSON.stringify({
+      recent: { risk_level: "low", risk_score: 25, ai_summary: "Stale summary" },
+    }));
+  });
+  await page.route("https://*.supabase.co/**", route => {
+    const { pathname, searchParams } = new URL(route.request().url());
+    const reply = json => route.fulfill({ json });
+    if (pathname.endsWith("/auth/v1/user")) return reply(user);
+    if (pathname.endsWith("/rest/v1/users")) return reply(searchParams.has("id") ? { id, role: "admin", username: "tester" } : []);
+    if (pathname.endsWith("/get_my_private_profile")) return reply([{ birth_date: "2000-01-01" }]);
+    if (pathname.endsWith("/rest/v1/assessments")) {
+      if (searchParams.get("created_by_id") !== "eq." + id) return reply([]);
+      return reply(searchParams.has("id") ? [saved] : account);
+    }
+    if (pathname.endsWith("/get_my_guest_score_shares")) return reply([guest]);
+    if (pathname.endsWith("/admin_list_shared_assessments_with_segments")) return reply(account);
+    if (pathname.endsWith("/admin_list_guest_score_shares")) return reply([guest, { ...guest, id: "other", claimed_by: null }]);
+    return reply([]);
+  });
+  await page.goto("/#/history");
+  await expect(page.locator(".history-score-mini")).toHaveCount(3);
+  const recent = page.locator('a[href$="/result/recent"]');
+  await expect(recent).toContainText("Moderate");
+  await recent.click();
+  await expect(page.locator(".result-hero")).toContainText("Moderate risk");
+  await expect(page.locator(".result-hero")).toContainText("36/100");
+  await expect(page.getByText("Stale summary")).toHaveCount(0);
+  await page.goto("/#/admin");
+  await expect(page.getByText("4 shared assessments", { exact: true })).toBeVisible();
+  await expect(page.getByText(/2 account · 2 guest/)).toBeVisible();
+  await page.getByRole("button", { name: "Shared guest scores", exact: true }).click();
+  await expect(page.getByText("Low · 20/100", { exact: true })).toHaveCount(2);
+});

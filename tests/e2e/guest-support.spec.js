@@ -8,11 +8,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("the Thai assessment asks for nationality independently of the interface language", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/#/assessment");
   await page.getByRole("button", { name: "เข้าใช้แบบ guest" }).click();
   const prompt = page.getByRole("alertdialog");
   const next = prompt.getByRole("button", { name: "ดำเนินการต่อ", exact: true });
   await expect(next).toBeDisabled();
+  await expect(prompt).toBeInViewport({ ratio: 0.98 });
+  expect(await prompt.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await prompt.getByRole("radio", { name: "ไม่ เก็บคะแนนของฉันไว้เป็นส่วนตัว" }).check();
   await next.click();
   await page.getByRole("dialog").getByRole("button", { name: "ปฏิเสธ" }).click();
